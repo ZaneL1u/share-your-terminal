@@ -1,0 +1,31 @@
+/dist/
+# Only the repository-root dist is ignored; internal/admin/assets/dist is the
+# committed, go:embed admin frontend build (npm run admin:build).
+/bin/
+/data/
+config.toml
+*.key
+*.pem
+*.log
+.env
+.DS_Store
+
+# Local host integration and build/test state
+.env.*
+!.env.example
+coverage.out
+*.test
+*.exe
+.worktrees/
+
+# Development-only documentation and isolated browser outputs
+/node_modules
+/web/admin/node_modules/
+/web/admin/.vite/
+/docs/.vitepress/cache/
+/docs/.vitepress/dist/
+/tests/e2e/admin/.browser-output/
+/tests/e2e/admin/.browser-runtime/
+
+# Local MCP configuration with machine-specific paths
+.mcp.json
