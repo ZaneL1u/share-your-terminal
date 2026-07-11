@@ -1,0 +1,62 @@
+# share-your-terminal one-line launcher for Windows PowerShell 5.1 and PowerShell 7.
+#
+#   irm {{.Origin}}/win | iex
+#
+# Trust: this script is served by {{.Origin}} and is not verified
+# independently. Running it trusts that platform, which is also the trust root
+# for which helper keys may connect. The script pins release {{.Version}} from
+# publisher {{.Publisher}} ({{.Mode}}), whose public key has SHA-256
+# {{.KeyFingerprint}} (DER). The embedded bootstrap checks the
+# signed release manifest and the asset size and SHA-256 with the system .NET
+# cryptography before it runs syt.exe. For a launcher pinned to a reviewed
+# script digest that comes from an independent channel, use a file made by
+# `syt-server launch` instead.
+#
+# Consent: syt asks on this console and the answer defaults to No. Running this
+# script through iex is not consent: syt reads the console, never the download.
+{{- if .SkipConsent}}
+#
+# NOTICE: this platform enables skip-consent launch. syt starts with --yes and
+# does not ask. {{.Warning}}
+{{- end}}
+#
+# All work runs in one script block after the whole script has been read. It
+# defines nothing in the calling session and does not close the window; the
+# bootstrap runs in a child PowerShell on this console and its exit code is
+# left in $LASTEXITCODE.
+& {
+$ErrorActionPreference='Stop'
+if([Environment]::OSVersion.Platform -ne [PlatformID]::Win32NT){throw 'share-your-terminal: this launcher is for Windows; on macOS or Linux run: curl -fsSL {{.Origin}}/mac | sh'}
+if($ExecutionContext.SessionState.LanguageMode -ne 'FullLanguage'){throw 'share-your-terminal: release trust rejected (PowerShell is not in FullLanguage mode)'}
+$sytArch=if($env:PROCESSOR_ARCHITEW6432){$env:PROCESSOR_ARCHITEW6432}else{$env:PROCESSOR_ARCHITECTURE}
+$sytScript=$null;$sytDigest=$null;$sytCommand=$null
+{{- range .Targets}}
+if($sytArch -ceq {{.Arch}}){$sytDigest={{.Digest}};$sytCommand={{.Command}};$sytScript={{.Script}}}
+{{- end}}
+if($null -eq $sytScript){throw ('share-your-terminal: this platform publishes no release for Windows '+$sytArch)}
+{{.DirectoryFunctions}}
+$sytDir=Join-Path ([IO.Path]::GetTempPath()) ([Guid]::NewGuid().ToString('N'));$sytOwned=$false;$sytChild=$null;$sytCode=1
+try{
+ New-SytExecutionDirectory $sytDir;$sytOwned=$true
+ $sytFile=Join-Path $sytDir 'bootstrap.ps1'
+ [IO.File]::WriteAllBytes($sytFile,[Convert]::FromBase64String($sytScript))
+ if((Get-FileHash -LiteralPath $sytFile -Algorithm SHA256).Hash.ToLowerInvariant() -cne $sytDigest){throw 'share-your-terminal: release trust rejected'}
+ $sytShell=if($PSVersionTable.PSEdition -eq 'Core'){Join-Path $PSHOME 'pwsh.exe'}else{Join-Path $PSHOME 'powershell.exe'}
+ $sytEncoded=[Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($sytCommand.Replace('@@SYT_BOOTSTRAP_PATH@@',$sytFile.Replace("'","''"))))
+ $sytStart=New-Object Diagnostics.ProcessStartInfo
+ $sytStart.FileName=$sytShell
+ $sytStart.Arguments='-NoLogo -NoProfile -NonInteractive -EncodedCommand '+$sytEncoded
+ $sytStart.UseShellExecute=$false
+{{- if .SkipConsent}}
+ [Console]::Error.WriteLine({{.WarningQuoted}})
+{{- end}}
+ $sytChild=[Diagnostics.Process]::Start($sytStart)
+ while(-not $sytChild.WaitForExit(100)){}
+ $sytCode=$sytChild.ExitCode
+}finally{
+ if($sytChild){try{if(-not $sytChild.HasExited -and -not $sytChild.WaitForExit(10000)){$sytChild.Kill();[void]$sytChild.WaitForExit(5000)}}finally{$sytChild.Dispose()}}
+ if($sytOwned){Assert-SytExecutionDirectory $sytDir;Remove-Item -LiteralPath $sytDir -Recurse -Force}
+}
+$global:LASTEXITCODE=$sytCode
+if($sytCode -ne 0){[Console]::Error.WriteLine('share-your-terminal: exited with code '+$sytCode)}
+}

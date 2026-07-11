@@ -1,0 +1,62 @@
+#!/bin/sh
+# share-your-terminal one-line launcher for macOS and Linux.
+#
+#   curl -fsSL {{.Origin}}/mac | sh
+#
+# Trust: this script is served by {{.Origin}} and is not verified
+# independently. Running it trusts that platform, which is also the trust root
+# for which helper keys may connect. The script pins release {{.Version}} from
+# publisher {{.Publisher}} ({{.Mode}}), whose public key has SHA-256
+# {{.KeyFingerprint}} (DER). The embedded bootstrap checks the
+# signed release manifest and the asset size and SHA-256 with the system
+# openssl before it runs syt. For a launcher pinned to a reviewed script digest
+# that comes from an independent channel, use a file made by
+# `syt-server launch` instead.
+#
+# Consent: syt asks on this terminal and the answer defaults to No. Piping this
+# script into sh is not consent: syt reads the terminal, never the pipe.
+{{- if .SkipConsent}}
+#
+# NOTICE: this platform enables skip-consent launch. syt starts with --yes and
+# does not ask. {{.Warning}}
+{{- end}}
+#
+# Nothing runs until the whole script has been read: all work is inside
+# syt_launch, which the last line calls.
+
+syt_launch() {
+ set -eu
+ umask 077
+ syt_fail() { printf 'share-your-terminal: %s\n' "$1" >&2; exit 1; }
+ case "$(uname -s)" in
+ Darwin) syt_os=darwin;;
+ Linux) syt_os=linux;;
+ *) syt_fail 'unsupported system; on Windows run: irm {{.Origin}}/win | iex';;
+ esac
+ case "$(uname -m)" in
+ arm64|aarch64) syt_arch=arm64;;
+ x86_64|amd64) syt_arch=amd64;;
+ *) syt_fail 'unsupported processor architecture';;
+ esac
+ ( : </dev/tty ) 2>/dev/null || syt_fail 'an interactive terminal is required: syt asks for consent on it'
+ syt_dir=$(mktemp -d) || syt_fail 'cannot create a private temporary directory'
+ trap 'rm -rf "$syt_dir"' EXIT HUP INT TERM
+ case "$syt_os-$syt_arch" in
+{{- range .Targets}}
+ {{.ID}})
+  syt_base={{.Base}}
+  cat > "$syt_dir/bootstrap" <<'{{.Delimiter}}'
+{{.Script}}{{.Delimiter}}
+  ;;
+{{- end}}
+ *) syt_fail "this platform publishes no release for $syt_os-$syt_arch";;
+ esac
+{{- if .SkipConsent}}
+ printf '%s\n' {{.WarningQuoted}} >&2
+{{- end}}
+ syt_status=0
+ /bin/sh "$syt_dir/bootstrap" --download "$syt_base" {{.DownloadMode}} auto {{.Arguments}} </dev/tty || syt_status=$?
+ exit "$syt_status"
+}
+
+syt_launch "$@"
