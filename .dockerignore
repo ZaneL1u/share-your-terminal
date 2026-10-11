@@ -1,0 +1,20 @@
+# Allow only the Go build inputs; no live config, evidence, tools or history.
+**
+!go.mod
+!go.sum
+!cmd/
+!cmd/**
+!internal/
+!internal/**
+# The bootstrap templates are embedded Go build inputs; other scripts stay out.
+!scripts/
+!scripts/bootstrap/
+!scripts/bootstrap/**
+**/*_test.go
+**/testdata/
+**/*.key
+**/*.pem
+**/*.log
+**/config.toml
+**/node_modules/
+**/.DS_Store
