@@ -1,0 +1,128 @@
+name: Verify
+on:
+  pull_request:
+  push:
+    branches: [main]
+env:
+  GOTOOLCHAIN: go1.26.10
+permissions:
+  contents: read
+concurrency:
+  group: verify-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  go:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-15-intel, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
+        with:
+          go-version-file: go.mod
+          cache: false
+      - run: go run ./tools/checkrepo
+      - run: go vet ./...
+      - name: Windows protected trace boundary
+        if: runner.os == 'Windows'
+        run: go test -p=1 -count=1 -race -timeout=10m ./tests/integration/nativep02 -run '^TestNativeOwnedTraceReadBoundaries$' -v
+      - name: Full unchanged race suite with bounded case timings
+        run: go run ./tools/checktests/citiming -mode suite -output dist/ci-timing/suite
+      - name: Retain full-suite synthetic timing even on failure
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: ci-timing-suite-${{ matrix.os }}
+          path: dist/ci-timing/suite/
+          if-no-files-found: error
+          retention-days: 14
+      - run: go run ./tools/checktests -phase P01
+      - run: git diff --check
+  cross:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
+        with:
+          go-version-file: go.mod
+          cache: false
+      - run: go run ./tools/crossbuild
+      - run: go run golang.org/x/vuln/cmd/govulncheck@v1.8.0 ./...
+
+  windows-direct:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
+        with:
+          go-version-file: go.mod
+          cache: false
+      - name: Original direct TLS WSS native SSH SFTP diagnostic
+        run: go run ./tools/checktests/citiming -mode direct -output dist/ci-timing/direct
+      - name: Retain independent direct synthetic timing even on failure
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: ci-timing-windows-direct
+          path: dist/ci-timing/direct/
+          if-no-files-found: error
+          retention-days: 14
+
+  windows-ps7-product-shell:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
+        with:
+          go-version-file: go.mod
+          cache: false
+      - name: Controlled one-key inherited PS5 module diagnostic
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($PSVersionTable.PSVersion.Major -ne 7) { throw 'Actual PS7 required' }
+          $env:SYT_PS7_REQUIRED = '1'
+          go test -count=1 -race -timeout=3m -v ./internal/process -run '^TestPS7InheritedModuleBoundary$'
+          if ($LASTEXITCODE -ne 0) { throw 'Controlled PS5 module diagnosis failed' }
+      - name: Fresh exact-HEAD PS7 parent and public PS5 exec ConPTY proof
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($PSVersionTable.PSVersion.Major -ne 7) { throw 'Actual PS7 required' }
+          $proof = Join-Path (Get-Location) '.git/native-validation/p03-ps7-windows-proof.json'
+          go run ./tests/integration/nativep02 -phase P03-PS7 -host local -source . -output $proof
+          if ($LASTEXITCODE -ne 0) { throw 'PS7 public-shell execution failed' }
+          # Hosted proof consumption remains strict same-commit; equivalence is local opt-in only.
+          go run ./tools/checktests -phase P03-PS7 -source . -evidence-file $proof -json
+          if ($LASTEXITCODE -ne 0) { throw 'PS7 current-source proof failed' }
+      - name: Retain exact source-bound PS7 proof
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: p03-ps7-windows-proof
+          path: .git/native-validation/p03-ps7-windows-proof.json
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 14
