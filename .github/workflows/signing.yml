@@ -1,0 +1,125 @@
+name: Protected private candidate signing
+on:
+  workflow_dispatch:
+    inputs:
+      accepted_commit:
+        description: Exact clean accepted commit already reachable from protected main
+        required: true
+        type: string
+      operation:
+        description: Explicit maintainer-selected operation; no automatic unknown-result retry
+        required: true
+        type: choice
+        default: verify-production
+        options: [verify-production, sign-windows, submit-macos, verify-macos]
+      target:
+        description: Exact signing target
+        required: true
+        type: choice
+        default: windows-amd64
+        options: [windows-amd64, windows-arm64, darwin-amd64, darwin-arm64]
+      notary_id:
+        description: Existing Apple request ID, required only for verify-macos
+        required: false
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: protected-private-candidate-signing
+  cancel-in-progress: false
+jobs:
+  authorize:
+    permissions:
+      contents: read
+      actions: read
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.repository == 'ZaneL1u/share-your-terminal'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Require reviewed trusted source and configured maintainer approval
+        env:
+          RELEASE_COMMIT: ${{ inputs.accepted_commit }}
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$RELEASE_COMMIT" =~ ^[0-9a-f]{40}$ ]]
+          git merge-base --is-ancestor "$RELEASE_COMMIT" origin/main
+          gh api repos/ZaneL1u/share-your-terminal/environments/release-signing > "$RUNNER_TEMP/release-environment.json"
+          jq -e '([.protection_rules[] | select(.type == "required_reviewers") | .reviewers | length] | any(. > 0)) and (.deployment_branch_policy.protected_branches == true)' "$RUNNER_TEMP/release-environment.json"
+  sign:
+    needs: authorize
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.repository == 'ZaneL1u/share-your-terminal'
+    environment: release-signing
+    # A separately provisioned ephemeral maintainer-controlled runner supplies
+    # protected signer policy/context. Ordinary PR runners have no signing tools,
+    # service credentials or signing permission. No hosted billing is enabled.
+    runs-on:
+      group: syt-release-signing
+      labels: self-hosted
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+          ref: ${{ inputs.accepted_commit }}
+          fetch-depth: 0
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
+        with:
+          go-version-file: go.mod
+          cache: false
+      - name: Execute only the explicitly approved native signing operation
+        if: inputs.operation != 'verify-production'
+        env:
+          RELEASE_COMMIT: ${{ inputs.accepted_commit }}
+          RELEASE_OPERATION: ${{ inputs.operation }}
+          RELEASE_TARGET: ${{ inputs.target }}
+          NOTARY_ID: ${{ inputs.notary_id }}
+          STAGING: ${{ vars.SYT_RELEASE_STAGING_DIRECTORY }}
+          SIGNED_OUTPUT: ${{ vars.SYT_SIGNED_OUTPUT_DIRECTORY }}
+          OS_POLICY: ${{ vars.SYT_OS_SIGNING_POLICY }}
+          MAC_SUBMISSION_PROOF: ${{ vars.SYT_MAC_SUBMISSION_PROOF }}
+          MAC_SIGNED_BINARY: ${{ vars.SYT_MAC_SIGNED_BINARY }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$STAGING" && test -n "$SIGNED_OUTPUT" && test -n "$OS_POLICY"
+          test "$(git rev-parse HEAD)" = "$RELEASE_COMMIT"
+          test -z "$(git status --porcelain=v1 --untracked-files=all)"
+          jq -e --arg commit "$RELEASE_COMMIT" '.source.commit == $commit' "$STAGING/build-record.json"
+          attempt="$SIGNED_OUTPUT/attempt-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          mkdir -m 700 "$attempt"
+          case "$RELEASE_OPERATION:$RELEASE_TARGET" in
+            sign-windows:windows-*)
+              go run ./scripts/release candidate sign-windows --signing-policy "$OS_POLICY" --build-record "$STAGING/build-record.json" --artifact-id "$RELEASE_TARGET" --binary "$STAGING/syt-$RELEASE_TARGET.exe" --signed-binary "$attempt/syt.exe" --output "$attempt/signing.json"
+              ;;
+            submit-macos:darwin-*)
+              go run ./scripts/release candidate sign-macos --signing-policy "$OS_POLICY" --build-record "$STAGING/build-record.json" --artifact-id "$RELEASE_TARGET" --binary "$STAGING/syt-$RELEASE_TARGET" --signed-binary "$attempt/syt" --notary-container "$attempt/submission.zip" --request-ledger "$attempt/request.json" --output "$attempt/submission.json"
+              ;;
+            verify-macos:darwin-*)
+              test -n "$NOTARY_ID" && test -n "$MAC_SUBMISSION_PROOF" && test -n "$MAC_SIGNED_BINARY"
+              go run ./scripts/release candidate query-notary --signing-policy "$OS_POLICY" --notary-id "$NOTARY_ID" --output "$attempt/notary-query.json"
+              go run ./scripts/release candidate verify-macos --signing-policy "$OS_POLICY" --build-record "$STAGING/build-record.json" --artifact-id "$RELEASE_TARGET" --binary "$MAC_SIGNED_BINARY" --proof "$MAC_SUBMISSION_PROOF" --notary-result "$attempt/notary-query.json" --output "$attempt/signing.json"
+              ;;
+            *) exit 1 ;;
+          esac
+      - name: Verify the preprovisioned immutable production signing handoff
+        if: inputs.operation == 'verify-production'
+        # The default operation consumes completed native signing. Vendor
+        # submission is possible only through the separate approved operation.
+        env:
+          RELEASE_COMMIT: ${{ inputs.accepted_commit }}
+          CANDIDATE_DIRECTORY: ${{ vars.SYT_PRODUCTION_CANDIDATE_DIRECTORY }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$RELEASE_COMMIT" =~ ^[0-9a-f]{40}$ ]]
+          test "$(git rev-parse HEAD)" = "$RELEASE_COMMIT"
+          test -z "$(git status --porcelain=v1 --untracked-files=all)"
+          test -n "$CANDIDATE_DIRECTORY"
+          go run ./scripts/release candidate verify --directory "$CANDIDATE_DIRECTORY" --commit "$RELEASE_COMMIT" --production
+      # No release upload, Pages, registry push, visibility change or deployment.
