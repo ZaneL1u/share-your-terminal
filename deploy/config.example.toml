@@ -1,0 +1,138 @@
+# schema_version=1 配置示例；必须显式提供独立基础设施身份和传输信任。
+# 复制为受限目录中的 config.toml，POSIX 文件 0600、目录 0700；不提交运行配置。
+# Docker 挂载整个 data/ 目录，以便原子替换 config.toml。
+schema_version = 1
+revision = 0 # 由唯一 writer 递增，不手工维护。
+
+[server]
+public_url = "https://relay.example"
+http_listen = "0.0.0.0:8080"
+ssh_listen = "0.0.0.0:2222"
+# 协助方必须能直连这个 SSH 网关端口；被控端显示 ssh -J relay.example:2222 <会话编号>，
+# 端口为 22 时省略 :端口。只放行 HTTPS 的网络不受支持。
+ssh_advertise_host = "relay.example"
+ssh_advertise_port = 2222
+# 由部署者预置 canonical base64 Ed25519 平台私钥；启动不会自动生成。
+gateway_host_private_key = ""
+routing_ticket_signing_key = ""
+
+[tls]
+# 建议部署示例使用外部反向代理；也可实施应用直接提供 TLS。
+mode = "reverse_proxy"
+certificate_file = ""
+private_key_file = ""
+# 空列表不信任来自任意地址的 X-Forwarded-*。
+trusted_proxy_cidrs = []
+
+[admin]
+username = "admin"
+password_hash = ""
+bootstrap_pending = true
+# 留空摘要且 pending=true 时，启动生成只在内存的一次领取密码。
+# 不要把明文放入本文件、环境变量或 argv。
+# 初次随机密码仅可经容器本地一次性命令领取，绝不打印主进程日志。
+# 可选 TOTP 密钥由后台开启流程写入（totp_secret），admin reset 清除；
+# 协助方密钥变更记录（[[admin.key_changes]]，最多 50 条）由平台维护，不要手写。
+
+[launch]
+consent = "prompt" # prompt / skip；skip 对应明确免确认启动入口。
+language = "auto" # auto / zh-CN / en
+show_tui = true
+# 旧版 registration = "invite" 现已忽略（读取时丢弃、写回时省略）；
+# 是否需要邀请只看下方 [registration] require_invitation。
+release_channel = "stable"
+# GET /win、/mac 的发行目录：publisher.pem、<os>-<arch>.manifest(.sig) 与资产；
+# 无效时 /win、/mac 返回 503。public_url 不能是 IPv6 字面量。
+release_directory = "/app/releases"
+
+[session]
+max_duration = "0s" # 必须为 0：不设业务时限。
+idle_timeout = "0s" # 必须为 0：不按空闲踢出。
+periodic_reauthorization = false
+reconnect = true
+# 网络参数与业务授权有效期不同。
+heartbeat_interval = "20s"
+transport_failure_timeout = "90s"
+unauthenticated_handshake_timeout = "15s"
+
+[access]
+allow_shell = true
+allow_exec = true
+allow_sftp = true
+allow_agent_forwarding = false
+allow_x11_forwarding = false
+allow_reverse_forwarding = false
+allow_arbitrary_tcp_forwarding = false
+# 网关只允许通往已登记被控会话的必要 direct-tcpip，不是通用 TCP 代理。
+
+[limits]
+max_sessions = 256
+max_invitations = 1024
+relay_buffer_bytes = "256MiB"
+max_connections_per_session = 8
+max_channels_per_connection = 16
+max_parallel_transfers_per_session = 4
+max_pending_handshakes = 64
+max_registration_attempts_per_minute_per_source = 10
+max_login_attempts_per_minute_per_source = 5
+# 限额是建议初值，需要性能/并发验收；不是已测量容量。
+
+[visibility]
+show_os_arch = true
+show_client_version = true
+show_device_hostname = false
+show_network_address = false
+show_connection_commands = false # 不可开启：仅被控端本地生成。
+show_routing_identifiers = false # 展示编号与路由身份分离。
+# 平台仅保存实时元数据，不显示命令、文件名、内容和连接秘密。
+
+[target_history]
+# 仅被控端的本地内存展示参数，不是平台存储。
+max_events = 10000
+max_total_bytes = "32MiB"
+max_output_bytes_per_command = "1MiB"
+persist = false
+
+[privacy]
+access_logs = false
+session_logs = false
+content_logs = false
+telemetry = false
+# 隐私约束是产品不变量；配置解析器应拒绝将这些值改成 true。
+
+[target_download]
+mode = "cached" # 建议默认；ephemeral 为下载到临时目录的一次性模式。
+cache_root = "auto" # 当前用户 OS 缓存目录，不使用 Program Files。
+verify_before_reuse = true
+keep_unused_versions = 1
+protect_active_versions = true
+# 密钥/会话历史不得写入缓存。清理不改变会话授权或有效期。
+
+[metrics]
+sample_interval = "2s"
+scope = "assistance_session"
+rate_timebase = "monotonic_elapsed"
+history_samples = 60
+persist = false
+# 中继 RTT 与端到端 RTT 独立标记；无样本显示未知。
+
+[registration]
+# 默认 false：无需邀请即可注册，速率与并发上限照旧；协助方密钥是唯一控制入口。
+require_invitation = false
+
+[target]
+# 默认 false：被控端不显示协助方名单；true 时只显示名称和指纹。
+show_helpers = false
+
+[infrastructure]
+# 主机证书签发私钥（canonical base64 Ed25519），admin init 生成；
+# 留空的旧配置在 serve 启动时自动补上。不能与上面两把基础设施密钥相同。
+host_ca_private_key = ""
+
+# 协助方公钥通常在后台“协助方密钥”页面维护（每次变更需重新输入密码）。
+# 只接受 ssh-ed25519 与至少 3072 位的 ssh-rsa，不可重复，最多 256 把。示例：
+# [[helpers]]
+# name = "alice"
+# public_key = "ssh-ed25519 AAAA..."
+# enabled = true
+# added_at = 2026-11-05T00:00:00Z

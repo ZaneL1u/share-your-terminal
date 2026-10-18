@@ -1,0 +1,26 @@
+name: syt
+services:
+  server:
+    image: ${SYT_IMAGE:?set an immutable locally built image tag or digest}
+    labels:
+      dev.orbstack.add-ca-certificates: "false"
+    user: "65532:65532"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    cpus: 1.0
+    mem_limit: 512m
+    pids_limit: 64
+    stop_grace_period: 5s
+    restart: unless-stopped
+    logging:
+      driver: none
+    ports:
+      - "127.0.0.1:8080:8080"
+      - "127.0.0.1:2222:2222"
+    volumes:
+      - state:/var/lib/syt
+    tmpfs:
+      - /tmp/syt:rw,noexec,nosuid,nodev,size=16777216,mode=0700,uid=65532,gid=65532
+volumes:
+  state:
