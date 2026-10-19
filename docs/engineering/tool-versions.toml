@@ -1,0 +1,8 @@
+go = "1.26.10"
+spec_autonomous = "0.1.0-alpha.14"
+spec_kit = "1.0.6"
+# Development tools only; no Node/Python runtime in distributed Go products.
+# Node is a development-only tool: VitePress docs, browser tests and building the
+# committed admin web assets (web/admin -> internal/admin/assets/dist). The Node
+# version range lives in package.json engines. Runtime, go build and make verify
+# never need Node.
