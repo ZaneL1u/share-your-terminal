@@ -1,0 +1,226 @@
+/*
+ * Admin web UI theme. Light only (DESIGN.md).
+ * Colors are the DESIGN.md platform-* tokens mapped to shadcn variables as
+ * research R3 specifies. No network or packaged fonts: the system stacks
+ * below come from DESIGN.md typography.body and typography.mono.
+ *
+ * Tailwind's automatic source detection is disabled so the generated CSS
+ * depends only on files inside web/admin (the build manifest digests exactly
+ * that tree).
+ */
+@import "tailwindcss" source(none);
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@source "../index.html";
+@source "./";
+
+/* The app never sets .dark, so dark: utilities from shadcn sources stay inert
+   instead of following prefers-color-scheme. */
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans SC", sans-serif;
+  --font-heading: var(--font-sans);
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-hover: var(--primary-hover);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-soft: var(--destructive-soft);
+  --color-destructive-hover: var(--destructive-hover);
+  --color-waiting-soft: var(--waiting-soft);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-selection: var(--selection);
+  --color-waiting: var(--waiting);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  /* DESIGN.md Layout: sidebar becomes top navigation at <=850px, tables
+     become labelled field blocks at <=540px. */
+  --breakpoint-nav: 851px;
+  --breakpoint-xs: 541px;
+
+  /* DESIGN.md rounded: tag 4px, field 5px, control 6px (base), dialog 8px. */
+  --radius-sm: 4px;
+  --radius-md: 5px;
+  --radius-lg: var(--radius);
+  --radius-xl: 8px;
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+  color-scheme: light;
+
+  /* R3 mapping */
+  --background: #fafbf8; /* platform-bg */
+  --card: #fff; /* platform-surface */
+  --popover: #fff; /* platform-surface */
+  --foreground: #26332d; /* platform-text */
+  --card-foreground: #26332d;
+  --popover-foreground: #26332d;
+  --muted-foreground: #637269; /* platform-muted */
+  --border: #dce3dc; /* platform-line */
+  --input: #dce3dc; /* platform-line */
+  --accent: #eff3ed; /* platform-hover */
+  --accent-foreground: #26332d;
+  --primary: #276349; /* platform-accent */
+  --primary-foreground: #fff; /* button-primary text: platform-surface */
+  --primary-hover: #1c5039; /* platform-primary-hover */
+  --ring: #276349; /* platform-accent */
+  --sidebar: #f4f6f0; /* platform-sidebar */
+  --sidebar-accent: #e3ebdf; /* platform-active */
+  --sidebar-accent-foreground: #24583d; /* platform-active-text */
+
+  /* Implementation defaults outside the R3 table */
+  --secondary: #eff3ed; /* platform-hover */
+  --secondary-foreground: #26332d;
+  --muted: #f4f6f0; /* platform-sidebar */
+  --selection: #d2e8d6; /* platform-selection */
+  --waiting: #856a27; /* platform-waiting */
+  --sidebar-foreground: #26332d;
+  --sidebar-primary: #276349;
+  --sidebar-primary-foreground: #fff;
+  --sidebar-border: #dce3dc;
+  --sidebar-ring: #276349;
+
+  /* Stop semantics on a light surface: red-brown, 6.5:1 on platform-bg. */
+  --destructive: #9b3d2e;
+  --destructive-soft: #f9eeeb;
+  --destructive-hover: #82301f;
+  --waiting-soft: #f8f2e2;
+
+  --radius: 6px; /* rounded.control */
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-size: 14px; /* typography.body */
+    line-height: 1.55;
+  }
+  ::selection {
+    @apply bg-selection text-foreground;
+  }
+  code,
+  kbd,
+  samp,
+  pre {
+    @apply font-mono;
+  }
+}
+
+/* Keyboard focus: 2px accent outline (DESIGN.md Buttons). */
+@utility focus-ring {
+  &:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+/* Text fields: the same 2px accent outline, drawn tight to the border. */
+@utility focus-ring-field {
+  &:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 1px;
+  }
+}
+
+@layer base {
+  :where(a, button, [role="button"], [tabindex]):focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  .tnum {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Base UI Select would otherwise inject this rule as a <style> element,
+   which style-src 'self' forbids (CSPProvider disableStyleElements). */
+.base-ui-disable-scrollbar {
+  scrollbar-width: none;
+}
+.base-ui-disable-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* <=540px: table rows become two-column field blocks with labels. */
+@media (max-width: 540px) {
+  .stack-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .stack-table,
+  .stack-table tbody,
+  .stack-table td {
+    display: block;
+  }
+  .stack-table tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 12px 16px;
+    padding: 14px 16px;
+  }
+  .stack-table td {
+    min-width: 0;
+    padding: 0;
+    overflow-wrap: anywhere;
+  }
+  .stack-table td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 3px;
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.4;
+    color: var(--muted-foreground);
+  }
+  .stack-table td[data-span="2"] {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
