@@ -1,0 +1,220 @@
+{
+  "schema_version": 1,
+  "source": {
+    "algorithm": "sha256",
+    "rule": "package.json, package-lock.json and every regular file under web/admin/ except names starting with '.' and node_modules directories; digest = sha256 of sorted lines '<sha256>  <path>\\n'",
+    "digest": "119933d53e03c22907510306528182de186e8ae9135514946e8a685fc375a083",
+    "files": [
+      {
+        "path": "package-lock.json",
+        "sha256": "63fcf9a68388aace78a12a8af6e7613fc38de872969af5c0193104345181fae6"
+      },
+      {
+        "path": "package.json",
+        "sha256": "b04e830c0ae419c76d23b3f85ae59cab06448597bdbae042fcdc2a8d7c7d5f49"
+      },
+      {
+        "path": "web/admin/components.json",
+        "sha256": "156858e2da20785ac0f1853580c7e34d5b8496f519e8839d2176e85947d4f779"
+      },
+      {
+        "path": "web/admin/index.html",
+        "sha256": "c6040615fe2fd1d3f90385213e205eea2d8bf5ff976ca94d0dc05b1ec9ec0db5"
+      },
+      {
+        "path": "web/admin/src/App.tsx",
+        "sha256": "a1439c9f9c419f8ebc5ae5bcf276d6e6a5e253418bac3146233eb5ba076243c0"
+      },
+      {
+        "path": "web/admin/src/app/context.tsx",
+        "sha256": "cb96a6f0800dadac8ae6871f4f3db5d13bf1d4854928e9402f5447f5b39e1e5c"
+      },
+      {
+        "path": "web/admin/src/app/hooks.ts",
+        "sha256": "16c4c9ea28f8998fd37f7a0018b86c8021c5027f93b97757b01a256ffec4bd0a"
+      },
+      {
+        "path": "web/admin/src/components/app/app-shell.tsx",
+        "sha256": "85681f7a54b4da06a4567dfd03e93c24674adbdf32a074fa8b86698d1b3bb762"
+      },
+      {
+        "path": "web/admin/src/components/app/brand.tsx",
+        "sha256": "96758a8882eb005aec3a661177ba2c2563cdddf7759216630c641db5d95341f0"
+      },
+      {
+        "path": "web/admin/src/components/app/confirm-dialog.tsx",
+        "sha256": "595977c3223801db4781a660d0e5c23cdb9f2fd8c813ff58476704df8d050acb"
+      },
+      {
+        "path": "web/admin/src/components/app/empty-state.tsx",
+        "sha256": "5a8b4641035db847c8991e549e6b3b115bba904d89285dc3cedab48c2717a0c0"
+      },
+      {
+        "path": "web/admin/src/components/app/field.tsx",
+        "sha256": "6c59c39f050be17681ef1212dc3d0a83998fdee27d7c71e5e7ecae6397a7eb91"
+      },
+      {
+        "path": "web/admin/src/components/app/notice-region.tsx",
+        "sha256": "9a1cc359e3c2964893637b1a64f3a56c1d1e7a58da21f9a9293c0a7d7ba08298"
+      },
+      {
+        "path": "web/admin/src/components/app/page-header.tsx",
+        "sha256": "e9e5d3a49e8289a9835f5952112267677d98d596880a1620f081d58033e0f3b6"
+      },
+      {
+        "path": "web/admin/src/components/app/password-input.tsx",
+        "sha256": "591fa10170dd08678cd07357cd9ed687abba65bcf172d8bc74bdf02d272e1bd9"
+      },
+      {
+        "path": "web/admin/src/components/ui/badge.tsx",
+        "sha256": "048ecbfb14b0e84bcc5690d8f99015622470146e39ff4c9a79ac762b6383cf36"
+      },
+      {
+        "path": "web/admin/src/components/ui/button.tsx",
+        "sha256": "75c029082749c3bbd472f3f1bfa66a611d70898f415516f634f83f8d8e0b9721"
+      },
+      {
+        "path": "web/admin/src/components/ui/card.tsx",
+        "sha256": "811a8dfc3619491b57afc346eb6e04584afc905e16cc30a669e66ac9df3e2243"
+      },
+      {
+        "path": "web/admin/src/components/ui/dialog.tsx",
+        "sha256": "02b497c9db07dbfd5947c58a9d9765713bfd499467b5950699ff450b1726e7e2"
+      },
+      {
+        "path": "web/admin/src/components/ui/input.tsx",
+        "sha256": "ecbd6af24712bae02d6322de71d07530e82b384796c97a94f1883a8391b1fc2c"
+      },
+      {
+        "path": "web/admin/src/components/ui/label.tsx",
+        "sha256": "53fc55d42204ef2ab9561cc688ffdc591866daa5a2245241c0a228842949743a"
+      },
+      {
+        "path": "web/admin/src/components/ui/select.tsx",
+        "sha256": "fe8664d0f4859eb6f42af4006c4f6e4a641dd722ac4f3b49d4e3ea1da366cd96"
+      },
+      {
+        "path": "web/admin/src/components/ui/sheet.tsx",
+        "sha256": "a31eed1698108f48a5638ed9df3e1a0c2f9a9bd6884473f53005b7101549ea9a"
+      },
+      {
+        "path": "web/admin/src/components/ui/switch.tsx",
+        "sha256": "379a69603b3163f5b3e9e9ed48b46a83ecef16b1d53ade57d5623341fb317364"
+      },
+      {
+        "path": "web/admin/src/components/ui/table.tsx",
+        "sha256": "e43eea1712f7d994b85498bb97000189de407c4f86b47f2383b3f27c30ea4f71"
+      },
+      {
+        "path": "web/admin/src/components/ui/textarea.tsx",
+        "sha256": "41f0ea6116d6acc6f28f18cc959900bbc46ed3985e3edc696e5a4a6779eb1381"
+      },
+      {
+        "path": "web/admin/src/index.css",
+        "sha256": "402446c06cf37d24bebc7c91475a944125cbb0294c9aec6a48f87fb3bdc08a4e"
+      },
+      {
+        "path": "web/admin/src/lib/api.ts",
+        "sha256": "132c09561867ba10108f9d37a1631495e95a5978678744dc9b65988e837e05aa"
+      },
+      {
+        "path": "web/admin/src/lib/format.ts",
+        "sha256": "1b3aa48748f7e85ef22fe8223d69855e3fa579f2339ced0644e9ce76106cc6aa"
+      },
+      {
+        "path": "web/admin/src/lib/types.ts",
+        "sha256": "34b8874b3ce17af4cc3dac6674e947fbd6acc33d6ba51e4522600b6310740658"
+      },
+      {
+        "path": "web/admin/src/lib/utils.ts",
+        "sha256": "7c8c3dfc0cdd370d44932828eb067ef771c8fe7996693221d5d4b90af6d54f2d"
+      },
+      {
+        "path": "web/admin/src/main.tsx",
+        "sha256": "2529e809dd51f84a90a7a2f114a3d6bdf81883b86a3d16755e4a147be61e640d"
+      },
+      {
+        "path": "web/admin/src/views/helpers.tsx",
+        "sha256": "a3d6fe7369d8c0245596015e72b41e5d88f3682f951f16a54188aabe70ea7b91"
+      },
+      {
+        "path": "web/admin/src/views/login.tsx",
+        "sha256": "a7ca84c6e2812882d3c363810df1dbce130cdc0cddbc29c953c9601503187b96"
+      },
+      {
+        "path": "web/admin/src/views/password.tsx",
+        "sha256": "e0361209961b8e887fc2c1b6049a436ffc2fe6445e412f4a27f2b8ae47b27cf2"
+      },
+      {
+        "path": "web/admin/src/views/sessions.tsx",
+        "sha256": "064b74c06e55160a3524ab2e3e4e74cbceb43cda4db61178286355978630d9ff"
+      },
+      {
+        "path": "web/admin/src/views/settings.tsx",
+        "sha256": "8b2221cc2d306c2f716063c3d83d92927d4fff05ead340dacc10ee9e227b6212"
+      },
+      {
+        "path": "web/admin/src/views/totp.tsx",
+        "sha256": "be5760a8342dc3cdca40558b45d5b1bbaa6c709b6779f8baa9efa68a98e125bc"
+      },
+      {
+        "path": "web/admin/src/vite-env.d.ts",
+        "sha256": "65996936fbb042915f7b74a200fcdde7e410f32a669b1ab9597cfaa4b0faddb5"
+      },
+      {
+        "path": "web/admin/tooling/build-manifest.ts",
+        "sha256": "ba9715ab76adf37990505cee2039e8aa7422090e22a129cd3fdd8f949793e1cf"
+      },
+      {
+        "path": "web/admin/tooling/check.mjs",
+        "sha256": "b52ed1e05012e334912a912940659d2b73afbef0dfd322474498f46a5948c030"
+      },
+      {
+        "path": "web/admin/tooling/dev-api.ts",
+        "sha256": "a4188885e9594d07f71d9a32eff44da489b0455e2e8355155a553feebd266706"
+      },
+      {
+        "path": "web/admin/tooling/licenses.ts",
+        "sha256": "734fcd4dcb9f139004591dd6bf5866558c7e5796bb1576aeb09621eaa3982bfe"
+      },
+      {
+        "path": "web/admin/tsconfig.app.json",
+        "sha256": "1a668de9d23a1fd24a9a8cf013ad9bfb6ba1baaa72111244196301ba6c509e28"
+      },
+      {
+        "path": "web/admin/tsconfig.json",
+        "sha256": "23c57da26bcec4996c4168f01187840c8ec08a1d60c2dd0edad6d984f5c33680"
+      },
+      {
+        "path": "web/admin/tsconfig.node.json",
+        "sha256": "05b56c877e882c512c145a475c4af399c85ef6b336529e55064e74578bfe65f7"
+      },
+      {
+        "path": "web/admin/vite.config.ts",
+        "sha256": "c2ce420ab505318a6a8a51ff75335144a4b14a9c0117ac006f7b118ca2913977"
+      }
+    ]
+  },
+  "artifacts": [
+    {
+      "path": "assets/index-Be4R062f.js",
+      "sha256": "2ca3d74d9c9fa3571f674f46243423180e4334e5b05d33cf4d345e194b831492",
+      "size": 458266
+    },
+    {
+      "path": "assets/style-AR9s_Rdj.css",
+      "sha256": "dbf22bb59bcb8e1f69f2e2948fd4369f338f0bc796fb9a5b7e262c755c0114eb",
+      "size": 38941
+    },
+    {
+      "path": "index.html",
+      "sha256": "3c33138e0e69a37a8ce85a5db75db8785cd6ff47c6356688a4beb82b0999e7c4",
+      "size": 416
+    },
+    {
+      "path": "third-party-licenses.json",
+      "sha256": "02ee71e0e73657c125cb367d3cf432ae21e59e0234d5f74eca7029fb98077e4d",
+      "size": 32916
+    }
+  ]
+}
