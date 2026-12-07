@@ -43,7 +43,9 @@ func TestCandidateCLIPrepareHandoff(t *testing.T) {
 	slot := filepath.Join(parent, "current-handoff.json")
 	cfg := candidate.PreparationContext{Schema: 1, Mode: "isolated-fixture", CandidateDirectory: "", ExpectedBuildCommit: "", HandoffPath: slot, OwnerToken: "explicit-test-owner-token-at-least-32-bytes", ExpectedPriorSlotSHA256: "absent"}
 	raw, _ := json.Marshal(cfg)
-	if e = os.WriteFile(contextPath, raw, 0600); e != nil {
+	// WritePrivate sets the current user as owner; an elevated Windows token
+	// would otherwise make the Administrators group the owner.
+	if e = controller.WritePrivate(contextPath, raw); e != nil {
 		t.Fatal(e)
 	}
 	t.Setenv("SA_VERIFY_OUTPUT_DIR", parent)

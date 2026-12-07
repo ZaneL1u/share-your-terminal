@@ -13,6 +13,8 @@ import (
 	"strings"
 	"time"
 	"unicode/utf16"
+
+	"github.com/ZaneL1u/share-your-terminal/internal/controller"
 )
 
 // ArchiveZIP creates a deterministic one-file container, exclusively.
@@ -245,6 +247,10 @@ func writeAsset(path string, b []byte) error {
 	}
 	f, e := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0600)
 	if e != nil {
+		return e
+	}
+	if e = controller.ProtectNewFile(f); e != nil {
+		f.Close()
 		return e
 	}
 	_, e = f.Write(b)

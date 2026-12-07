@@ -6,6 +6,7 @@ import (
 	"crypto/rsa"
 	"crypto/sha256"
 	"encoding/hex"
+	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -96,7 +97,11 @@ func (f fixture) native(t *testing.T, raw, sig []byte, archive, binary []byte) e
 	if e == nil && strings.TrimSpace(string(out)) != "release verified" {
 		t.Fatalf("unexpected verifier output: %q", out)
 	}
-	return e
+	if e != nil {
+		// Fixture output is synthetic; keep the verifier's refusal readable.
+		return fmt.Errorf("%w: %q", e, bounded(out))
+	}
+	return nil
 }
 
 // Prebuilt canonical packages execute from the frozen source root; ordinary go
@@ -118,4 +123,13 @@ func bootstrapSource(t *testing.T) string {
 		}
 		cwd = parent
 	}
+}
+
+// bounded keeps diagnostic output short enough for a test failure line.
+func bounded(b []byte) string {
+	const limit = 2048
+	if len(b) > limit {
+		return string(b[:limit]) + "…"
+	}
+	return string(b)
 }

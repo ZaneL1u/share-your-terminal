@@ -32,7 +32,9 @@ func TestNativeWorkflowRetainsCompleteAcceptance(t *testing.T) {
 			t.Fatalf("mandatory workflow setting absent: %s", required)
 		}
 	}
-	if strings.Count(workflow, "runs-on:") != 4 || strings.Count(workflow, "timeout-minutes: 20") != 4 || strings.Count(workflow, "runs-on: windows-latest") != 2 {
+	// The go matrix runs the whole race suite package by package (-p=1, at most
+	// 10 minutes each); hosted runners need more than 20 minutes for it.
+	if strings.Count(workflow, "runs-on:") != 4 || strings.Count(workflow, "timeout-minutes: 20") != 3 || strings.Count(workflow, "timeout-minutes: 60") != 1 || strings.Count(workflow, "runs-on: windows-latest") != 2 {
 		t.Fatal("full six-job matrix contract changed")
 	}
 	if strings.Contains(workflow, "macos-latest") || strings.Contains(workflow, "self-hosted") || strings.Contains(workflow, "macos-15-intel-large") {

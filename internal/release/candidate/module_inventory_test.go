@@ -41,7 +41,7 @@ func TestModuleInventoryLinkedClosureAndColdGraph(t *testing.T) {
 		})
 	})
 	t.Setenv("GOMODCACHE", cache)
-	t.Setenv("GOPROXY", "file://"+filepath.ToSlash(proxy))
+	t.Setenv("GOPROXY", fileURL(proxy))
 	t.Setenv("GOSUMDB", "off")
 	t.Setenv("GOTOOLCHAIN", "local")
 	t.Setenv("PATH", filepath.Join(runtime.GOROOT(), "bin")+string(os.PathListSeparator)+os.Getenv("PATH"))
@@ -390,4 +390,14 @@ func TestModuleInventorySigningSelection(t *testing.T) {
 			}
 		}
 	}
+}
+
+// fileURL renders an absolute local path as a file:// URL the Go command
+// accepts on every OS: Windows drive paths need a leading slash (file:///C:/x).
+func fileURL(path string) string {
+	p := filepath.ToSlash(path)
+	if !strings.HasPrefix(p, "/") {
+		p = "/" + p
+	}
+	return "file://" + p
 }

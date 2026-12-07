@@ -61,6 +61,18 @@ func sameDirectory(path string, before os.FileInfo) bool {
 // WritePrivate refuses replacement and verifies the new file's effective
 // permissions before its first secret byte. The caller owns successful files.
 func WritePrivate(path string, data []byte) error { _, e := writePrivate(path, data); return e }
+
+// ProtectNewFile gives a file the caller has just created the same owner and
+// access as WritePrivate: on Windows the current user becomes the owner with a
+// protected owner-only DACL (an elevated token would otherwise make the
+// Administrators group the owner); on Unix the 0600 create mode already does.
+// Callers own the handle and must create it with O_EXCL.
+func ProtectNewFile(f *os.File) error {
+	if protectFile(f) != nil {
+		return ErrPrivate
+	}
+	return nil
+}
 func writePrivate(path string, data []byte) (os.FileInfo, error) {
 	return writePrivateBounded(path, data, MaxPrivateBytes)
 }

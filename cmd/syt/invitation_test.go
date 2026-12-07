@@ -69,7 +69,9 @@ func newInvitationRelay(t *testing.T, require bool) *invitationRelay {
 		t.Fatal("private directory", e)
 	}
 	caFile := filepath.Join(dir, "ca.pem")
-	if e = os.WriteFile(caFile, pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: server.Certificate().Raw}), 0o600); e != nil {
+	// WritePrivate sets the current user as owner; an elevated Windows
+	// token would otherwise make the Administrators group the owner.
+	if e = controller.WritePrivate(caFile, pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: server.Certificate().Raw})); e != nil {
 		t.Fatal(e)
 	}
 	args := []string{"host", "--yes", "--relay", server.URL, "--tls-ca-file", caFile}

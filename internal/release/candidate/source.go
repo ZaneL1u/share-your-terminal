@@ -87,10 +87,12 @@ func (b *boundedBuffer) Write(p []byte) (int, error) {
 }
 
 // ToolEnvironment strips ambient product config, injected compiler flags and secrets.
+// LOCALAPPDATA and USERPROFILE let the Go command locate its default build and
+// module caches on Windows; they are unset on macOS and Linux.
 func ToolEnvironment() []string {
 	var out []string
 	allowed := map[string]bool{}
-	for _, k := range []string{"PATH", "HOME", "USER", "LOGNAME", "TMPDIR", "TMP", "TEMP", "SystemRoot", "SYSTEMROOT", "WINDIR", "GOPATH", "GOCACHE", "GOMODCACHE", "GOPROXY", "GOSUMDB", "GOTOOLCHAIN", "HTTP_PROXY", "HTTPS_PROXY", "NO_PROXY", "http_proxy", "https_proxy", "no_proxy", "LANG", "TZ"} {
+	for _, k := range []string{"PATH", "HOME", "USER", "LOGNAME", "TMPDIR", "TMP", "TEMP", "SystemRoot", "SYSTEMROOT", "WINDIR", "LOCALAPPDATA", "USERPROFILE", "GOPATH", "GOCACHE", "GOMODCACHE", "GOPROXY", "GOSUMDB", "GOTOOLCHAIN", "HTTP_PROXY", "HTTPS_PROXY", "NO_PROXY", "http_proxy", "https_proxy", "no_proxy", "LANG", "TZ"} {
 		allowed[k] = true
 	}
 	for _, v := range os.Environ() {
@@ -232,6 +234,9 @@ func writeNew(path string, b []byte) error {
 	f, e := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0600)
 	if e != nil {
 		return e
+	}
+	if e = controller.ProtectNewFile(f); e != nil {
+		return errors.Join(e, f.Close())
 	}
 	_, e = f.Write(b)
 	return errors.Join(e, f.Sync(), f.Close())

@@ -31,7 +31,9 @@ Versions are recorded by the release candidate tooling (`syt version`, `syt-serv
 - The Unix terminal read wakes on the context deadline, so escape waits and animation frames are no longer stretched to 100 ms.
 - Documentation no longer describes the consent prompt as defaulting to No.
 - The hosted Windows PS7 proof no longer expects the `public-cli-uint32` case and a second PS5 version line that only existed for the connection modes removed in P09.
-- `cmd/syt` tests create their private fixture directory with the product's own protected-directory primitive, so they pass on Windows runners whose temporary directories grant other principals access.
+- The release candidate tooling makes the current user the owner of the files it creates (`controller.ProtectNewFile`). Under an elevated Windows token new files were owned by the Administrators group, so the tooling refused its own handoff files.
+- Tests that need protected local files write them with `controller.WritePrivate`, and the bootstrap tests drop the PowerShell 7 `PSModulePath` before starting Windows PowerShell 5.1, so the full suite passes on hosted Windows runners.
+- The CI Go jobs get 60 minutes; the full race suite exceeded the previous 20-minute limit on hosted Linux and macOS runners.
 - Documentation brought up to date on the admin UI technology, the configuration reference, SFTP support and P09 transfer acceptance.
 
 ## 0.1.4 - 2026-12-06

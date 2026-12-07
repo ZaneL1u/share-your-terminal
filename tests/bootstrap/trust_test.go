@@ -55,8 +55,8 @@ func TestP05BootstrapTrust(t *testing.T) {
 		// Matching pin also exercises the successful native hash-before-interpret path.
 		h := sha256.Sum256(bad)
 		args[len(args)-1] = hex.EncodeToString(h[:])
-		if e := exec.Command(program, args...).Run(); e != nil {
-			t.Fatal("valid script pin rejected", e)
+		if out, e := exec.Command(program, args...).CombinedOutput(); e != nil {
+			t.Fatal("valid script pin rejected", e, bounded(out))
 		}
 		if _, e := os.Stat(sentinel); e != nil {
 			t.Fatal("verified fixture did not execute")
@@ -192,7 +192,7 @@ func testCompletedLauncherResult(t *testing.T) {
 			actual = e.ExitCode()
 		}
 		if actual != code || out.String() != "OUT" || stderr.String() != "ERR" {
-			t.Fatalf("completed launcher result: status=%d expected=%d stdout_exact=%t stderr_exact=%t", actual, code, out.String() == "OUT", stderr.String() == "ERR")
+			t.Fatalf("completed launcher result: status=%d expected=%d stdout_exact=%t stderr_exact=%t stderr=%q", actual, code, out.String() == "OUT", stderr.String() == "ERR", bounded(stderr.Bytes()))
 		}
 	}
 	if runtime.GOOS == "windows" {
