@@ -1,6 +1,6 @@
 # Platform configuration and local launch
 
-The configuration is schema 1 TOML; the current Go toolchain is 1.26.10. On Unix the configuration directory is a 0700 directory owned by the current user and the configuration file is 0600; on Windows the owner/DACL is checked. A container must mount the whole writable configuration directory; a single file or a read-only directory cannot support atomic replacement within the same directory. CLI/env only affect the effective snapshot and are not written back to disk.
+The configuration is schema 1 TOML; the current Go toolchain is 1.26.11. On Unix the configuration directory is a 0700 directory owned by the current user and the configuration file is 0600; on Windows the owner/DACL is checked. A container must mount the whole writable configuration directory; a single file or a read-only directory cannot support atomic replacement within the same directory. CLI/env only affect the effective snapshot and are not written back to disk.
 
 ## Configuration added in P09
 

@@ -14,7 +14,7 @@ npm run docs:build
 npm run docs:check-links
 ```
 
-Go is 1.26.10. Node follows `engines` in `package.json` (`>=22.12.0 <27`); 24 LTS is recommended, and the observed development environment is 26.5.0. Playwright 1.64.1 uses the locked Chromium (revision 1248) by default, with Firefox revision 1555 optional. VitePress 2.0.0-alpha.20 is a development documentation dependency. This prerelease was chosen because, at implementation time, the lockfile of the stable 1.6.4 contained three development-dependency advisories, while the exact lockfile audit of this alpha was zero; the exact lock and the build/link gates limit upgrade risk. This is an audit and compatibility trade-off in tool selection, not a long-term security promise about a prerelease; every upgrade must be re-audited and re-accepted. It does not affect the Go runtime.
+Go is 1.26.11. Node follows `engines` in `package.json` (`>=22.12.0 <27`); 24 LTS is recommended, and the observed development environment is 26.5.0. Playwright 1.64.1 uses the locked Chromium (revision 1248) by default, with Firefox revision 1555 optional. VitePress 2.0.0-alpha.20 is a development documentation dependency. This prerelease was chosen because, at implementation time, the lockfile of the stable 1.6.4 contained three development-dependency advisories, while the exact lockfile audit of this alpha was zero; the exact lock and the build/link gates limit upgrade risk. This is an audit and compatibility trade-off in tool selection, not a long-term security promise about a prerelease; every upgrade must be re-audited and re-accepted. It does not affect the Go runtime.
 
 Development compatibility this time covered real browsers, documentation builds and link checks on Node 24.22.0 and 26.5.0; the coordinator's current SDK uses Node 24.18.1, and the final task checks also run independently in that environment. Observed build warnings include the sshconfig syntax highlighting fallback and a documentation chunk size suggestion; they do not represent runtime dependencies of the Go product.
 
@@ -46,7 +46,7 @@ When changing the UI, follow "P10 管理后台实现" (P10 admin UI implementati
 
 ## Development machine prerequisites
 
-- Go 1.26.10; `make race` on macOS/Linux uses the system C compiler.
+- Go 1.26.11; `make race` on macOS/Linux uses the system C compiler.
 - Linux Docker daemon: on macOS use Docker Desktop or OrbStack, on Linux install Docker Engine directly; first confirm with `docker version` that the Server `OS/Arch` is linux.
 - `-race` on Windows needs cgo and a C compiler (for example llvm-mingw), with `CGO_ENABLED=1` and `CC`/`CXX` set; under the current acceptance rules, Windows runs `-race` only for unit test packages, and integration tests run without `-race`.
 - Windows/macOS native acceptance hosts are declared in the Git-ignored `native-validation/hosts.json`; fields and validation are in native host profiles.

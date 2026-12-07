@@ -23,7 +23,7 @@ func TestLargeClosedBuildMetadata(t *testing.T) {
 	if e := model.ValidateP08Binding(binding, binding.Wave, binding.HarnessSHA256, binding.EnvironmentSHA256); e != nil {
 		t.Fatal(e)
 	}
-	record := BuildRecord{Schema: 1, Binding: binding, Source: Source{Commit: binding.Commit, Inputs: inputs, Modes: modes}, SourceDir: "/synthetic/structural-metadata", Version: "0.0.0-fixture", Toolchain: "go1.26.10", Parameters: []string{"CGO_ENABLED=0"}, Fixture: true, BinaryFiles: map[string]FileMeasurement{}, ExtraInputs: map[string]string{}, Documentation: FileMeasurement{SHA256: strings.Repeat("b", 64), Bytes: 1}}
+	record := BuildRecord{Schema: 1, Binding: binding, Source: Source{Commit: binding.Commit, Inputs: inputs, Modes: modes}, SourceDir: "/synthetic/structural-metadata", Version: "0.0.0-fixture", Toolchain: "go1.26.11", Parameters: []string{"CGO_ENABLED=0"}, Fixture: true, BinaryFiles: map[string]FileMeasurement{}, ExtraInputs: map[string]string{}, Documentation: FileMeasurement{SHA256: strings.Repeat("b", 64), Bytes: 1}}
 	raw, e := json.Marshal(record)
 	if e != nil {
 		t.Fatal(e)

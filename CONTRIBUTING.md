@@ -31,7 +31,7 @@ These are the project's design invariants. A change that breaks one of them will
 
 | Tool | Version | Needed for |
 |---|---|---|
-| Go | 1.26.10 (from [go.mod](go.mod); the Makefile sets `GOTOOLCHAIN`) | everything |
+| Go | 1.26.11 (from [go.mod](go.mod); the Makefile sets `GOTOOLCHAIN`) | everything |
 | Docker with a **Linux** daemon | any recent | `make verify` — `TestP07ContainerLifecycle` builds and runs a real container and fails without it |
 | C compiler | system default | `make race` on macOS/Linux; on Windows set `CGO_ENABLED=1` and `CC`/`CXX` (for example llvm-mingw) |
 | Node.js | `>=22.12.0 <27` (24 LTS recommended) | documentation site, browser tests, admin web UI sources only |

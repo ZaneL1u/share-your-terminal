@@ -274,12 +274,12 @@ func TestP08ObservationSemantics(t *testing.T) {
 			t.Fatal("invalid signing accepted", kind)
 		}
 	}
-	native := P08NativeObservation{"local", "darwin", "fixture-os", "arm64", "go1.26.10", "fixture-shell", false, false, hash, map[string]string{"exec": "pass"}, []string{"desktop pending"}}
-	if ValidateP08Native(native, hash, "darwin", "arm64", "go1.26.10") != nil {
+	native := P08NativeObservation{"local", "darwin", "fixture-os", "arm64", "go1.26.11", "fixture-shell", false, false, hash, map[string]string{"exec": "pass"}, []string{"desktop pending"}}
+	if ValidateP08Native(native, hash, "darwin", "arm64", "go1.26.11") != nil {
 		t.Fatal("native schema")
 	}
 	native.Cases["exec"] = "skipped"
-	if ValidateP08Native(native, hash, "darwin", "arm64", "go1.26.10") == nil {
+	if ValidateP08Native(native, hash, "darwin", "arm64", "go1.26.11") == nil {
 		t.Fatal("native skipped accepted")
 	}
 	support := P08Support{OS: "windows", Arch: "arm64", Compilation: "pass", Exec: "pending", PTY: "pending", Bootstrap: "pending", Cleanup: "pending", Console: "pending", OrdinaryUser: "pending", TerminalProfile: "pending", E2E: "pending"}

@@ -146,7 +146,7 @@ func TestP07ClosedEventRegistry(t *testing.T) {
 }
 func p07NativeFixture() P07NativeProof {
 	h := strings.Repeat("a", 64)
-	p := P07NativeProof{SchemaVersion: 2, Wave: "wave-current", SourceBefore: h, SourceAfter: h, ProfileSHA256: h, ScriptSHA256: h, LocalBinarySHA256: h, WindowsBinarySHA256: h, Local: P07NativeEvents{"darwin", "arm64", "go1.26.10", false, P07EndpointCases("darwin")}, Windows: P07NativeEvents{"windows", "amd64", "go1.26.10", true, P07EndpointCases("windows")}, LocalOSVersion: "26.0", WindowsOSVersion: "10.0.19045", WindowsGoSHA256: h, Limitations: []string{"ordinary user deferred"}, Passed: true, Suites: map[string]P07NativeSuite{}}
+	p := P07NativeProof{SchemaVersion: 2, Wave: "wave-current", SourceBefore: h, SourceAfter: h, ProfileSHA256: h, ScriptSHA256: h, LocalBinarySHA256: h, WindowsBinarySHA256: h, Local: P07NativeEvents{"darwin", "arm64", "go1.26.11", false, P07EndpointCases("darwin")}, Windows: P07NativeEvents{"windows", "amd64", "go1.26.11", true, P07EndpointCases("windows")}, LocalOSVersion: "26.0", WindowsOSVersion: "10.0.19045", WindowsGoSHA256: h, Limitations: []string{"ordinary user deferred"}, Passed: true, Suites: map[string]P07NativeSuite{}}
 	for _, label := range []string{"darwin-account", "windows-account", "darwin-config", "windows-config"} {
 		reg := P07NativeSuiteRegistry(label)
 		pkg := ""
@@ -162,7 +162,7 @@ func p07NativeFixture() P07NativeProof {
 		if osName == "windows" {
 			arch = "amd64"
 		}
-		p.Suites[label] = P07NativeSuite{Package: pkg, Argv: append([]string{"go"}, P07NativeArguments(label, label+".test")...), BinaryFile: label + ".test", BinarySHA256: h, EventsFile: label + ".jsonl", EventsSHA256: h, OS: osName, Arch: arch, Go: "go1.26.10", Elevated: osName == "windows", Cases: cases}
+		p.Suites[label] = P07NativeSuite{Package: pkg, Argv: append([]string{"go"}, P07NativeArguments(label, label+".test")...), BinaryFile: label + ".test", BinarySHA256: h, EventsFile: label + ".jsonl", EventsSHA256: h, OS: osName, Arch: arch, Go: "go1.26.11", Elevated: osName == "windows", Cases: cases}
 	}
 	return p
 }

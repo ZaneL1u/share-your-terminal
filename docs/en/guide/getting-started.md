@@ -43,6 +43,6 @@ go build -o bin/syt-server ./cmd/syt-server
 ./bin/syt-server --help
 ```
 
-On Windows, name the output files `syt.exe` and `syt-server.exe`. Users running the final binaries do not need Go, Node or a system sshd. Developer builds use Go 1.26.10.
+On Windows, name the output files `syt.exe` and `syt-server.exe`. Users running the final binaries do not need Go, Node or a system sshd. Developer builds use Go 1.26.11.
 
 Continue with [Connections and files](connections.md), [Deployment](deployment.md) and [Security boundaries](../security/model.md). Version history is in the [changelog](../changelog.md).

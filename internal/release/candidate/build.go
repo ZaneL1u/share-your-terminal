@@ -107,7 +107,7 @@ func Prepare(ctx context.Context, c BuildConfig) (BuildRecord, error) {
 		return r, e
 	}
 	c.SourceDir = canonical
-	if !filepath.IsAbs(c.SourceDir) || !filepath.IsAbs(c.Output) || !release.ValidVersion(c.Version) || runtime.Version() != "go1.26.10" {
+	if !filepath.IsAbs(c.SourceDir) || !filepath.IsAbs(c.Output) || !release.ValidVersion(c.Version) || runtime.Version() != "go1.26.11" {
 		return r, rejected
 	}
 	if strings.HasPrefix(c.Output, c.SourceDir+string(filepath.Separator)) && !strings.Contains(c.Output, string(filepath.Separator)+"dist"+string(filepath.Separator)) {
@@ -278,7 +278,7 @@ func verifyVersionOutput(ctx context.Context, path, program, version string) err
 
 func verifyBinary(path, commit, osName, arch string) error {
 	info, e := buildinfo.ReadFile(path)
-	if e != nil || info.GoVersion != "go1.26.10" {
+	if e != nil || info.GoVersion != "go1.26.11" {
 		return rejected
 	}
 	settings := map[string]string{}
@@ -624,7 +624,7 @@ func VerifyRecord(ctx context.Context, dir string, r Record, production bool) er
 	if r.Schema != 1 || r.Build.Schema != 1 || len(r.Artifacts) != 6 || len(r.Candidate.Images) != 2 || production && (r.Candidate.Publisher != "production" || r.Build.Fixture) {
 		return rejected
 	}
-	if r.Build.Toolchain != "go1.26.10" || !release.ValidVersion(r.Build.Version) || r.Build.Version != r.Candidate.Version || !reflect.DeepEqual(r.Build.Parameters, BuildParameters(r.Build.Version)) {
+	if r.Build.Toolchain != "go1.26.11" || !release.ValidVersion(r.Build.Version) || r.Build.Version != r.Candidate.Version || !reflect.DeepEqual(r.Build.Parameters, BuildParameters(r.Build.Version)) {
 		return rejected
 	}
 	if model.ValidateP08ReleaseRun(r.Run, r.Build.Source.Commit, r.Build.Toolchain, false) != nil || r.Run.Stage != "private_candidate" || model.ValidateP08ReleaseDecision(r.Decision, r.Candidate.Binding.CandidateID, false, false) != nil || r.Decision.Level != "private_candidate" {

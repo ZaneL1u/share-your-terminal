@@ -134,7 +134,7 @@ func runPS7(ctx context.Context, o options) (err error) {
 	}
 	observed := p.Cases[checkresult.PS7Package]
 	expected := checkresult.PS7RequiredCases()
-	if strings.Join(observed, "\x00") != strings.Join(expected, "\x00") || len(parent) != 1 || len(child) != 2 {
+	if strings.Join(observed, "\x00") != strings.Join(expected, "\x00") || len(parent) != 1 || len(child) != len(checkresult.PS7Modes) {
 		return errEvidence
 	}
 	return nil

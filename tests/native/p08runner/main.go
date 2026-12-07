@@ -64,7 +64,7 @@ func run() error {
 		return e
 	}
 	parent, wave := os.Getenv("SA_VERIFY_OUTPUT_DIR"), os.Getenv("SA_VERIFY_WAVE_ID")
-	if !filepath.IsAbs(parent) || wave == "" || runtime.GOOS != "darwin" || runtime.GOARCH != "arm64" || runtime.Version() != "go1.26.10" {
+	if !filepath.IsAbs(parent) || wave == "" || runtime.GOOS != "darwin" || runtime.GOARCH != "arm64" || runtime.Version() != "go1.26.11" {
 		return p08proof.ErrInvalid
 	}
 	var cfg preparation

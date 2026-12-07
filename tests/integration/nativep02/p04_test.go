@@ -22,7 +22,7 @@ func p04EvidenceFixture(osName, arch string) (manifest, nativeResult) {
 	m.Files = append(m.Files, sourceFile{"tests/integration/nativep02/remote.ps1", strings.Repeat("c", 64)})
 	r.OS = osName
 	r.Arch = arch
-	r.Go = "go version go1.26.10 " + osName + "/" + arch
+	r.Go = "go version go1.26.11 " + osName + "/" + arch
 	r.SourceSHA256 = digest(manifestBytes(m))
 	r.SourceBeforeSHA256 = r.SourceSHA256
 	r.SourceAfterSHA256 = r.SourceSHA256

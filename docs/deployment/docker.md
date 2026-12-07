@@ -1,6 +1,6 @@
 # Docker 本地部署
 
-容器分发仍是纯 Go。镜像由固定 Go 1.26.10 builder 构建静态 `syt-server`，最终 scratch 文件系统只复制服务器、CA 和 passwd/group。CA 来源是固定 distroless 镜像。2026-10-15 通过 registry manifest inspection 核对的多架构摘要（Go builder 于 2026-10-24 随 Go 1.26.10 重新核对）见仓库根 Dockerfile，代理镜像摘要见 `deploy/compose.proxy.yaml`。摘要锁定的是本次选择；升级必须重新验证，不能自动追随 mutable tag。
+容器分发仍是纯 Go。镜像由固定 Go 1.26.11 builder 构建静态 `syt-server`，最终 scratch 文件系统只复制服务器、CA 和 passwd/group。CA 来源是固定 distroless 镜像。2026-10-15 通过 registry manifest inspection 核对的多架构摘要（Go builder 于 2026-10-24 随 Go 1.26.11 重新核对）见仓库根 Dockerfile，代理镜像摘要见 `deploy/compose.proxy.yaml`。摘要锁定的是本次选择；升级必须重新验证，不能自动追随 mutable tag。
 
 OrbStack 会在容器启动时自动注入自己的 CA，本镜像以局部 `dev.orbstack.add-ca-certificates=false` label 禁止这一隐式 trust-store 修改，不改宿主或全局 daemon 设置。依据 [OrbStack 官方文档](https://docs.orbstack.dev/features/https)。测试比较创建时和结束时的 writable-layer 差异，不能笼统放行额外文件。
 

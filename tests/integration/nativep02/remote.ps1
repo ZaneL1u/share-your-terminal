@@ -103,11 +103,11 @@ try {
   # Only this PowerShell process and its children receive the isolated tools.
   $env:PATH=[IO.Path]::GetDirectoryName($profile.go_executable)+';'+[IO.Path]::GetDirectoryName($profile.cc_executable)+';'+$env:PATH
   $env:CC=$profile.cc_executable;$env:CXX=$profile.cxx_executable
-  $env:GOTOOLCHAIN='go1.26.10';$env:GOWORK='off';$env:GOENV='off';$env:GOFLAGS='-mod=readonly -buildvcs=false';$env:CGO_ENABLED='0'
+  $env:GOTOOLCHAIN='go1.26.11';$env:GOWORK='off';$env:GOENV='off';$env:GOFLAGS='-mod=readonly -buildvcs=false';$env:CGO_ENABLED='0'
   $env:GOOS='';$env:GOARCH='';$env:GOEXPERIMENT='';$env:CGO_CFLAGS='';$env:CGO_CPPFLAGS='';$env:CGO_CXXFLAGS='';$env:CGO_LDFLAGS='';$env:GOROOT='';$env:GOTOOLDIR=''
   if((Get-Command go.exe).Source -ne $profile.go_executable){throw 'native tool selection invalid'}
   $goVersion=& $profile.go_executable version
-  if($LASTEXITCODE -ne 0 -or $goVersion -ne 'go version go1.26.10 windows/amd64'){throw 'native Go version invalid'}
+  if($LASTEXITCODE -ne 0 -or $goVersion -ne 'go version go1.26.11 windows/amd64'){throw 'native Go version invalid'}
  }elseif($binding.host -ne 'windows-legacy'){throw 'native profile tools missing'}
  $p05PS51='';$p05PS51Hash=''
  # P02/P03/P04 reuse the identical pinned-PS7 validation only when the profile
@@ -191,7 +191,7 @@ try {
   Get-ChildItem Env: | Where-Object { $_.Name -imatch '^SYT_' -or $_.Name -ieq 'GOOS' -or $_.Name -ieq 'GOARCH' } | ForEach-Object { Remove-Item ('Env:'+ $_.Name) }
   # Keep the same pinned, isolated Go environment as the run action, although
   # the helper itself is no product binary and nothing is built here.
-  $env:GOTOOLCHAIN='go1.26.10';$env:GOFLAGS='-mod=readonly -buildvcs=false';$env:GOWORK='off';$env:GOENV='off';$env:GOEXPERIMENT=''
+  $env:GOTOOLCHAIN='go1.26.11';$env:GOFLAGS='-mod=readonly -buildvcs=false';$env:GOWORK='off';$env:GOENV='off';$env:GOEXPERIMENT=''
   # The helper is this host's own system OpenSSH with a private config (also
   # passed to the -J jump), the platform known_hosts lines and one identity.
   $ssh=(Get-Command ssh.exe -CommandType Application -ErrorAction SilentlyContinue|Select-Object -First 1).Source

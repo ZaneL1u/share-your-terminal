@@ -12,7 +12,7 @@ func validPS7Fixture() (PS7Proof, PS7Source) {
 	s := PS7Source{SchemaVersion: 1, Commit: strings.Repeat("b", 40), Files: []PS7File{{"tests/integration/nativep02/ps7.go", h}, {"tests/integration/ps7_shell_test.go", h}}}
 	d := PS7SourceDigest(s)
 	invocation, _ := json.Marshal(PS7TestArguments())
-	return PS7Proof{SchemaVersion: 1, Phase: "P03-PS7", OS: "windows", Arch: "amd64", OSVersion: "10.0", Go: "go version go1.26.10 windows/amd64", Commit: s.Commit, Source: s, SourceBeforeSHA256: d, SourceAfterSHA256: d, PublicBinaries: []PS7File{{"syt", h}, {"syt-server", h}}, InvocationSHA256: PS7Digest(invocation), EnvironmentSHA256: h, DispatcherSHA256: h, DispatcherSourceSHA256: h, ScriptSHA256: h, ParentVersion: "7.5.2", ChildVersions: []string{"5.1.26100.1", "5.1.26100.1"}, Privilege: "non-elevated", Cleanup: true, Applicable: true, Passed: true, Cases: map[string][]string{PS7Package: PS7RequiredCases()}}, s
+	return PS7Proof{SchemaVersion: 1, Phase: "P03-PS7", OS: "windows", Arch: "amd64", OSVersion: "10.0", Go: "go version go1.26.11 windows/amd64", Commit: s.Commit, Source: s, SourceBeforeSHA256: d, SourceAfterSHA256: d, PublicBinaries: []PS7File{{"syt", h}, {"syt-server", h}}, InvocationSHA256: PS7Digest(invocation), EnvironmentSHA256: h, DispatcherSHA256: h, DispatcherSourceSHA256: h, ScriptSHA256: h, ParentVersion: "7.5.2", ChildVersions: []string{"5.1.26100.1"}, Privilege: "non-elevated", Cleanup: true, Applicable: true, Passed: true, Cases: map[string][]string{PS7Package: PS7RequiredCases()}}, s
 }
 func TestPS7ProofClosedAcceptance(t *testing.T) {
 	p, s := validPS7Fixture()

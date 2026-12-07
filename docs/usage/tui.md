@@ -57,7 +57,7 @@ P06 的视图核心读取本次目标会话的 P04 `activity.Store`，不保存�
 
 `internal/tui.Run` 使用真实 `/dev/tty` 或 Windows `CONIN$` / 可读写 `CONOUT$`，即使 bootstrap 使用管道 stdin/stdout 也不消费该管道。模式和独立句柄由本地 lease 负责恢复与释放，停止输入由独立 worker 优先处理；Windows Unicode 输出保留 Go 的 console writer 检测，取消使用持有原线程句柄的 `CancelSynchronousIo`，Unix 使用有界非阻塞 Select。授权提示结束后，host 将实际终端的输入/输出所有权交给 TUI。恢复需要本地输入时先取消并 join TUI，恢复终端模式后显示提示，提示完成后才重新进入界面。重定向标准输入/输出不影响真实控制台的授权与界面交接。没有实际控制台时，默认启动仍拒绝；用户明确传入 `--yes` 可使用可见的无 TUI 状态输出并通过进程中断停止。这一启动授权不创建服务、持久驻留或运行中授权切换。
 
-依赖复用固定的 [x/term v0.46.0](https://pkg.go.dev/golang.org/x/term@v0.46.0)（BSD-3-Clause），增加 [uniseg v0.4.7](https://pkg.go.dev/github.com/rivo/uniseg@v0.4.7)（MIT、Unicode 15.0），只使用字素与宽度 API。Go module 和 sum 锁定版本，工具链保持 Go 1.26.10。没有引入 Bubble Tea/Lip Gloss、Node 或字体下载；宽度与某个终端的字体表现仍可能不同，真实终端版本/配置需要最终原生证据。完整 runtime 的六目标构建与体积测量见 P06 验证状态，交叉编译与原生执行证据独立。
+依赖复用固定的 [x/term v0.46.0](https://pkg.go.dev/golang.org/x/term@v0.46.0)（BSD-3-Clause），增加 [uniseg v0.4.7](https://pkg.go.dev/github.com/rivo/uniseg@v0.4.7)（MIT、Unicode 15.0），只使用字素与宽度 API。Go module 和 sum 锁定版本，工具链保持 Go 1.26.11。没有引入 Bubble Tea/Lip Gloss、Node 或字体下载；宽度与某个终端的字体表现仍可能不同，真实终端版本/配置需要最终原生证据。完整 runtime 的六目标构建与体积测量见 P06 验证状态，交叉编译与原生执行证据独立。
 
 交互期间启用 bracketed paste，退出时关闭。带完整 `ESC[200~` / `ESC[201~` 标记的粘贴只作为搜索文字使用，在非搜索状态忽略；粘贴 Q/E/C、方向键或鼠标序列不会执行查看/停止动作。Ctrl-C/F10 仍作为紧急停止例外。字节流终端无法证明没有这些标记的输入来自粘贴还是实际按键，传统 Windows console 和不支持 bracketed paste 的终端必须保留这一限制，不能宣称知道剪贴板来源。停止区域随页面位置变化（活动页在会话面板顶边右侧，等待页和紧凑页在第一行右侧），仅接受区域内的左键按下，滚轮和鼠标释放不会停止；窄到放不下停止区域的终端只依赖键盘停止。
 

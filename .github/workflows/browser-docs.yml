@@ -12,7 +12,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
-      GOTOOLCHAIN: go1.26.10
+      GOTOOLCHAIN: go1.26.11
       SA_VERIFY_WAVE_ID: browser-${{ github.run_id }}-${{ github.run_attempt }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5

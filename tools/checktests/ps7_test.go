@@ -29,7 +29,7 @@ func ps7TestRepository(t *testing.T) (string, string, checkresult.PS7Proof) {
 	t.Helper()
 	r := t.TempDir()
 	ps7TestGit(t, r, "init", "-q")
-	files := map[string]string{"go.mod": "module synthetic.invalid/ps7\n\ngo 1.26.10\n", "cmd/syt/main.go": "package main\nfunc main() {}\n", "cmd/syt-server/main.go": "package main\nfunc main() {}\n", "tests/integration/ps7_shell_test.go": "synthetic script", "tests/integration/nativep02/ps7.go": "synthetic dispatcher"}
+	files := map[string]string{"go.mod": "module synthetic.invalid/ps7\n\ngo 1.26.11\n", "cmd/syt/main.go": "package main\nfunc main() {}\n", "cmd/syt-server/main.go": "package main\nfunc main() {}\n", "tests/integration/ps7_shell_test.go": "synthetic script", "tests/integration/nativep02/ps7.go": "synthetic dispatcher"}
 	for p, b := range files {
 		full := filepath.Join(r, p)
 		if e := os.MkdirAll(filepath.Dir(full), 0700); e != nil {
@@ -47,7 +47,7 @@ func ps7TestRepository(t *testing.T) (string, string, checkresult.PS7Proof) {
 	}
 	h := strings.Repeat("a", 64)
 	inv, _ := json.Marshal(checkresult.PS7TestArguments())
-	p := checkresult.PS7Proof{SchemaVersion: 1, Phase: "P03-PS7", OS: "windows", Arch: "amd64", OSVersion: "synthetic", Go: "go version go1.26.10 windows/amd64", Commit: source.Commit, Source: source, SourceBeforeSHA256: checkresult.PS7SourceDigest(source), SourceAfterSHA256: checkresult.PS7SourceDigest(source), InvocationSHA256: checkresult.PS7Digest(inv), EnvironmentSHA256: h, DispatcherSHA256: h, ParentVersion: "7.6.6", ChildVersions: []string{"5.1.26100.1", "5.1.26100.1"}, Privilege: "non-elevated", Cleanup: true, Applicable: true, Passed: true, Cases: map[string][]string{checkresult.PS7Package: checkresult.PS7RequiredCases()}}
+	p := checkresult.PS7Proof{SchemaVersion: 1, Phase: "P03-PS7", OS: "windows", Arch: "amd64", OSVersion: "synthetic", Go: "go version go1.26.11 windows/amd64", Commit: source.Commit, Source: source, SourceBeforeSHA256: checkresult.PS7SourceDigest(source), SourceAfterSHA256: checkresult.PS7SourceDigest(source), InvocationSHA256: checkresult.PS7Digest(inv), EnvironmentSHA256: h, DispatcherSHA256: h, ParentVersion: "7.6.6", ChildVersions: []string{"5.1.26100.1"}, Privilege: "non-elevated", Cleanup: true, Applicable: true, Passed: true, Cases: map[string][]string{checkresult.PS7Package: checkresult.PS7RequiredCases()}}
 	for _, f := range source.Files {
 		if f.Path == "tests/integration/ps7_shell_test.go" {
 			p.ScriptSHA256 = f.SHA256

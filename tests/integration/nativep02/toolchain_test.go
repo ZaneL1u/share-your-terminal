@@ -222,7 +222,7 @@ func TestNativeExplicitSourceDirectory(t *testing.T) {
 	if e != nil {
 		t.Fatal("source bind")
 	}
-	if toolchain.Name() != "go1.26.10" {
+	if toolchain.Name() != "go1.26.11" {
 		t.Fatal("ambient toolchain selected")
 	}
 	if restore() != nil {

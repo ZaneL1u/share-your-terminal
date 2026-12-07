@@ -14,7 +14,7 @@ npm run docs:build
 npm run docs:check-links
 ```
 
-Go 使用 1.26.10。Node 按 `package.json` 的 `engines`（`>=22.12.0 <27`），建议 24 LTS，已观察开发环境为 26.5.0。Playwright 1.64.1 默认使用锁定的 Chromium（revision 1248），可选 Firefox revision 1555。VitePress 2.0.0-alpha.20 是开发文档依赖，选择该预发布版本因为实施时稳定 1.6.4 的锁包含三项开发依赖 advisory，而该 alpha 的精确锁审计为零；精确 lock 和构建/链接门禁限制升级风险。这是工具选择的审计与兼容性取舍，不是预发布版本的长期安全承诺；每次升级须重新审计和验收。它不影响 Go runtime。
+Go 使用 1.26.11。Node 按 `package.json` 的 `engines`（`>=22.12.0 <27`），建议 24 LTS，已观察开发环境为 26.5.0。Playwright 1.64.1 默认使用锁定的 Chromium（revision 1248），可选 Firefox revision 1555。VitePress 2.0.0-alpha.20 是开发文档依赖，选择该预发布版本因为实施时稳定 1.6.4 的锁包含三项开发依赖 advisory，而该 alpha 的精确锁审计为零；精确 lock 和构建/链接门禁限制升级风险。这是工具选择的审计与兼容性取舍，不是预发布版本的长期安全承诺；每次升级须重新审计和验收。它不影响 Go runtime。
 
 本次开发兼容性覆盖 Node 24.22.0 与 26.5.0 的真实浏览器、文档构建和链接检查；协调者当前 SDK 使用 Node 24.18.1，最终任务检查还会在该环境独立执行。已观察的构建警告包括 sshconfig 语法高亮回退和文档 chunk 体积建议，不代表 Go 产品运行依赖。
 
@@ -46,7 +46,7 @@ npm run admin:check
 
 ## 研发机前置
 
-- Go 1.26.10；macOS/Linux 的 `make race` 使用系统 C 编译器。
+- Go 1.26.11；macOS/Linux 的 `make race` 使用系统 C 编译器。
 - Linux Docker daemon：macOS 可用 Docker Desktop 或 OrbStack，Linux 直接安装 Docker Engine；先用 `docker version` 确认 Server 的 `OS/Arch` 为 linux。
 - Windows 上的 `-race` 需要 cgo 与 C 编译器（例如 llvm-mingw），并设置 `CGO_ENABLED=1`、`CC`/`CXX`；按当前验收规则，Windows 只对单元测试包运行 `-race`，集成测试不带 `-race`。
 - Windows/macOS 原生验收主机通过 Git 忽略的 `native-validation/hosts.json` 声明，字段与校验见原生主机配置。

@@ -57,11 +57,17 @@ type PS7Proof struct {
 
 func PS7Digest(b []byte) string          { h := sha256.Sum256(b); return hex.EncodeToString(h[:]) }
 func PS7SourceDigest(s PS7Source) string { b, _ := json.Marshal(s); return PS7Digest(b) }
+
+// PS7Modes lists the helper connection modes the PS7 proof covers. P09 left
+// only the native ssh -J route (the WSS helper path and `syt connect` were
+// removed), and each mode logs exactly one PS5 child version.
+var PS7Modes = []string{"native"}
+
 func PS7RequiredCases() []string {
 	names := []string{PS7Root, PS7Root + "/parent-version", PS7Root + "/cleanup"}
-	for _, mode := range []string{"native"} {
+	for _, mode := range PS7Modes {
 		names = append(names, PS7Root+"/"+mode)
-		for _, name := range []string{"exec-modules-version", "exec-concurrent-binary", "exec-subsequent-uint32", "public-cli-uint32", "command-application-stdin", "conpty-modules-utf8-resize-exit", "conpty-cancel-join"} {
+		for _, name := range []string{"exec-modules-version", "exec-concurrent-binary", "exec-subsequent-uint32", "command-application-stdin", "conpty-modules-utf8-resize-exit", "conpty-cancel-join"} {
 			names = append(names, PS7Root+"/"+mode+"/"+name)
 		}
 	}
@@ -160,7 +166,7 @@ func ValidatePS7Proof(p PS7Proof, current PS7Source) error {
 		return bad()
 	}
 	version := regexp.MustCompile(`^7\.[0-9]+\.[0-9]+(?:\.[0-9]+)?$`)
-	if !version.MatchString(p.ParentVersion) || len(p.ChildVersions) != 2 {
+	if !version.MatchString(p.ParentVersion) || len(p.ChildVersions) != len(PS7Modes) {
 		return bad()
 	}
 	for _, v := range p.ChildVersions {

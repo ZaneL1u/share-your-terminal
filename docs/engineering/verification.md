@@ -3,7 +3,7 @@
 ## 已可运行的仓库门禁
 
 `make verify` 顺序执行仓库合同/格式/本地文档链接检查、go vet、Go tests 和 git diff --check。默认 Go tests 包含始终要求真实 Linux Docker daemon 的 `TestP07ContainerLifecycle`，研发前置见[贡献指南](../development/contributing.md)。
-`make race` 执行本机 race 测试；`make cross` 使用固定 Go1.26.10 与原有构建参数，编译六个平台架构的 `syt` 和 `syt-server` 共12份资产，记录依赖、每份资产的 SHA256、build info 和字节数。
+`make race` 执行本机 race 测试；`make cross` 使用固定 Go1.26.11 与原有构建参数，编译六个平台架构的 `syt` 和 `syt-server` 共12份资产，记录依赖、每份资产的 SHA256、build info 和字节数。
 交叉构建报告默认写入 Git 忽略的 `dist/foundation/cross-build.json`；可用 `go run ./tools/crossbuild -output /path/to/ignored/cross-build.json` 显式指定研发证据位置。报告仅证明交叉构建，不证明原生运行或候选发行验收。
 `docs/testing/p01-cross-build.json` 是不可改写的 P01 历史快照，工具拒绝将其作为输出。显式输出同样应选 Git 忽略或仓库外路径。
 每次核心、阶段及里程碑门禁均核对验证前后 tracked diff、未跟踪源码和源码摘要；`make cross` 或其它命令返回0但改变源码仍属门禁失败，不能通过恢复历史报告或关闭检查隐藏失败。
@@ -52,7 +52,7 @@ P08先构建candidate再验收。每份证据绑定commit、manifest/script/arch
 
 ## P08 研发工具与当前入口
 
-当前固定 Go 1.26.10；历史报告中的旧工具链名称不重写。Node 22.12–26（建议 24 LTS）仅为开发文档和浏览器依赖，观察到的开发机为 Node 26.5.0/npm 11.17.0。`npm ci` 使用精确 lock；VitePress 与 Playwright 的变更原因、可复制安装和实际证据边界见[贡献指南](../development/contributing.md)和可移植浏览器。`npm run docs:build` 与 `npm run docs:check-links` 组成文档门禁；P08 选择性合同见分阶段 harness。缺输入的显式选择验收必须失败，默认 Go tests 只运行其分发合同。
+当前固定 Go 1.26.11；历史报告中的旧工具链名称不重写。Node 22.12–26（建议 24 LTS）仅为开发文档和浏览器依赖，观察到的开发机为 Node 26.5.0/npm 11.17.0。`npm ci` 使用精确 lock；VitePress 与 Playwright 的变更原因、可复制安装和实际证据边界见[贡献指南](../development/contributing.md)和可移植浏览器。`npm run docs:build` 与 `npm run docs:check-links` 组成文档门禁；P08 选择性合同见分阶段 harness。缺输入的显式选择验收必须失败，默认 Go tests 只运行其分发合同。
 
 ## 2026-11-03 验收范围调整
 

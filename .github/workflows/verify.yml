@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
 env:
-  GOTOOLCHAIN: go1.26.10
+  GOTOOLCHAIN: go1.26.11
 permissions:
   contents: read
 concurrency:

@@ -463,7 +463,7 @@ func suiteP02Fixture() (manifest, nativeResult) {
 	for _, names := range cases {
 		sort.Strings(names)
 	}
-	r := nativeResult{SchemaVersion: 1, Host: "local", OS: "windows", Arch: "amd64", OSVersion: "synthetic", Go: "go version go1.26.10 windows/amd64", PowerShell: "5.1", OpenSSH: "OpenSSH_for_Windows_synthetic", Commit: m.Commit, Dirty: m.Dirty, SourceSHA256: digest(manifestBytes(m)), Passed: true, Gate: gateResult{SchemaVersion: 1, Phase: "P02", Passed: true, Cases: cases}}
+	r := nativeResult{SchemaVersion: 1, Host: "local", OS: "windows", Arch: "amd64", OSVersion: "synthetic", Go: "go version go1.26.11 windows/amd64", PowerShell: "5.1", OpenSSH: "OpenSSH_for_Windows_synthetic", Commit: m.Commit, Dirty: m.Dirty, SourceSHA256: digest(manifestBytes(m)), Passed: true, Gate: gateResult{SchemaVersion: 1, Phase: "P02", Passed: true, Cases: cases}}
 	r.Commands = append(r.Commands, commandRecord{[]string{"go", "mod", "verify"}, "<frozen-source>", true})
 	for _, name := range []string{"syt", "syt-server", "checktests"} {
 		pkg := "./cmd/" + name

@@ -12,13 +12,13 @@ func p08ModelFixtures() (P08Candidate, P08Acceptance, P08SigningSidecar, P08Rele
 	hash := strings.Repeat("a", 64)
 	binding := P08Binding{"synthetic-candidate", strings.Repeat("b", 40), true, map[string]string{"go.mod": hash, "go.sum": hash, "cmd/syt/main.go": hash}, hash, hash, "wave", strings.Repeat("c", 32)}
 	artifact := P08Artifact{ID: "syt-darwin-arm64", OS: "darwin", Arch: "arm64", SHA256: hash, Bytes: 1, BinarySHA256: hash, BinaryBytes: 1, BootstrapSHA256: hash, ManifestSHA256: hash, ManifestSignatureSHA256: hash, SBOMSHA256: hash, ProvenanceSHA256: hash, Publisher: "test"}
-	candidate := P08Candidate{1, "0.1.0-test", "go1.26.10", "test", binding, hash, hash, []P08Artifact{artifact}, map[string]string{"linux/amd64": "sha256:" + hash}}
+	candidate := P08Candidate{1, "0.1.0-test", "go1.26.11", "test", binding, hash, hash, []P08Artifact{artifact}, map[string]string{"linux/amd64": "sha256:" + hash}}
 	start := time.Now().UTC()
 	acceptance := P08Acceptance{1, binding, "TestP08NativeMatrix/macos", []string{"synthetic-syt", "--help"}, start.Format(time.RFC3339Nano), start.Add(time.Second).Format(time.RFC3339Nano), "darwin", "synthetic-os", "arm64", "local", hash, hash, hash, "pass", []string{"schema fixture only"}}
 	identity := P08SigningIdentity{1, "darwin", "synthetic", "test", "synthetic-subject", "synthetic-thumbprint", "fixture-policy-v1"}
 	signing := P08Signing{Platform: "darwin", Provider: "synthetic", IdentityClass: "test", PublicSubject: "synthetic-subject", CertificateID: "synthetic-thumbprint", InputSHA256: hash, FinalSHA256: hash, DigestAlgorithm: "sha256", Timestamp: "verified", TimestampEvidenceSHA256: hash, Chain: "verified", Status: "pass", Tool: "fixture-verifier-v1", Exit: 0, Started: acceptance.Started, Finished: acceptance.Finished}
 	sidecar := P08SigningSidecar{1, binding, artifact.ID, signing, identity}
-	run := P08ReleaseRun{1, binding.Commit, "go1.26.10", "private_candidate", map[string]string{artifact.ID: hash}, map[string]string{"build.json": hash}, "", ""}
+	run := P08ReleaseRun{1, binding.Commit, "go1.26.11", "private_candidate", map[string]string{artifact.ID: hash}, map[string]string{"build.json": hash}, "", ""}
 	decision := P08ReleaseDecision{1, binding.CandidateID, "private_candidate", []string{"synthetic schema, no native or public approval"}}
 	support := P08Support{"darwin", "arm64", "pass", "pending", "pending", "pending", "pending", "pending", "pending", "pending", "pending"}
 	return candidate, acceptance, sidecar, run, decision, support
@@ -261,7 +261,7 @@ func TestP08NativeModels(t *testing.T) {
 func TestP08ObservationBindings(t *testing.T) {
 	candidate, _, _, run, decision, _ := p08ModelFixtures()
 	hash := candidate.ManifestSHA256
-	native := P08NativeObservation{Machine: "local", OS: "darwin", OSVersion: "synthetic-os", Arch: "arm64", Go: "go1.26.10", Shell: "synthetic-shell", ArtifactSHA256: hash, Cases: map[string]string{"exec": "pass"}, Limitations: []string{}}
+	native := P08NativeObservation{Machine: "local", OS: "darwin", OSVersion: "synthetic-os", Arch: "arm64", Go: "go1.26.11", Shell: "synthetic-shell", ArtifactSHA256: hash, Cases: map[string]string{"exec": "pass"}, Limitations: []string{}}
 	for _, kind := range []string{"artifact", "os", "arch", "go"} {
 		q := native
 		switch kind {
@@ -274,7 +274,7 @@ func TestP08ObservationBindings(t *testing.T) {
 		case "go":
 			q.Go = "go1.26.8"
 		}
-		if ValidateP08Native(q, hash, "darwin", "arm64", "go1.26.10") == nil {
+		if ValidateP08Native(q, hash, "darwin", "arm64", "go1.26.11") == nil {
 			t.Fatal("wrong native environment/asset accepted", kind)
 		}
 	}

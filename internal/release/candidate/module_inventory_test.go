@@ -57,7 +57,7 @@ func TestModuleInventoryLinkedClosureAndColdGraph(t *testing.T) {
 	usedLicense := "BSD fixture dependency original license\n"
 	for _, module := range []string{"used", "unused"} {
 		dir := filepath.Join(proxy, "fixture.example", module, "@v")
-		mod := "module fixture.example/" + module + "\n\ngo 1.26.10\n"
+		mod := "module fixture.example/" + module + "\n\ngo 1.26.11\n"
 		put(filepath.Join(dir, "v1.0.0.mod"), mod)
 		put(filepath.Join(dir, "v1.0.0.info"), `{"Version":"v1.0.0","Time":"2026-01-01T00:00:00Z"}`)
 		var b bytes.Buffer
@@ -87,7 +87,7 @@ func TestModuleInventoryLinkedClosureAndColdGraph(t *testing.T) {
 		}
 		put(filepath.Join(dir, "v1.0.0.zip"), b.String())
 	}
-	put(filepath.Join(source, "go.mod"), "module fixture.example/main\n\ngo 1.26.10\n\nrequire (\nfixture.example/used v1.0.0\nfixture.example/unused v1.0.0\n)\n")
+	put(filepath.Join(source, "go.mod"), "module fixture.example/main\n\ngo 1.26.11\n\nrequire (\nfixture.example/used v1.0.0\nfixture.example/unused v1.0.0\n)\n")
 	put(filepath.Join(source, "LICENSE"), "MIT main project license MUST NOT fill third-party gaps\n")
 	for _, name := range []string{"syt", "syt-server"} {
 		put(filepath.Join(source, "cmd", name, "main.go"), "package main\nimport (\"fmt\";\"fixture.example/used\")\nfunc main(){fmt.Println(used.Value())}\n")
@@ -184,7 +184,7 @@ func TestModuleInventoryLinkedClosureAndColdGraph(t *testing.T) {
 	cold, _ := json.Marshal(graph)
 	// Download unused source into an independent module so fixture locks stay fixed.
 	warm := filepath.Join(root, "warm")
-	put(filepath.Join(warm, "go.mod"), "module fixture.example/warm\n\ngo 1.26.10\n")
+	put(filepath.Join(warm, "go.mod"), "module fixture.example/warm\n\ngo 1.26.11\n")
 	if _, e = command(ctx, warm, ToolEnvironment(), "go", "mod", "download", "fixture.example/unused@v1.0.0"); e != nil {
 		t.Fatal(e)
 	}

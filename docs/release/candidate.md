@@ -17,7 +17,7 @@ go run ./scripts/release candidate prepare \
   --harness-sha256 "$HARNESS_SHA256" --environment-sha256 "$ENVIRONMENT_SHA256"
 ```
 
-prepare 要求实际 HEAD、Git 状态和文件内容均属于该提交，使用精确 Go 1.26.10、`-mod=readonly -trimpath -buildvcs=true -ldflags='-s -w'`、`CGO_ENABLED=0`。六份客户端和两份 Linux server 都重读 Go build info，核对 VCS commit、modified=false、OS/arch、Go patch 与 CGO。Windows 在签名前添加真实 PE `.rsrc` 版本资源，原始编译 bytes 与版本转换后的 bytes 分别保留。该转换由 Go 工具实现，不依赖客户机资源编译器。它不等于 Authenticode 或 Windows 原生运行证据。
+prepare 要求实际 HEAD、Git 状态和文件内容均属于该提交，使用精确 Go 1.26.11、`-mod=readonly -trimpath -buildvcs=true -ldflags='-s -w'`、`CGO_ENABLED=0`。六份客户端和两份 Linux server 都重读 Go build info，核对 VCS commit、modified=false、OS/arch、Go patch 与 CGO。Windows 在签名前添加真实 PE `.rsrc` 版本资源，原始编译 bytes 与版本转换后的 bytes 分别保留。该转换由 Go 工具实现，不依赖客户机资源编译器。它不等于 Authenticode 或 Windows 原生运行证据。
 
 `build-record.json` 保留候选 ID、完整产品构建输入、文件模式、参数、公共 CA、文档 build digest 和待签名二进制摘要。产品输入闭包包含 cmd/internal 非测试文件、bootstrap/release 工具、全部文档及依赖锁、部署/发行文件；tests、spec tracking 与 checker 属于独立 harness。后续测试改动可重验原提交 Git objects 与当前产品输入；产品、用户指南、嵌入资产或依赖发生变化必须重新构建，不能改旧报告标签。
 

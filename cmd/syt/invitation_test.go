@@ -57,8 +57,15 @@ func newInvitationRelay(t *testing.T, require bool) *invitationRelay {
 	server := httptest.NewTLSServer(service)
 	t.Cleanup(func() { service.Close(); server.Close() })
 	// Protected local files require an owner-only, non-symlinked directory.
-	dir, e := filepath.EvalSymlinks(t.TempDir())
-	if e != nil || os.Chmod(dir, 0o700) != nil {
+	// os.Chmod does not change a Windows DACL, and hosted runners' temporary
+	// directories grant other principals access, so the fixture is created
+	// with the product's own private-directory primitive on every OS.
+	base, e := filepath.EvalSymlinks(t.TempDir())
+	if e != nil {
+		t.Fatal("temporary directory", e)
+	}
+	dir := filepath.Join(base, "private")
+	if e = controller.PrivateDirectory(dir); e != nil {
 		t.Fatal("private directory", e)
 	}
 	caFile := filepath.Join(dir, "ca.pem")

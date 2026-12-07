@@ -43,7 +43,7 @@ func TestHistoricalReportRejected(t *testing.T) {
 
 func TestWriteReport(t *testing.T) {
 	t.Chdir(t.TempDir())
-	r := report{Generator: "test generator", Kind: "cross-build only", Go: "go1.26.10", Flags: []string{"CGO_ENABLED=0", "-trimpath"}, Dependencies: "example.invalid/module v1.0.0\n", Artifacts: []artifact{{Target: "windows/amd64", Binary: "syt", Bytes: 123, SHA256: "synthetic-digest", BuildInfo: "synthetic build info\n", Native: "pending: cross-build only"}}}
+	r := report{Generator: "test generator", Kind: "cross-build only", Go: "go1.26.11", Flags: []string{"CGO_ENABLED=0", "-trimpath"}, Dependencies: "example.invalid/module v1.0.0\n", Artifacts: []artifact{{Target: "windows/amd64", Binary: "syt", Bytes: 123, SHA256: "synthetic-digest", BuildInfo: "synthetic build info\n", Native: "pending: cross-build only"}}}
 	for _, path := range []string{defaultOutput, filepath.Join(t.TempDir(), "explicit", "report.json")} {
 		if err := writeReport(path, r); err != nil {
 			t.Fatal(err)

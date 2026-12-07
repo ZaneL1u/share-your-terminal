@@ -277,7 +277,7 @@ func CreateFixture(ctx context.Context, templatesRoot, parent, wave, harness, en
 			return "", e
 		}
 	}
-	files := map[string][]byte{"go.mod": []byte("module fixture.example/syt\n\ngo 1.26.10\n"), "LICENSE": []byte("MIT License\nCopyright synthetic fixture authors\n"), "SYNTHETIC-RELEASE-FIXTURE": []byte("isolated synthetic release fixture; never production\n"), "cmd/syt/main.go": []byte("package main\nimport \"fmt\"\nfunc main(){fmt.Println(\"isolated synthetic release fixture\")}\n"), "cmd/syt-server/main.go": []byte("package main\nfunc main(){}\n")}
+	files := map[string][]byte{"go.mod": []byte("module fixture.example/syt\n\ngo 1.26.11\n"), "LICENSE": []byte("MIT License\nCopyright synthetic fixture authors\n"), "SYNTHETIC-RELEASE-FIXTURE": []byte("isolated synthetic release fixture; never production\n"), "cmd/syt/main.go": []byte("package main\nimport \"fmt\"\nfunc main(){fmt.Println(\"isolated synthetic release fixture\")}\n"), "cmd/syt-server/main.go": []byte("package main\nfunc main(){}\n")}
 	files["docs/testing/fixture-report.md"] = []byte("Original fixture evidence report.\n")
 	files["docs/guide.md"] = []byte("Original fixture user guide.\n")
 	for _, name := range []string{"bootstrap.sh", "bootstrap.ps1"} {

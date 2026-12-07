@@ -205,7 +205,7 @@ components:
 
 显示行以真实 exec/PTY/file 观察为单位，不改变输出或文件操作。键盘/鼠标、展开、筛选、独立锚点及界限说明见 [TUI 使用说明](docs/usage/tui.md)。源 store 保留原始有界历史，视图只保留 4096 个安全行索引/2 MiB 文本，标题、剪贴板和超链接字符串由共用增量 parser 丢弃。metrics/目标代际/完整 host CLI 的生产组装与原生交互验证仍属于 P06 runtime，不把此核心或浏览器原型当作已通过原生验收。
 
-选用已有 x/term v0.46.0（BSD-3-Clause）的 MakeRaw/Restore/GetSize，新增 MIT uniseg v0.4.7 的字素及 cell width API；官方来源分别为 [x/term API](https://pkg.go.dev/golang.org/x/term@v0.46.0) 和 [uniseg API](https://pkg.go.dev/github.com/rivo/uniseg@v0.4.7)。版本已经 pin/hash，Go1.26.10 不降级。单个宽度依赖比引入完整 Bubble Tea/Lip Gloss 栈更贴近当前有界、双面板运行模型；本实现未声称未经测量的二进制节省量。无需用户安装 Node/Go/字体，发行体积、不同终端 Unicode/font 差异和三 OS 真正互动仍需要完整组装后的证据。
+选用已有 x/term v0.46.0（BSD-3-Clause）的 MakeRaw/Restore/GetSize，新增 MIT uniseg v0.4.7 的字素及 cell width API；官方来源分别为 [x/term API](https://pkg.go.dev/golang.org/x/term@v0.46.0) 和 [uniseg API](https://pkg.go.dev/github.com/rivo/uniseg@v0.4.7)。版本已经 pin/hash，Go1.26.11 不降级。单个宽度依赖比引入完整 Bubble Tea/Lip Gloss 栈更贴近当前有界、双面板运行模型；本实现未声称未经测量的二进制节省量。无需用户安装 Node/Go/字体，发行体积、不同终端 Unicode/font 差异和三 OS 真正互动仍需要完整组装后的证据。
 
 ## P10 管理后台实现
 

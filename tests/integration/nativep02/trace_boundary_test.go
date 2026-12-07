@@ -73,10 +73,10 @@ func TestTraceBoundaryModuleDiagnosticClosed(t *testing.T) {
 }
 
 func TestTracePowerShellEnvironmentIsolation(t *testing.T) {
-	parent := []string{"PATH=synthetic", "PSModulePath=synthetic-7", "pSmOdUlEpAtH=synthetic-alias", "GOTOOLCHAIN=go1.26.10", "SystemRoot=synthetic-system", "OTHER=PSModulePath=literal"}
+	parent := []string{"PATH=synthetic", "PSModulePath=synthetic-7", "pSmOdUlEpAtH=synthetic-alias", "GOTOOLCHAIN=go1.26.11", "SystemRoot=synthetic-system", "OTHER=PSModulePath=literal"}
 	before := append([]string(nil), parent...)
 	child := tracePowerShellEnvironment(parent)
-	if strings.Join(child, "\x00") != "PATH=synthetic\x00GOTOOLCHAIN=go1.26.10\x00SystemRoot=synthetic-system\x00OTHER=PSModulePath=literal" {
+	if strings.Join(child, "\x00") != "PATH=synthetic\x00GOTOOLCHAIN=go1.26.11\x00SystemRoot=synthetic-system\x00OTHER=PSModulePath=literal" {
 		t.Fatal("removed wrong child environment values")
 	}
 	if strings.Join(parent, "\x00") != strings.Join(before, "\x00") {

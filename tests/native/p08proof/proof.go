@@ -432,7 +432,7 @@ func LoadHost(dir string, r Receipt, machine string) (HostProof, error) {
 	if osName == "windows" {
 		binaryName += ".exe"
 	}
-	if model.ValidateP08Native(p.Observation, p.FrozenBefore[binaryName], osName, arch, "go1.26.10") != nil || p.Observation.DesktopConsole || p.Observation.Machine != machine || p.Observation.OSVersion != p.SecurityBefore.OSVersion || p.Observation.Elevated != p.SecurityBefore.Elevated {
+	if model.ValidateP08Native(p.Observation, p.FrozenBefore[binaryName], osName, arch, "go1.26.11") != nil || p.Observation.DesktopConsole || p.Observation.Machine != machine || p.Observation.OSVersion != p.SecurityBefore.OSVersion || p.Observation.Elevated != p.SecurityBefore.Elevated {
 		return p, ErrInvalid
 	}
 	for _, s := range []Security{p.SecurityBefore, p.SecurityAfter} {

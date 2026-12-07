@@ -31,7 +31,7 @@
 
 | 工具 | 版本 | 用途 |
 |---|---|---|
-| Go | 1.26.10（取自 [go.mod](go.mod)，Makefile 会设置 `GOTOOLCHAIN`） | 全部 |
+| Go | 1.26.11（取自 [go.mod](go.mod)，Makefile 会设置 `GOTOOLCHAIN`） | 全部 |
 | Docker（**Linux** daemon） | 近期版本 | `make verify`：`TestP07ContainerLifecycle` 会构建并运行真实容器，没有 daemon 时失败 |
 | C 编译器 | 系统默认 | macOS/Linux 上的 `make race`；Windows 需设置 `CGO_ENABLED=1` 与 `CC`/`CXX`（例如 llvm-mingw） |
 | Node.js | `>=22.12.0 <27`（建议 24 LTS） | 只用于文档站、浏览器测试和管理后台前端源码 |

@@ -11,7 +11,7 @@
 
 <p align="center">
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue.svg"></a>
-  <a href="go.mod"><img alt="Go 1.26.10" src="https://img.shields.io/badge/go-1.26.10-00ADD8.svg?logo=go&logoColor=white"></a>
+  <a href="go.mod"><img alt="Go 1.26.11" src="https://img.shields.io/badge/go-1.26.11-00ADD8.svg?logo=go&logoColor=white"></a>
   <a href="https://github.com/ZaneL1u/share-your-terminal/actions/workflows/verify.yml"><img alt="Verify" src="https://github.com/ZaneL1u/share-your-terminal/actions/workflows/verify.yml/badge.svg"></a>
   <a href="https://github.com/ZaneL1u/share-your-terminal/actions/workflows/pages.yml"><img alt="Docs" src="https://github.com/ZaneL1u/share-your-terminal/actions/workflows/pages.yml/badge.svg"></a>
 </p>
@@ -142,7 +142,7 @@ SYT_IMAGE=syt-local:development docker compose -f deploy/compose.yaml config
 
 ## 从源码构建
 
-产品只需要 Go 1.26.10（固定在 [go.mod](go.mod)）：
+产品只需要 Go 1.26.11（固定在 [go.mod](go.mod)）：
 
 ```sh
 go build -o bin/syt ./cmd/syt

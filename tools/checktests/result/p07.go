@@ -165,7 +165,7 @@ func ValidateP07NativeProof(p P07NativeProof, wave, source string) error {
 	}{{p.Local, "darwin", "arm64"}, {p.Windows, "windows", "amd64"}} {
 		actual := append([]string(nil), v.event.Cases...)
 		sort.Strings(actual)
-		if v.event.OS != v.os || v.event.Arch != v.arch || v.event.Go != "go1.26.10" || !reflect.DeepEqual(actual, P07EndpointCases(v.os)) {
+		if v.event.OS != v.os || v.event.Arch != v.arch || v.event.Go != "go1.26.11" || !reflect.DeepEqual(actual, P07EndpointCases(v.os)) {
 			return bad
 		}
 	}
@@ -177,7 +177,7 @@ func ValidateP07NativeProof(p P07NativeProof, wave, source string) error {
 		if osName == "windows" {
 			arch = "amd64"
 		}
-		if !ok || len(registry[suite.Package]) == 0 || suite.OS != osName || suite.Arch != arch || suite.Go != "go1.26.10" || suite.Elevated != map[string]bool{"windows": p.Windows.Elevated, "darwin": p.Local.Elevated}[osName] || !p07Hash(suite.BinarySHA256) || !p07Hash(suite.EventsSHA256) || !P07NativeArgvValid(label, suite) || !p07Basename(suite.BinaryFile) || !p07Basename(suite.EventsFile) {
+		if !ok || len(registry[suite.Package]) == 0 || suite.OS != osName || suite.Arch != arch || suite.Go != "go1.26.11" || suite.Elevated != map[string]bool{"windows": p.Windows.Elevated, "darwin": p.Local.Elevated}[osName] || !p07Hash(suite.BinarySHA256) || !p07Hash(suite.EventsSHA256) || !P07NativeArgvValid(label, suite) || !p07Basename(suite.BinaryFile) || !p07Basename(suite.EventsFile) {
 			return bad
 		}
 		if ValidateCaseNames(map[string][]string{suite.Package: suite.Cases}, registry) != nil {

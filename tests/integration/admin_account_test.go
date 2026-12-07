@@ -411,7 +411,7 @@ func p07Events(raw []byte, top, osName, arch string) (p07NativeEvents, error) {
 			return r, p07Error
 		}
 	}
-	if r.OS != osName || r.Arch != arch || r.Go != "go1.26.10" {
+	if r.OS != osName || r.Arch != arch || r.Go != "go1.26.11" {
 		return r, p07Error
 	}
 	r.Cases = required
@@ -487,8 +487,8 @@ func TestP07AdminBootstrapNative(t *testing.T) {
 		t.Log("native acceptance unselected: deterministic dispatcher contract only; no Windows native claim")
 		return
 	}
-	if runtime.GOOS != "darwin" || runtime.GOARCH != "arm64" || runtime.Version() != "go1.26.10" {
-		t.Fatal("mandatory native acceptance requires current darwin/arm64 Go 1.26.10 host")
+	if runtime.GOOS != "darwin" || runtime.GOARCH != "arm64" || runtime.Version() != "go1.26.11" {
+		t.Fatal("mandatory native acceptance requires current darwin/arm64 Go 1.26.11 host")
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 8*time.Minute)
 	defer cancel()
@@ -596,7 +596,7 @@ func TestP07AdminBootstrapNative(t *testing.T) {
 		_ = os.WriteFile(filepath.Join(dir, "transfer-failure.txt"), out, 0600)
 		t.Fatal("mandatory frozen native transfer", e)
 	}
-	script := `$ErrorActionPreference='Stop';$d=Join-Path $env:TEMP 'syt-p07-` + remoteID + `';$go='` + profile.GoExecutable + `';$exe=Join-Path $d 'admin-windows.test.exe';$want='` + report.WindowsBinarySHA256 + `';if((Get-FileHash -Algorithm SHA256 -LiteralPath $exe).Hash.ToLower() -ne $want){throw 'binary hash mismatch'};if((& $go version) -ne 'go version go1.26.10 windows/amd64'){throw 'toolchain mismatch'};$version=(Get-CimInstance Win32_OperatingSystem).Version;$gh=(Get-FileHash -Algorithm SHA256 -LiteralPath $go).Hash.ToLower();$meta=@{os_version=$version;go_sha256=$gh;binary_sha256=$want}|ConvertTo-Json -Compress;[Console]::WriteLine('P07_REMOTE_META='+$meta);$stdout=Join-Path $d 'events.jsonl';$stderr=Join-Path $d 'stderr.txt';$p=$null;try{$p=Start-Process -FilePath $go -ArgumentList @('tool','test2json','-t','-p','github.com/ZaneL1u/share-your-terminal/internal/admin',('"'+$exe+'"'),'-test.v=test2json','-test.run=^TestP07BootstrapPipe$','-test.timeout=90s') -NoNewWindow -PassThru -RedirectStandardOutput $stdout -RedirectStandardError $stderr;if(-not $p.WaitForExit(120000)){throw 'native child deadline'};$p.WaitForExit();$result=$p.ExitCode;if((Get-Item -LiteralPath $stdout).Length -gt 2097152 -or (Get-Item -LiteralPath $stderr).Length -gt 65536){throw 'native output limit'};[Console]::Write([IO.File]::ReadAllText($stdout));if((Get-Item -LiteralPath $stderr).Length -gt 0){throw 'unexpected native stderr'}}finally{if($null -ne $p){if(-not $p.HasExited){& taskkill.exe /PID $p.Id /T /F | Out-Null;$p.WaitForExit(5000)|Out-Null};if(-not $p.HasExited){throw 'native child not joined'};$p.Dispose()}};if((Get-FileHash -Algorithm SHA256 -LiteralPath $exe).Hash.ToLower() -ne $want){throw 'binary changed'};if($result -ne 0){exit $result}`
+	script := `$ErrorActionPreference='Stop';$d=Join-Path $env:TEMP 'syt-p07-` + remoteID + `';$go='` + profile.GoExecutable + `';$exe=Join-Path $d 'admin-windows.test.exe';$want='` + report.WindowsBinarySHA256 + `';if((Get-FileHash -Algorithm SHA256 -LiteralPath $exe).Hash.ToLower() -ne $want){throw 'binary hash mismatch'};if((& $go version) -ne 'go version go1.26.11 windows/amd64'){throw 'toolchain mismatch'};$version=(Get-CimInstance Win32_OperatingSystem).Version;$gh=(Get-FileHash -Algorithm SHA256 -LiteralPath $go).Hash.ToLower();$meta=@{os_version=$version;go_sha256=$gh;binary_sha256=$want}|ConvertTo-Json -Compress;[Console]::WriteLine('P07_REMOTE_META='+$meta);$stdout=Join-Path $d 'events.jsonl';$stderr=Join-Path $d 'stderr.txt';$p=$null;try{$p=Start-Process -FilePath $go -ArgumentList @('tool','test2json','-t','-p','github.com/ZaneL1u/share-your-terminal/internal/admin',('"'+$exe+'"'),'-test.v=test2json','-test.run=^TestP07BootstrapPipe$','-test.timeout=90s') -NoNewWindow -PassThru -RedirectStandardOutput $stdout -RedirectStandardError $stderr;if(-not $p.WaitForExit(120000)){throw 'native child deadline'};$p.WaitForExit();$result=$p.ExitCode;if((Get-Item -LiteralPath $stdout).Length -gt 2097152 -or (Get-Item -LiteralPath $stderr).Length -gt 65536){throw 'native output limit'};[Console]::Write([IO.File]::ReadAllText($stdout));if((Get-Item -LiteralPath $stderr).Length -gt 0){throw 'unexpected native stderr'}}finally{if($null -ne $p){if(-not $p.HasExited){& taskkill.exe /PID $p.Id /T /F | Out-Null;$p.WaitForExit(5000)|Out-Null};if(-not $p.HasExited){throw 'native child not joined'};$p.Dispose()}};if((Get-FileHash -Algorithm SHA256 -LiteralPath $exe).Hash.ToLower() -ne $want){throw 'binary changed'};if($result -ne 0){exit $result}`
 	executedScript := "$ProgressPreference='SilentlyContinue';" + script
 	report.ScriptSHA256 = p07Digest([]byte(executedScript))
 	if e = os.WriteFile(filepath.Join(dir, "remote.ps1"), []byte(executedScript), 0600); e != nil {

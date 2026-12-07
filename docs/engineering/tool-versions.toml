@@ -1,4 +1,4 @@
-go = "1.26.10"
+go = "1.26.11"
 spec_autonomous = "0.1.0-alpha.14"
 spec_kit = "1.0.6"
 # Development tools only; no Node/Python runtime in distributed Go products.

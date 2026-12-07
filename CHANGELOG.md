@@ -6,6 +6,10 @@ Versions are recorded by the release candidate tooling (`syt version`, `syt-serv
 
 ## [Unreleased]
 
+### Security
+
+- Build with Go 1.26.11, which fixes the `net/http` server crash GO-2026-6859 (Go 1.26.10 was affected). The Docker build image is pinned to the matching `golang:1.26.11-alpine` digest.
+
 ### Added
 
 - Consent card with the mascot Domo, a pixel turtle carrying a terminal: the card lists the operator's authorization sentence, what the helper can and cannot do, and the Allow/Deny choice; refusing pulls the turtle into its shell. Terminals without VT output, `TERM=dumb`, `NO_COLOR`, unknown size or too little room keep the plain prompt. Key handling, the YES-first default and every refusal path are unchanged.
@@ -26,6 +30,8 @@ Versions are recorded by the release candidate tooling (`syt version`, `syt-serv
 - Writes to a non-blocking tty retry `EAGAIN` for up to 3 seconds; a first consent frame larger than the tty buffer used to refuse consent.
 - The Unix terminal read wakes on the context deadline, so escape waits and animation frames are no longer stretched to 100 ms.
 - Documentation no longer describes the consent prompt as defaulting to No.
+- The hosted Windows PS7 proof no longer expects the `public-cli-uint32` case and a second PS5 version line that only existed for the connection modes removed in P09.
+- `cmd/syt` tests create their private fixture directory with the product's own protected-directory primitive, so they pass on Windows runners whose temporary directories grant other principals access.
 - Documentation brought up to date on the admin UI technology, the configuration reference, SFTP support and P09 transfer acceptance.
 
 ## 0.1.4 - 2026-12-06
