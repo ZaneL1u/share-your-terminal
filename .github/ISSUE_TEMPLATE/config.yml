@@ -1,1 +1,11 @@
 blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability / 报告安全漏洞
+    url: https://github.com/ZaneL1u/share-your-terminal/security/advisories/new
+    about: Report privately. Never open a public issue for vulnerabilities. / 请私下报告，不要为漏洞开公开 issue。
+  - name: Documentation / 文档
+    url: https://zanel1u.github.io/share-your-terminal/en/
+    about: Getting started, deployment, troubleshooting. / 使用、部署与排错文档。
+  - name: Usage questions / 使用问题
+    url: https://github.com/ZaneL1u/share-your-terminal/blob/main/SUPPORT.md
+    about: Where to ask for help. / 去哪里提问。

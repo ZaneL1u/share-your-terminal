@@ -1,9 +1,69 @@
-# Share Your Terminal
+---
+layout: home
 
-临时分享当前用户的终端，使用标准 SSH/SFTP 进行协助。目标端采用深色 Go TUI，管理员后台采用浅色网页。
+hero:
+  name: Share Your Terminal
+  text: 一行命令，临时把终端交给信任的人
+  tagline: 纯 Go 远程终端协助。被协助的人粘贴一行命令并确认，协助方用标准 ssh -J 接入；内层 SSH 端到端加密，停止进程即收回授权。
+  image:
+    src: /logo.svg
+    alt: Share Your Terminal
+  actions:
+    - theme: brand
+      text: 开始使用
+      link: /guide/getting-started
+    - theme: alt
+      text: 在线演示
+      link: /playground
+    - theme: alt
+      text: GitHub
+      link: https://github.com/ZaneL1u/share-your-terminal
 
-身份中继、SSH 执行与终端、SFTP/SCP 传输、本地活动显示、一行启动与缓存、TUI 与管理后台均已实现。项目处于早期版本（0.1.x），在 macOS、Linux 与 Windows 上做过真机验证；接口与部署方式仍可能调整。
+features:
+  - title: 一行启动，先问再连
+    details: Windows 用 irm …/win | iex，macOS/Linux 用 curl …/mac | sh。启动后总会先显示安全提示，回车同意；Esc、q、Ctrl-C、EOF 或没有终端都是拒绝。
+    link: /usage/consent
+    linkText: 本机授权
+  - title: 协助方只用标准 SSH
+    details: 协助方把屏幕上的 ssh -J 一行复制过去即可，scp、sftp 同样可用。不需要安装客户端，只需要一把在平台登记过的公钥。
+    link: /usage/ssh
+    linkText: 协助方接入
+  - title: 端到端加密，平台不留内容
+    details: 平台只转发加密载荷和必要的路由元数据，不保存私钥、命令、输出、文件内容、访问日志或会话历史。
+    link: /security/model
+    linkText: 安全边界
+  - title: 看得见的协助过程
+    details: 被协助的人看到深色全屏界面，实时列出连接、命令、输出与文件传输，并显示本次会话的流量与延迟。
+    link: /usage/tui
+    linkText: 本机活动终端
+  - title: 随时结束，没有残留授权
+    details: 按 Ctrl-C 或关闭窗口立即断开。没有会话期限、空闲到期或开机自启，也不安装服务。
+    link: /usage/start
+    linkText: 启动与结束
+  - title: 自托管平台
+    details: syt-server 以 Docker 运行，内置浅色单管理员后台，用来登记协助方公钥；建议放在独立的小服务器上。
+    link: /guide/deployment
+    linkText: 部署指南
+---
 
-从[使用说明](guide/getting-started.md)或[贡献指南](development/contributing.md)开始。查看发行状态与[安全边界](security/model.md)。
+## 它是怎么工作的
 
-协助方使用平台登记的固定公钥，用标准 `ssh -J` 一行接入；被控用户在本机用方向键确认（默认 No），把屏幕上的一行命令发给协助方。平台只保存协助方公钥，不保存会话内容、私钥或访问历史，内层 SSH 端到端加密。平台是“谁能连”的信任根，见[安全边界](security/model.md)。会话没有业务期限、空闲到期或周期重新授权。
+```text
+被协助的人                        平台 syt-server                       协助方
+┌──────────────┐  WSS 注册 + 转发   ┌──────────────────────┐   SSH 网关   ┌──────────────┐
+│ syt host     │ ─────────────────▶ │ 只转发加密载荷        │ ◀────────── │ ssh -J …      │
+│ 本机同意 + TUI│ ◀───────────────── │ 登记协助方公钥        │             │ scp / sftp    │
+└──────────────┘   内层 SSH 端到端加密（平台解不开）            └──────────────┘
+```
+
+1. **部署者**（一次性）部署 `syt-server`，在后台登记团队成员的 SSH 公钥。
+2. **协助方**（一次性）把平台给出的 `known_hosts` 两行加入本机。
+3. **被协助的人**（每次）粘贴一行命令，确认安全提示，把屏幕上的 `ssh -J 域名 syt-…` 发给协助方。
+
+## 需要先知道的边界
+
+- 平台是“谁能连进来”的信任根。平台被攻破时，攻击者可以登记自己的公钥并连进会话，所以请把它部署在独立服务器上，见[安全边界](security/model.md)。
+- 协助方能以当前账号的权限操作这台电脑（运行程序、读写该账号能访问的文件），不会额外取得管理员权限。只把命令交给你主动联系的协助人员。
+- 项目处于早期版本（0.1.x），尚无公开下载的正式发行版，接口与部署方式仍可能调整。版本变化与各版本的验证范围见[更新日志](changelog.md)。
+
+想先看看界面？打开[在线演示](playground.md)，它用真实的渲染代码和合成数据回放，不连接任何机器。

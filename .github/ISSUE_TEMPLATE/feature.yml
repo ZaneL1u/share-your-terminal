@@ -1,0 +1,38 @@
+name: Feature request / 功能建议
+description: Suggest an improvement. Start with the problem. / 提出改进建议，请先说清问题。
+labels: ["enhancement", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Some directions are ruled out by design: storing session content on the platform, session lifetimes or idle expiry, hiding the consent prompt by default, or showing connection commands in the admin UI. See CONTRIBUTING.md → Ground rules.
+
+        有些方向按设计不会接受：平台保存会话内容、会话期限或空闲到期、默认隐藏同意提示、在后台显示连接命令等。见 CONTRIBUTING.zh-CN.md 的“基本规则”。
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem / 要解决的问题
+      description: Who runs into it, and when? / 谁在什么情况下遇到？
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution / 建议方案
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered / 考虑过的其他方案
+  - type: textarea
+    id: impact
+    attributes:
+      label: Privacy and security impact / 隐私与安全影响
+      description: Does it change what the platform sees or stores, who can connect, or what the person being helped is told? / 是否改变平台能看到或保存的内容、谁能连接、或被协助者看到的提示？
+  - type: checkboxes
+    id: contribute
+    attributes:
+      label: Contribution / 参与
+      options:
+        - label: I would like to work on this. / 我愿意实现这个功能。

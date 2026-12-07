@@ -31,7 +31,7 @@ syt host --relay HTTPS_ORIGIN [--invitation-file FILE] [--tls-ca-file FILE]
          [--lang LANGUAGE] [--download-mode MODE] [--cache-dir PATH]
 ```
 
-1. 启动后显示本机确认界面，用左右方向键选 Yes 再按回车。初始选中 No；在 No 上回车、Esc、Ctrl-C、EOF 或没有终端都视为拒绝，详见[本机授权](consent.md)。`--yes` 是写在启动命令里的显式同意，不会隐藏进程。
+1. 启动后显示本机确认界面，初始选中 YES，回车即同意；用左右方向键切到 NO 再回车、Esc、q、Ctrl-C、EOF 或没有终端都视为拒绝，详见[本机授权](consent.md)。`--yes` 是写在启动命令里的显式同意，不会隐藏进程。
 2. 注册成功后显示一行 `ssh -J HOST[:PORT] SESSION-ID`。把这一行发给协助方；它不含秘密，只有平台上登记且启用的协助方密钥能用它连接。网关端口为 22 时省略 `:PORT`。
 3. 按 Ctrl-C 或结束进程即停止共享，授权立即失效。
 

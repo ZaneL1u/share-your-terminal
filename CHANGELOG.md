@@ -1,0 +1,99 @@
+# Changelog
+
+All notable changes to Share Your Terminal are documented here. The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/) and versions follow [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html); while the major version is 0, minor versions may change behaviour.
+
+Versions are recorded by the release candidate tooling (`syt version`, `syt-server --version`) and are not yet Git tags or GitHub Releases.
+
+## [Unreleased]
+
+### Added
+
+- Consent card with the mascot Domo, a pixel turtle carrying a terminal: the card lists the operator's authorization sentence, what the helper can and cannot do, and the Allow/Deny choice; refusing pulls the turtle into its shell. Terminals without VT output, `TERM=dumb`, `NO_COLOR`, unknown size or too little room keep the plain prompt. Key handling, the YES-first default and every refusal path are unchanged.
+- Target view waiting page: Domo and the connection command are centred until a helper connects.
+- Target view activity page in rounded, btop-style panels (session, network graph, connection command, commands, files); small terminals keep a compact single-column layout.
+- Copy the connection command by clicking it or pressing `C` (system clipboard tool, falling back to one OSC 52 request). `E` now toggles expand-all.
+- Every target page and the consent card end with a footer linking the open-source repository.
+- Bilingual documentation site (Simplified Chinese and English) built with VitePress, with a GitHub Pages deployment workflow and an in-browser playground that replays frames from the real rendering code with synthetic data.
+- Open-source project files: English and Chinese READMEs, this changelog, contributing guide, code of conduct, security policy, support guide, issue forms, pull request template, code owners and Dependabot configuration.
+
+### Changed
+
+- File rows show absolute paths elided in the middle; settled file operations stop spinning.
+- Only changed rows are redrawn, inside synchronized-output pairs, so animation does not flicker.
+
+### Fixed
+
+- Writes to a non-blocking tty retry `EAGAIN` for up to 3 seconds; a first consent frame larger than the tty buffer used to refuse consent.
+- The Unix terminal read wakes on the context deadline, so escape waits and animation frames are no longer stretched to 100 ms.
+- Documentation no longer describes the consent prompt as defaulting to No.
+- Documentation brought up to date on the admin UI technology, the configuration reference, SFTP support and P09 transfer acceptance.
+
+## 0.1.4 - 2026-12-06
+
+### Fixed
+
+- Bootstrap no longer rejects users over parent-directory permissions. Windows launches failed with `bootstrap unsafe ancestor ACL` when any directory above `%LOCALAPPDATA%` granted write access to another principal, which is common after reinstalls, with profiles on non-system drives or after vendor tools change permissions. Windows and macOS/Linux launchers no longer check owners and modes of parent directories or pin parent handles; the signed manifest and the SHA-256 check of the opened binary are unchanged.
+- An unusable cache root falls back to a one-off private run, and a damaged cached copy is replaced by a fresh download instead of failing on every launch.
+
+## 0.1.3 - 2026-12-04
+
+### Changed
+
+- Redesigned target view: title bar with a worded connection badge, a red-brown stop label, interface text that follows the local language (Chinese or English), one status row for traffic with human units, per-direction sparklines and relay latency, and readable activity rows.
+- Loss counters are shown only when non-zero.
+
+### Fixed
+
+- Mouse clicks landed two rows off once the connection command was shown above the panes.
+
+## 0.1.2 - 2026-12-04
+
+### Fixed
+
+- `syt` exited with `INVALID_CONFIG` as soon as an operator authorization sentence was configured, because `--notice-zh`/`--notice-en` were passed to the configuration layer.
+
+## 0.1.1 - 2026-12-04 [YANKED]
+
+Superseded by 0.1.2: with an authorization sentence configured, the client exited with `INVALID_CONFIG`.
+
+### Changed
+
+- The consent prompt is a short security notice: who is being authorized, that the helper can operate the computer as the current account without administrator rights, keep the window open, Ctrl-C or closing ends it, and the permission lasts for this session only.
+- YES is listed first and initially selected (user decision 2026-12-04, replacing the earlier default No). Esc, q, Ctrl-C, EOF and a missing terminal still refuse.
+
+### Added
+
+- Per-language authorization sentence configured in the admin UI (`launch.notice_zh`, `launch.notice_en`; one line, at most 200 characters, applied without restart). Launchers pass it to `syt` as base64url `--notice-zh`/`--notice-en`, and `syt` re-validates it.
+
+## 0.1.0 - 2026-12-04
+
+First version frozen with the production publisher identity (`candidate verify --production` passed; optional OS code signing not applied).
+
+### Added
+
+- One-line launchers for Windows PowerShell (`irm https://<domain>/win | iex`) and macOS/Linux (`curl -fsSL https://<domain>/mac | sh`) that verify a publisher-signed manifest and the binary's SHA-256 before running it, with a per-user verified binary cache.
+- `syt host`: consent-gated target registration, end-to-end encrypted inner SSH server with exec, interactive PTY shells (ConPTY on Windows), SFTP and SCP, and a dark local TUI showing connections, commands, output, file transfers and this session's traffic.
+- `syt-server`: relay and SSH gateway for helpers using standard `ssh -J`, `scp` and `sftp` with public keys registered on the platform; light single-admin web UI (React, shadcn on Base UI, Tailwind CSS v4, embedded with `go:embed`) with password re-entry for every key change and optional TOTP; Dockerfile and Compose files for building and running the platform locally.
+- Bilingual (Chinese/English) safety warning; Chinese is shown when either the terminal locale or the OS UI language is Chinese.
+- The POSIX launcher lists missing Linux dependencies with the install command for the distribution before touching the cache.
+
+### Changed
+
+- OS code signing (Authenticode, Developer ID and notarization) is optional; the publisher-signed manifest remains the trust root.
+
+## Development history before 0.1.0
+
+The product was built in ten specification phases with private development candidates `0.1.0-private.1` to `0.1.0-private.8`, signed by a test publisher. None of them was a public release.
+
+- **P01 – engineering and configuration foundation**: single Go module, configuration schema with strict unknown-field rejection, product error codes, lifecycle owners, bounded budgets, cross-build tooling.
+- **P02 – end-to-end identity and relay**: target and platform identities, signed routing, relay admission limits.
+- **P03 – cross-platform SSH execution**: exec and PTY sessions on Windows, macOS and Linux with exact stdout/stderr/exit status and process cleanup.
+- **P04 – SFTP and local activity events**: file transfer and the activity store behind the target view.
+- **P05 – consent, bootstrap and cache**: local consent selector, signed one-line launchers, verified binary cache and cleanup.
+- **P06 – Go TUI and session metrics**: the target view and per-session traffic counted at one byte boundary every 2 seconds.
+- **P07 – single-admin web UI and Docker**: admin authentication, CSRF and cookie protections, container deployment without logs or session content.
+- **P08 – integrated security, native acceptance and candidate release**: frozen candidates, production publisher gate, native macOS and Windows acceptance (`0.1.0-private.6` and `0.1.0-private.7`, November 2026).
+- **P09 – fixed helper keys and standard SSH**: helpers connect with `ssh -J` using keys registered on the platform; `syt connect` and connection bundles were removed (`0.1.0-private.8`, November 2026).
+- **P10 – admin web UI rewrite**: React, shadcn (Base UI) and Tailwind CSS v4 with the same admin API.
+
+[Unreleased]: https://github.com/ZaneL1u/share-your-terminal/commits/main

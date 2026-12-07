@@ -29,12 +29,20 @@ export async function validateSite(root,config={}){
  async function target(from,link){
   if(/^[a-z][a-z\d+.-]*:/i.test(link.href)||link.href.startsWith('//'))return;
   const relative=path.relative(absolute,from).split(path.sep).join('/');const url=new URL(link.href,'https://site.invalid/'+relative);
-  const pathname=decodeURIComponent(url.pathname);
+  // Sites built for GitHub Pages carry the repository base; files live at the dist root.
+  const base=config.base&&config.base!=='/'?config.base:'/';
+  let pathname=decodeURIComponent(url.pathname);
+  if(base!=='/'&&pathname.startsWith(base))pathname='/'+pathname.slice(base.length);
   // Resolve against the site root; URL normalization cannot escape that root.
   let file=path.join(absolute,pathname.replace(/^\//,''));
   let stat=await fs.stat(file).catch(()=>null);
   if(stat?.isDirectory()){file=path.join(file,'index.html');stat=await fs.stat(file).catch(()=>null)}
   if(!stat&&!path.extname(file)){file+='.html';stat=await fs.stat(file).catch(()=>null)}
+  // Chinese-only pages (protocol, engineering, test evidence) have no English
+  // twin; the language switcher still points at /en/<same page>, and the theme's
+  // not-found handler sends readers back to the Chinese page. Accept exactly that
+  // link, and only when the Chinese page exists.
+  if(!stat&&pathname==='/en/'+relative&&!relative.startsWith('en/')&&pages.has(from)){count++;return;}
   if(!stat?.isFile())throw new Error(`Broken generated target: ${relative} -> ${link.href}`);
   const anchor=decodeURIComponent(url.hash.slice(1).split(':~:')[0]);
   if(anchor&&pages.has(file)&&!pages.get(file).ids.has(anchor))throw new Error(`Broken generated anchor: ${relative} -> ${link.href}`);
@@ -43,8 +51,10 @@ export async function validateSite(root,config={}){
  }
  for(const [file,page] of pages)for(const link of page.links)await target(file,link);
  // Check the actual config tree, including nav/sidebar items hidden by layout.
- async function navigation(value){if(!value||typeof value!=='object')return;if(typeof value.link==='string')await target(path.join(absolute,'index.html'),{href:value.link,download:false});for(const v of Object.values(value))if(typeof v==='object')await navigation(v)}
+ async function navigation(value){if(!value||typeof value!=='object')return;if(typeof value.link==='string'&&!/^[a-z][a-z\d+.-]*:/i.test(value.link))await target(path.join(absolute,'index.html'),{href:value.link.startsWith('/')?value.link:'/'+value.link,download:false});for(const v of Object.values(value))if(typeof v==='object')await navigation(v)}
  await navigation(config.themeConfig?.nav);await navigation(config.themeConfig?.sidebar);
+ // Every locale carries its own nav/sidebar; check them all.
+ for(const locale of Object.values(config.locales??{})){await navigation(locale.themeConfig?.nav);await navigation(locale.themeConfig?.sidebar)}
  return {pages:pages.size,links:count};
 }
 async function negativeFixtures(){
@@ -58,6 +68,7 @@ async function negativeFixtures(){
    ['anchor',()=>fs.writeFile(path.join(dir,'next.html'),'<div id="wrong">bad</div>'),()=>fs.writeFile(path.join(dir,'next.html'),'<div id="target">ok</div>'),{}],
    ['asset',()=>fs.rm(path.join(dir,'asset.js')),()=>fs.writeFile(path.join(dir,'asset.js'),''),{}],
    ['navigation',async()=>{},async()=>{},{themeConfig:{sidebar:[{items:[{link:'/missing.html'}]}]}}],
+   ['locale navigation',async()=>{},async()=>{},{locales:{en:{themeConfig:{nav:[{link:'/missing.html'}]}}}}],
   ]){await mutate();let rejected=false;try{await validateSite(dir,config)}catch{rejected=true}await restore();if(!rejected)throw new Error('Broken '+name+' fixture accepted')}
  }finally{await rm(dir,{recursive:true,force:true})}
 }
@@ -73,5 +84,5 @@ if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.ur
  const {default:config}=await import('./config.mjs');
  const root=path.join(repository,'docs/.vitepress/dist');
  const result=await validateSite(root,config),downloads=await verifyDownloads(root);
- console.log(`Checked all ${result.pages} generated pages, ${result.links} local links/assets/anchors, actual nav/sidebar, ${downloads} exact source downloads and four negative fixtures.`);
+ console.log(`Checked all ${result.pages} generated pages, ${result.links} local links/assets/anchors, actual nav/sidebar, ${downloads} exact source downloads and five negative fixtures.`);
 }

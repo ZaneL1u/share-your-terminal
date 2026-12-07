@@ -1,0 +1,11 @@
+# Connections and Files
+
+Helpers connect with standard OpenSSH: `ssh -J HOST[:PORT] SESSION-ID`, and `scp` and `sftp` with the same `-J`. The prerequisites are that the public key is registered and enabled on the platform, the platform's two `known_hosts` lines have been added, and the gateway port is directly reachable. See [Helper SSH access](../usage/ssh.md) and [File transfer](../usage/files.md) for the full details.
+
+That one-line command is displayed only locally on the target; the admin UI and the management API do not provide it. It contains no secret but does reveal the session ID; leaking it gives no control, it only lets someone know the session is online. Do not put private keys, the admin password or invitations in URLs, command arguments, issues or CI artifacts.
+
+SSH exec keeps stdout, stderr and exit status separate. A PTY is an interactive terminal stream and cannot be treated as two independent output streams; do not use `ssh -tt` without a local terminal, because the target rejects its 0×0 `pty-req`. SFTP reads, uploads, downloads, renames and so on are initiated by the helper, and native file permissions follow the permissions of the target's current user. The local activity view shows the observable events this assistance produces; it cannot prove all file access.
+
+The target does not open agent, X11, reverse port forwarding or local RPC to the helper. When a connection fails, the target re-establishes the transport and keeps the session ID; the helper needs to run `ssh` again. Commands and file writes whose results are unknown are not replayed automatically; first check the result on the target, then the user decides explicitly whether to retry.
+
+The target TUI shows only the traffic of the current assistance session, sampled at a fixed interval of 2 seconds. The counting boundary is the bytes of the inner SSH session stream entering/leaving the relay transport adapter, which includes inner SSH protocol overhead and excludes outer TLS/WebSocket/IP retransmissions; it is not whole-machine network interface traffic and is not the same as the actual packet bytes on the network. See [Client experience](../client-experience.md) for the exact implementation boundary.

@@ -32,8 +32,10 @@ export function installSourceReferences(md) {
  const original=md.renderer.rules.link_open;
  md.renderer.rules.link_open=(tokens,index,options,env,self)=>{
   const token=tokens[index], ref=sourceReference(env.path,token.attrGet('href'));
-  if(ref){token.attrSet('href',ref.href);token.attrSet('download',path.basename(ref.relative));token.attrSet('data-source-ref',ref.relative);token.attrSet('title','下载仓库源文件 · '+ref.relative);}
-  return original(tokens,index,options,env,self)+(ref?'<span class="source-reference-label">仓库源文件 · </span>':'');
+  // English pages live under docs/en/ and get English labels.
+  const english=ref&&path.relative(docs,env.path).split(path.sep)[0]==='en';
+  if(ref){token.attrSet('href',ref.href);token.attrSet('download',path.basename(ref.relative));token.attrSet('data-source-ref',ref.relative);token.attrSet('title',(english?'Download repository source · ':'下载仓库源文件 · ')+ref.relative);}
+  return original(tokens,index,options,env,self)+(ref?`<span class="source-reference-label">${english?'Repository source · ':'仓库源文件 · '}</span>`:'');
  };
 }
 export async function copySourceReferences(config) {

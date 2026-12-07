@@ -53,7 +53,7 @@ share-your-terminal: install them, then run the same command again: sudo apt-get
 
 Windows 需要 PowerShell 5.1 或 7 和系统 .NET RSA、ACL 接口。目录在创建时设置当前用户 owner 和受保护 DACL，5.1 使用 Framework API，7 使用 FileSystemAclExtensions。新锁、下载文件、提取文件和公共元数据同样在创建时指定当前 SID 和私有 DACL，避免提升令牌的默认 owner 变成 Administrators。ConstrainedLanguage 或企业执行策略阻止运行时立即停止，不绕过策略、提权、创建账号、修改全局 PATH 或安装服务。
 
-授权选择初始为 No；`--yes` 只代表这次启动的显式选择。可在可见终端中按 Ctrl-C 停止。父进程等待子进程后释放租约；一次性文件在安全时清理，清理锁忙则保留并报告本地错误。Windows PowerShell 5.1/7、其他原生系统和架构、桌面交互、完整签名候选一行启动到中继的闭环，需要分别绑定真实证据，交叉编译不能替代。
+授权选择初始为 YES（2026-12-04 用户决定），回车同意，Esc、q、Ctrl-C 拒绝；`--yes` 只代表这次启动的显式选择。可在可见终端中按 Ctrl-C 停止。父进程等待子进程后释放租约；一次性文件在安全时清理，清理锁忙则保留并报告本地错误。Windows PowerShell 5.1/7、其他原生系统和架构、桌面交互、完整签名候选一行启动到中继的闭环，需要分别绑定真实证据，交叉编译不能替代。
 
 ## 当前原生验收入口
 

@@ -20,7 +20,7 @@ Windows PowerShell 的对象管道会格式化、编码和转换 native 程序�
 
 ## 交互终端
 
-Unix PTY 使用独立 session / controlling terminal；Windows ConPTY 使用真实 pseudo-console，每个通道一个终端。Windows 交互入口先移除 PSReadLine，使用 ConsoleHost 输入，避免默认 PSReadLine 自动保存本次输入；用户自己加载模块或 shell 代码仍能写入文件，这不构成文件沙箱。两种终端本来合并 stdout/stderr，不能声称可拆出独立 stderr。`shell`、`exec`、`subsystem` 互斥，每通道最多尝试一次启动。未实现的 SFTP 明确拒绝。
+Unix PTY 使用独立 session / controlling terminal；Windows ConPTY 使用真实 pseudo-console，每个通道一个终端。Windows 交互入口先移除 PSReadLine，使用 ConsoleHost 输入，避免默认 PSReadLine 自动保存本次输入；用户自己加载模块或 shell 代码仍能写入文件，这不构成文件沙箱。两种终端本来合并 stdout/stderr，不能声称可拆出独立 stderr。`shell`、`exec`、`subsystem` 互斥，每通道最多尝试一次启动。`subsystem` 只接受 `sftp`，且只在没有分配 PTY 的通道上；其他子系统一律拒绝。
 
 尺寸为 1–32767 行/列，像素尺寸也有上限；请求必须完整。terminal modes 校验 RFC4254 已定义的有界值，重复 opcode、截断的 uint32 和错误终止符均拒绝。[RFC4254 第 8 节](https://www.rfc-editor.org/rfc/rfc4254.html#section-8) 的未知 1–159 mode 是可忽略提示；160–255 立即停止解析，整个模式字符串仍受 1024 字节限制。IUTF8（[RFC8160](https://www.rfc-editor.org/rfc/rfc8160.html) opcode 42）接受 0/1，在 Linux 应用，在没有该属性的 macOS/ConPTY 忽略。Unix 应用目标平台存在的控制字符及输入/输出/local/parity flags；目标平台没有的兼容 mode、CS7/CS8 和传输 baud 提示不改变 PTY 默认值。PTY 是软件通道，不承诺硬件串口 baud。Windows ConPTY 不提供 Unix termios，接受合法模式提示并由 Console/application 管理实际模式。完整 terminal stream 的控制序列保留原样，需配合经验证的主控终端安全配置；本模块不声称桌面交互/剪贴板安全已验收。
 

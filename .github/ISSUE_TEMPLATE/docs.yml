@@ -1,0 +1,30 @@
+name: Documentation or translation / 文档与翻译
+description: Something in the docs or the playground is wrong, unclear, missing or out of sync between languages. / 文档或在线演示有误、不清楚、缺失，或中英文不一致。
+labels: ["documentation"]
+body:
+  - type: input
+    id: page
+    attributes:
+      label: Page / 页面
+      description: URL or file path, e.g. docs/en/guide/getting-started.md / 页面地址或文件路径
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind / 类型
+      options:
+        - Incorrect or outdated / 内容错误或过时
+        - Unclear / 表述不清
+        - Missing / 内容缺失
+        - Chinese and English out of sync / 中英文不一致
+        - Broken link or layout / 链接或排版问题
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Details / 详细说明
+      description: What is wrong, and what should it say? / 哪里有问题，应该怎么写？
+    validations:
+      required: true

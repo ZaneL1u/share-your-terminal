@@ -1,30 +1,137 @@
-# Contributing
+# Contributing to Share Your Terminal
 
-欢迎提交 issue 和 PR。动手前请先读[工程规范](docs/engineering/standards.md)和[开发指南](docs/development/contributing.md)；改动较大时建议先开 issue 讨论方案。
+**English** · [简体中文](CONTRIBUTING.zh-CN.md)
 
-Go 1.26.10 是产品构建工具链。Node（`package.json` 的 `engines`：`>=22.12.0 <27`，建议受支持的 Node 24 LTS）只用于文档、浏览器测试和修改管理后台前端；开发机 Node 26.5.0/npm 11.17.0 也须通过相同命令。开发依赖精确版本及浏览器 revision 位于 package-lock.json。
+Thank you for helping. Bug reports, documentation fixes, translations, tests and code are all welcome. This guide explains how the project is organized and what a change needs before it can be merged.
+
+By participating you agree to follow the [code of conduct](CODE_OF_CONDUCT.md). Security problems must not be reported in public issues — see [SECURITY.md](SECURITY.md).
+
+## Ways to contribute
+
+- **Report a bug** with the bug report form. Use synthetic data only.
+- **Suggest a feature** with the feature request form. Describe the problem first; the solution can be discussed.
+- **Improve the documentation.** User-facing pages exist in Chinese (`docs/`) and English (`docs/en/`). Fixing either language, or bringing the two back in sync, is a valuable contribution.
+- **Fix an issue.** Comment on it first so work is not duplicated. Issues labelled `good first issue` are a good start.
+
+For anything larger than a small fix, open an issue before writing code. Behaviour changes are agreed in an issue first (below), and some directions are ruled out by design (see [Ground rules](#ground-rules)).
+
+## Ground rules
+
+These are the project's design invariants. A change that breaks one of them will not be merged, however useful it looks.
+
+- **No session content on the platform.** The platform must not persist or route through its management API any SSH private keys, connection grants, command output, file contents, access logs or session history. It only forwards end-to-end encrypted payloads and explicitly permitted routing metadata.
+- **No hidden time limits.** Do not add a session lifetime, idle expiry or periodic re-authorization. Network failure detection and limits on unauthenticated handshakes are different things and are fine.
+- **Consent stays visible.** The consent prompt is always shown unless a deliberate skip-consent launch (`--yes`) is used. YES is preselected; Esc, `q`, Ctrl-C, EOF and a missing terminal refuse. A skip-consent launch must not hide the process, create persistence or change a running session's consent.
+- **The admin UI never shows connection material.** No connection commands, session IDs, routable identifiers or host identity material in the admin UI or API.
+- **Honest claims.** Do not promise complete filesystem auditing, perfect zero residue or total protection against malicious endpoints. Cross-compilation is not native verification; a test you did not run did not pass.
+- **No secrets anywhere.** Never put private credentials in URLs, logs, fixtures, screenshots or commits. Use `example.com` / `relay.example` and synthetic data.
+- **Fixed visual identity.** The target TUI is dark; the admin web UI is light. Metrics refresh every 2 seconds and count only this assistance session.
+
+## Development setup
+
+| Tool | Version | Needed for |
+|---|---|---|
+| Go | 1.26.10 (from [go.mod](go.mod); the Makefile sets `GOTOOLCHAIN`) | everything |
+| Docker with a **Linux** daemon | any recent | `make verify` — `TestP07ContainerLifecycle` builds and runs a real container and fails without it |
+| C compiler | system default | `make race` on macOS/Linux; on Windows set `CGO_ENABLED=1` and `CC`/`CXX` (for example llvm-mingw) |
+| Node.js | `>=22.12.0 <27` (24 LTS recommended) | documentation site, browser tests, admin web UI sources only |
+
+Check that Docker reports a Linux server: `docker version` must show `OS/Arch: linux/...` under Server. On macOS, Docker Desktop or OrbStack works.
 
 ```sh
-npm ci
+git clone https://github.com/ZaneL1u/share-your-terminal.git
+cd share-your-terminal
 make verify
-make race
-npm run docs:build
-npm run docs:check-links
 ```
 
-本地测试优先；受账户预算限制而未执行的托管 CI 不能标为通过。修改网络、协议、进程或供应链时，重新运行受影响平台的原生验证；交叉编译不替代原生。
+Node is optional. The admin web UI build is committed under `internal/admin/assets/dist/`, so `go build` and `make verify` work without it.
 
-提交 PR 说明问题、最终行为、执行过的命令、来源/摘要绑定、隐私和兼容影响及原生限制。测试只使用合成信息。不得在平台持久化会话内容或添加业务 TTL、空闲到期、周期重新授权。安全问题不要发公开 issue，见 [SECURITY.md](SECURITY.md)。
+## Repository layout
 
-## 修改管理后台前端
+| Path | Contents |
+|---|---|
+| `cmd/syt` | Target client (`syt host`, `syt cache clean`, `syt version`) |
+| `cmd/syt-server` | Platform: relay, SSH gateway, admin UI, launchers |
+| `cmd/design-preview` | Development-only design preview |
+| `internal/` | All product code, one package per real boundary (`consent`, `tui`, `relay`, `sshserver`, `transfer`, `admin`, `bootstrap`, …) |
+| `web/admin/` | Admin web UI sources (React, shadcn on Base UI, Tailwind CSS v4, Vite) |
+| `scripts/` | Bootstrap launchers and release candidate tooling |
+| `tools/` | Repository checks (`checkrepo`, `checktests`), cross-build, playground frame generator |
+| `tests/` | Integration, contract, end-to-end, fuzz and native test suites |
+| `deploy/` | Example configuration and Compose files |
+| `docs/` | VitePress documentation site (`docs/en/` is the English locale) |
 
-后台前端源码在 `web/admin/`（React、shadcn Base UI 版本、Tailwind CSS v4，Vite 构建），产物提交在 `internal/admin/assets/dist/`，由 `go:embed` 内置。就后台而言，只有修改 `web/admin/`、根目录 `package.json` 或 `package-lock.json`（三者都计入源码摘要）时才需要 Node；`go build` 和 `make verify` 不需要 Node。
+## Everyday commands
+
+| Command | What it does |
+|---|---|
+| `make verify` | Repository contract, admin build freshness, gofmt, local Markdown links, `go vet`, all Go tests, P01 contract gate, `git diff --check` |
+| `make race` | Go tests with the race detector |
+| `make cross` | Cross-builds `syt` and `syt-server` for six targets into the ignored `dist/` |
+| `make vuln` | `govulncheck` with a pinned version |
+| `make docs` | Builds the documentation site and checks every generated link |
+| `make browser-install`, `make browser` | Installs the pinned Playwright browser and runs the real admin UI browser test |
+| `make playground` | Regenerates the playground frames from the real rendering code |
+| `npm run docs:dev -- --host 127.0.0.1` | Live documentation server on loopback |
+
+`make verify` is the baseline gate for every pull request. Run `make race` for concurrency changes, and the native suites described in [verification](docs/engineering/verification.md) for network, protocol, process or supply-chain changes on the affected platforms.
+
+## Making a change
+
+1. **Fork and branch.** Create a topic branch from `main`. Keep each branch to one purpose.
+2. **Agree on behaviour first.** For new behaviour or changed requirements, describe the problem, the user-visible behaviour and the privacy and security impact in an issue, and wait for a maintainer to agree on the direction before opening a large pull request. Bug fixes and documentation changes do not need this.
+3. **Follow the coding standards** in [docs/engineering/standards.md](docs/engineering/standards.md): gofmt, small packages with real boundaries, errors wrapped with `%w` and free of sensitive data, bounded buffers and goroutines with clear owners, `context.Context` first, English Go doc comments.
+4. **Test real behaviour.** Cover authentication boundaries, reverse-channel rejection, process cleanup and exact stdout/stderr/exit status where relevant. Use `t.TempDir`, `httptest`, injected clocks and synthetic data; do not guess timing with `sleep`.
+5. **Update documentation in both languages.** If you change user-facing behaviour, update `docs/<page>.md` and `docs/en/<page>.md` in the same pull request. Protocol, engineering and test-evidence pages are Chinese only. If you cannot write one of the languages, say so in the pull request and a maintainer will follow up.
+6. **Add a changelog entry** under `## [Unreleased]` in [CHANGELOG.md](CHANGELOG.md) for anything a user or operator would notice.
+7. **Run the gates** (`make verify`, plus `make docs` if you touched `docs/`) and note the results in the pull request.
+
+### Commit messages
+
+Use [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) with a scope, written in the imperative mood:
+
+```text
+feat(relay): reject unknown destinations
+fix(bootstrap): name missing Linux dependencies before touching the cache
+docs(usage): describe the copy shortcut
+```
+
+Common types: `feat`, `fix`, `docs`, `test`, `refactor`, `perf`, `build`, `ci`, `chore`, `release`, `spec`. Keep commits focused, explain *why* in the body, and never mix secrets or runtime state into a commit.
+
+### Admin web UI
+
+Sources live in `web/admin/`; the committed build in `internal/admin/assets/dist/` is embedded with `go:embed`. Only changes to `web/admin/`, the root `package.json` or `package-lock.json` need Node — all three count toward the source digest.
 
 ```sh
 npm ci
-npm run admin:dev     # 回环开发服务器 + 开发用模拟 API，数据全部是合成的
-npm run admin:build   # 类型检查后构建到 internal/admin/assets/dist/
-npm run admin:check   # 在临时目录重新构建，与已提交产物逐字节比较
+npm run admin:dev     # loopback dev server with a synthetic in-memory mock API
+npm run admin:build   # type-check, then build into internal/admin/assets/dist/
+npm run admin:check   # rebuild in a temporary directory and compare byte for byte
 ```
 
-改完源码必须运行 `npm run admin:build`，并把 `internal/admin/assets/dist/` 与源码一起提交。`make verify` 中的 `tools/checkrepo` 用 Go 重新计算前端源码摘要并与 `build-manifest.json` 比对，源码改了而产物没有重新构建就失败。模拟 API 只在开发服务器里存在，不进入产物。验证新前端用 `npm run test:browser`，默认 Playwright Chromium，`SYT_TEST_BROWSER=firefox` 可改用 Firefox。设计约束见 [DESIGN.md](DESIGN.md) 的“P10 管理后台实现”，打包进产物的 npm 包许可证见[第三方声明](docs/release/third-party-notices.md)。
+After changing sources, run `npm run admin:build` and commit the build together with the sources; `make verify` fails with `admin web assets are stale` otherwise. Keep the UI light-only, keep the Content-Security-Policy strict, and pin new dependencies to exact versions. See [DESIGN.md](DESIGN.md).
+
+### Documentation site
+
+The site is VitePress (`docs/.vitepress/config.mjs`). Chinese is the root locale and English lives under `docs/en/` with the same file structure. Add new pages to the sidebar of both locales. `npm run docs:build` rejects dead links and `npm run docs:check-links` checks every generated page, anchor, navigation entry and source download. The site is deployed to GitHub Pages from `main` by `.github/workflows/pages.yml`.
+
+## Pull requests
+
+Fill in the pull request template. A reviewer will look for:
+
+- the problem and the resulting behaviour;
+- the issue it belongs to;
+- the commands you actually ran, with results and environment (OS, architecture);
+- privacy, protocol, compatibility and lifecycle implications;
+- native platform limits and checks still pending;
+- dependency, license and documentation impact.
+
+Keep pull requests small enough to review. Maintainers may ask for changes, split a pull request, or decline a direction that conflicts with the ground rules. Merging a pull request never implies a release, a public download or a production deployment; those are separate maintainer decisions.
+
+## Releases
+
+Maintainers build frozen release candidates with `go run ./scripts/release candidate …`, verify them (`candidate verify --production` for the production publisher), run the native acceptance described in [docs/release/candidate.md](docs/release/candidate.md), and record the result in the changelog.
+
+## License
+
+By contributing you agree that your contributions are licensed under the [MIT License](LICENSE), the same license as the project.

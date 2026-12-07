@@ -45,4 +45,4 @@ go build -o bin/syt-server ./cmd/syt-server
 
 Windows 将输出文件命名为 `syt.exe` 和 `syt-server.exe`。用户运行最终二进制无需安装 Go、Node 或系统 sshd。开发者构建使用 Go 1.26.10。
 
-继续阅读[连接与文件](connections.md)、[部署](deployment.md)及[安全边界](../security/model.md)。各系统、架构和真机验收状态见支持状态；P09 的变化尚未做真机验收。
+继续阅读[连接与文件](connections.md)、[部署](deployment.md)及[安全边界](../security/model.md)。版本变化见[更新日志](../changelog.md)。

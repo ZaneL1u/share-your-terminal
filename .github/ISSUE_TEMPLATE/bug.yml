@@ -1,18 +1,83 @@
-name: Bug report
-description: Reproduce a functional problem using synthetic data only
+name: Bug report / 缺陷报告
+description: Something does not work as documented. Use synthetic data only. / 功能与文档不符，只用合成数据。
+labels: ["bug", "triage"]
 body:
   - type: markdown
     attributes:
-      value: Do not disclose vulnerabilities, credentials, connection grants, user output or file contents. Read SECURITY.md for private reporting status.
+      value: |
+        **Do not report security vulnerabilities here** — use the repository's Security tab → *Report a vulnerability* (see SECURITY.md).
+        Never paste real connection commands, session IDs, keys, passwords, command output or file contents. Replace them with synthetic values.
+
+        **安全漏洞请不要在这里报告**，请在 Security 页签选择 *Report a vulnerability*（见 SECURITY.md）。
+        不要粘贴真实的连接命令、会话编号、密钥、密码、命令输出或文件内容，请换成合成数据。
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component / 组件
+      options:
+        - One-line launcher (/win, /mac) / 一行启动脚本
+        - Consent prompt / 本机授权提示
+        - Target terminal UI (syt host) / 被控端界面
+        - Helper SSH, SCP or SFTP / 协助方 SSH、SCP、SFTP
+        - Platform server (syt-server) / 平台
+        - Admin web UI / 管理后台
+        - Docker or deployment / Docker 与部署
+        - Binary cache / 程序缓存
+        - Documentation or playground / 文档或在线演示
+        - Other / 其他
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version / 版本
+      description: Output of `syt version` and/or `syt-server --version`, or the commit you built. / `syt version`、`syt-server --version` 的输出或构建所用提交。
+      placeholder: syt 0.1.4
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment / 环境
+      description: OS and version, architecture, account type (standard/administrator), shell or terminal, helper OpenSSH version if relevant. / 系统及版本、架构、账户类型、shell 或终端，必要时协助方 OpenSSH 版本。
+      placeholder: Windows 10 22H2 amd64, standard account, PowerShell 5.1
+    validations:
+      required: true
   - type: textarea
     id: reproduction
     attributes:
-      label: Reproduction and expected behavior
+      label: Steps to reproduce / 复现步骤
+      placeholder: |
+        1. Run `curl -fsSL https://relay.example/mac | sh`
+        2. Press Enter on the security notice
+        3. ...
     validations:
       required: true
   - type: textarea
-    id: environment
+    id: expected
     attributes:
-      label: Version, OS, architecture, privilege and actual test evidence
+      label: Expected behavior / 预期行为
     validations:
       required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior / 实际行为
+      description: Include exact error codes and exit status. Redact anything that is not synthetic. / 附上准确的错误码与退出码，非合成内容请脱敏。
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Anything else / 其他信息
+      description: Screenshots of the UI are welcome if they contain no real session data. / 不含真实会话内容的界面截图欢迎附上。
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks / 确认
+      options:
+        - label: I searched existing issues and the troubleshooting guide. / 我已搜索过现有 issue 和排错文档。
+          required: true
+        - label: This report contains only synthetic data and is not a security vulnerability. / 本报告只含合成数据，且不是安全漏洞。
+          required: true

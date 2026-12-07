@@ -31,4 +31,4 @@ SFTP 记录协议操作、聚合字节和结果。exec 保存独立 stdout/stder
 
 ## 验证状态
 
-SFTP 与现代 SCP（含 1 GiB 双向传输）曾在 macOS 与 Windows 10 虚拟机 真机上随 private.7 候选通过验收，当时协助方走的是已删除的连接包方式。P09 改为系统 OpenSSH 的 `-J` 方式后，自动化用例覆盖系统 `scp`/`sftp`（系统未安装 OpenSSH 客户端时如实跳过），真机验收尚未执行，只在最终候选上做一次。历史记录见 P04 验证 和 private.7 验收记录。
+SFTP 与现代 SCP（含 1 GiB 双向传输）曾在 macOS 与 Windows 10 虚拟机上随 private.7 候选通过验收，当时协助方走的是已删除的连接包方式。P09 改为系统 OpenSSH 的 `-J` 方式后，自动化用例覆盖系统 `scp`/`sftp`（系统未安装 OpenSSH 客户端时如实跳过），并已在最终候选 `0.1.0-private.8` 上于 macOS 与 Windows 虚拟机（elevated）各做过一次真机验收；Windows 普通账户与人工桌面控制台尚未验收。历史记录见 P04 验证 和 private.7 验收记录。

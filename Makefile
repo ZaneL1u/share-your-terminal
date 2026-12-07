@@ -30,10 +30,14 @@ vuln:
 preview:
 	go run ./cmd/design-preview
 
-.PHONY: docs browser-install browser p08-harness
+.PHONY: docs playground browser-install browser p08-harness
 docs:
 	npm run docs:build
 	npm run docs:check-links
+
+# Regenerates the docs playground frames from the production renderers.
+playground:
+	go run ./tools/playgroundframes -out docs/.vitepress/theme/playground/frames.json
 
 browser-install:
 	npm run test:browser:install
