@@ -76,6 +76,8 @@ Node is optional. The admin web UI build is committed under `internal/admin/asse
 
 `make verify` is the baseline gate for every pull request. Run `make race` for concurrency changes, and the native suites described in [verification](docs/engineering/verification.md) for network, protocol, process or supply-chain changes on the affected platforms.
 
+Hosted CI runs the full race suite on Ubuntu, macOS and Windows runners. Tests that need something a runner lacks (a Linux Docker daemon, a product PATH without development tools) are reported as not run there, never as passed; the workflow declares those gaps in `SYT_HOSTED_CI_WITHOUT` and the [verification](docs/engineering/verification.md) page lists who covers them instead.
+
 ## Making a change
 
 1. **Fork and branch.** Create a topic branch from `main`. Keep each branch to one purpose.

@@ -38,12 +38,14 @@ import (
 	"github.com/ZaneL1u/share-your-terminal/internal/relay"
 	"github.com/ZaneL1u/share-your-terminal/tests/internal/helperclient"
 	"github.com/ZaneL1u/share-your-terminal/tests/internal/helperclient/helperfixture"
+	"github.com/ZaneL1u/share-your-terminal/tests/internal/hostedci"
 	"github.com/coder/websocket"
 )
 
 // This acceptance case always requires a real Linux Docker daemon. In particular,
 // the ordinary repository gate cannot turn missing Docker into a lifecycle pass.
 func TestP07ContainerLifecycle(t *testing.T) {
+	hostedci.Without(t, hostedci.LinuxDocker)
 	root := p07Root(t)
 	parent := os.Getenv("SA_VERIFY_OUTPUT_DIR")
 	if parent == "" {

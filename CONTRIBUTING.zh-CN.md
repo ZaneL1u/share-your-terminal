@@ -76,6 +76,8 @@ Node 是可选的。管理后台的构建产物已提交在 `internal/admin/asse
 
 `make verify` 是每个 PR 的基础门禁。涉及并发的改动加跑 `make race`；涉及网络、协议、进程或供应链的改动，还要在受影响的平台上运行[验证与门禁](docs/engineering/verification.md)中的原生测试。
 
+托管 CI 在 Ubuntu、macOS、Windows runner 上跑完整 race 套件。需要 runner 不具备的条件（Linux Docker、不含开发工具的产品 PATH）的测试在那里报告为“未运行”，不算通过；缺少的条件由工作流在 `SYT_HOSTED_CI_WITHOUT` 中声明，[验证与门禁](docs/engineering/verification.md)列出了这些测试改由谁覆盖。
+
 ## 提交一项改动
 
 1. **Fork 并建分支。** 从 `main` 建主题分支，一个分支只做一件事。

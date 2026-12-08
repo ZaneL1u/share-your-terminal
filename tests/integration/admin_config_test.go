@@ -521,7 +521,7 @@ func TestP07FutureLaunchConsent(t *testing.T) {
 				cs := `using System;using System.Net;using System.Net.Security;using System.Security.Cryptography;using System.Security.Cryptography.X509Certificates;public static class SytP07FixtureTLS {static bool Verify(object sender,X509Certificate cert,X509Chain chain,SslPolicyErrors errors){using(var sha=SHA256.Create()){return Convert.ToBase64String(sha.ComputeHash(cert.GetRawCertData()))=="` + base64.StdEncoding.EncodeToString(pin[:]) + `";}}public static void Install(){ServicePointManager.ServerCertificateValidationCallback=Verify;}}`
 				command = exec.CommandContext(ctx, "powershell.exe", "-NoLogo", "-NoProfile", "-NonInteractive", "-Command", "Add-Type -TypeDefinition '"+cs+"'; [SytP07FixtureTLS]::Install(); "+line)
 			}
-			command.Env = append(os.Environ(), "HOME="+home, "XDG_CACHE_HOME="+home, "CURL_CA_BUNDLE="+ca)
+			command.Env = append(withoutPS7ModulePath(os.Environ()), "HOME="+home, "XDG_CACHE_HOME="+home, "CURL_CA_BUNDLE="+ca)
 			var stdout, stderr bytes.Buffer
 			command.Stdout = &stdout
 			command.Stderr = &stderr
@@ -549,4 +549,23 @@ func TestP07FutureLaunchConsent(t *testing.T) {
 	if _, e = skip.Launcher(template, server.URL+"/bootstrap", server.URL, "auto", "cached", policy, wrong); e == nil {
 		t.Fatal("version trust bypass")
 	}
+}
+
+// withoutPS7ModulePath drops PSModulePath on Windows before a Windows
+// PowerShell 5.1 child starts. A PowerShell 7 parent exports its own module
+// path, and an inheriting powershell.exe cannot autoload built-in modules
+// such as Microsoft.PowerShell.Utility (Get-FileHash). End users run the
+// launcher in their own shell, so this changes the fixture, not the product.
+func withoutPS7ModulePath(env []string) []string {
+	if runtime.GOOS != "windows" {
+		return env
+	}
+	out := make([]string, 0, len(env))
+	for _, v := range env {
+		if k, _, _ := strings.Cut(v, "="); strings.EqualFold(k, "PSModulePath") {
+			continue
+		}
+		out = append(out, v)
+	}
+	return out
 }

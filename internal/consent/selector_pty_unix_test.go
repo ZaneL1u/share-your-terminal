@@ -23,10 +23,13 @@ import (
 // the production terminal reader, raw mode and restore.
 type ptySelector struct {
 	master, slave *os.File
-	mu            sync.Mutex
-	shown         bytes.Buffer
-	restores      int
-	closed        bool
+	// masterFD is read once: every (*os.File).Fd call switches the descriptor
+	// back to blocking mode, which would let a read hold mu indefinitely.
+	masterFD int
+	mu       sync.Mutex
+	shown    bytes.Buffer
+	restores int
+	closed   bool
 }
 
 func newPTYSelector(t *testing.T) *ptySelector {
@@ -35,10 +38,10 @@ func newPTYSelector(t *testing.T) *ptySelector {
 	if e != nil {
 		t.Skip("pseudo-terminal unavailable:", e)
 	}
-	p := &ptySelector{master: master, slave: slave}
+	p := &ptySelector{master: master, slave: slave, masterFD: int(master.Fd())}
 	// A nonblocking polled reader never holds the master in a blocking read,
 	// so hangUp can really close it while the selector waits.
-	if e = syscall.SetNonblock(int(master.Fd()), true); e != nil {
+	if e = syscall.SetNonblock(p.masterFD, true); e != nil {
 		t.Fatal(e)
 	}
 	t.Cleanup(p.hangUp)
@@ -50,7 +53,7 @@ func newPTYSelector(t *testing.T) *ptySelector {
 				p.mu.Unlock()
 				return
 			}
-			n, e := syscall.Read(int(p.master.Fd()), b)
+			n, e := syscall.Read(p.masterFD, b)
 			if n > 0 {
 				p.shown.Write(b[:n])
 			}
@@ -97,7 +100,7 @@ func (p *ptySelector) write(keys string) error {
 	deadline := time.Now().Add(5 * time.Second)
 	for len(b) > 0 {
 		p.mu.Lock()
-		n, e := syscall.Write(int(p.master.Fd()), b)
+		n, e := syscall.Write(p.masterFD, b)
 		p.mu.Unlock()
 		if n > 0 {
 			b = b[n:]

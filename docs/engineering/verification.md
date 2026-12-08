@@ -62,3 +62,15 @@ P08先构建candidate再验收。每份证据绑定commit、manifest/script/arch
 - 最终候选：Mac 与 Windows VM 各执行一次完整真机套件、一次浏览器交接、一次超过2小时实测（用户 2026-11-03 由24小时缩短）；结果同时用于各阶段勾选。最终候选之后的二进制改变仍须重做受影响的真机用例。
 - 重型集成用例（1 GiB SFTP、容器等）独立运行、各用原有时限；Windows 集成测试不带 `-race`，race 由 macOS 覆盖。
 - 测试工具缺陷直接修复，不新开 spec 任务，不为测试工具编写元测试。
+
+## 2026-12-08 托管 CI 的覆盖范围
+
+托管 CI（`.github/workflows/verify.yml`）在 Ubuntu、macOS、Windows 的 GitHub runner 上跑完整 race 套件。runner 缺少的本机条件由工作流按名称声明在 `SYT_HOSTED_CI_WITHOUT` 中，需要这些条件的测试通过 `tests/internal/hostedci` 报告为“未运行”（skip），不算通过：
+
+| runner | 声明缺少 | 未运行的测试 | 由谁覆盖 |
+|---|---|---|---|
+| ubuntu-latest | `clean-path`：`/usr/bin` 里有 go、node 或 sshd | 使用受限产品 PATH 的原生一行启动用例（`TestP05NativeConsent`、`TestP06TerminalProfiles`、`TestP06StopUnderLoad`） | macOS runner 与原生验收 |
+| macos-15-intel | `linux-docker`：没有 Docker | `TestP07ContainerLifecycle`、`TestP09BootstrapNamesMissingDependencies` | Ubuntu runner（有 Linux Docker） |
+| windows-latest | `linux-docker`：只有 Windows 容器 | 同上 | Ubuntu runner |
+
+没有声明时，本机 `make verify` 与原生验收主机仍对缺失条件直接失败。Windows 任务把 runner 自带 `pwsh.exe` 的路径和 SHA-256 作为固定的 PS7 测试配置传入，并以 Windows PowerShell 5.1 作为测试父 shell；继承 PS7 `PSModulePath` 的场景由单独的 `windows-ps7-product-shell` 任务覆盖。托管 runner 通过不代表真实桌面控制台、普通账户或 Windows 11 已验收。

@@ -40,6 +40,7 @@ import (
 	"github.com/ZaneL1u/share-your-terminal/internal/release"
 	"github.com/ZaneL1u/share-your-terminal/tests/internal/helperclient"
 	"github.com/ZaneL1u/share-your-terminal/tests/internal/helperclient/helperfixture"
+	"github.com/ZaneL1u/share-your-terminal/tests/internal/hostedci"
 	"github.com/ZaneL1u/share-your-terminal/tools/toolchain"
 )
 
@@ -535,6 +536,7 @@ func (f *p05Fixture) hostArgs(yes bool) []string {
 }
 func p05AssertNoDevelopmentTools(t *testing.T, cmd *exec.Cmd) {
 	t.Helper()
+	hostedci.Without(t, hostedci.CleanPath)
 	path := ""
 	for _, entry := range cmd.Env {
 		k, v, _ := strings.Cut(entry, "=")
