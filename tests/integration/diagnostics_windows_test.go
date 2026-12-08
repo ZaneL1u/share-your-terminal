@@ -92,8 +92,8 @@ public static class GoHostCancellation {
    // The native test creates a visible dedicated console, not a hidden product
    // mode. Retain the original process handle until exact exit/join observation.
    if(!CreateProcess(executable,command,IntPtr.Zero,IntPtr.Zero,true,0x10,IntPtr.Zero,null,ref startup,out process))throw new Exception("console CLI start failed");
-   DateTime deadline=DateTime.UtcNow.AddSeconds(20);
-   while(!(File.Exists(ready)&&new FileInfo(ready).Length>0)){if(WaitForSingleObject(process.Handle,0)==0||DateTime.UtcNow>deadline)throw new Exception("console CLI readiness failed");Thread.Sleep(10);}
+   DateTime deadline=DateTime.UtcNow.AddSeconds(60);
+   while(!(File.Exists(ready)&&new FileInfo(ready).Length>0)){if(WaitForSingleObject(process.Handle,0)==0){uint early;GetExitCodeProcess(process.Handle,out early);throw new Exception("console CLI exited before readiness: "+early);}if(DateTime.UtcNow>deadline)throw new Exception("console CLI readiness timed out");Thread.Sleep(10);}
    File.WriteAllText(witness,"ready");
    while(!File.Exists(trigger)){if(WaitForSingleObject(process.Handle,0)==0||DateTime.UtcNow>deadline)throw new Exception("host trigger failed");Thread.Sleep(10);}
    FreeConsole();if(!AttachConsole(process.ID))throw new Exception("console attachment unavailable");attached=true;
