@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 	"testing"
 
+	"github.com/ZaneL1u/share-your-terminal/internal/controller"
 	"github.com/ZaneL1u/share-your-terminal/tests/native/p08soak"
 )
 
@@ -19,8 +20,12 @@ func p08SoakNetworkBoundaries(t *testing.T) {
 		dir := p05Directory(t, parent, "private")
 		network := "synthetic-owned-network"
 		baseline := `{"Networks":{"synthetic-owned-network":{"IPAddress":"172.29.0.2"}},"Ports":{"2222/tcp":[{"HostIP":"127.0.0.1","HostPort":"45001"}],"45002/tcp":[{"HostIP":"127.0.0.1","HostPort":"45002"}]}}`
+		// WritePrivate makes the current user the owner (an elevated Windows
+		// token would otherwise leave Administrators as owner); it creates
+		// exclusively, so a rewrite removes the previous fixture first.
 		write := func(name, text string) {
-			if os.WriteFile(filepath.Join(dir, name), []byte(text), 0600) != nil {
+			_ = os.Remove(filepath.Join(dir, name))
+			if controller.WritePrivate(filepath.Join(dir, name), []byte(text)) != nil {
 				t.Fatal("synthetic network fixture")
 			}
 		}

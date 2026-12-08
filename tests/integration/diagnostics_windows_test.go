@@ -81,6 +81,10 @@ public static class GoHostCancellation {
  [DllImport("kernel32.dll",SetLastError=true)] static extern bool GetExitCodeProcess(IntPtr handle,out uint code);
  [DllImport("kernel32.dll",SetLastError=true)] static extern bool TerminateProcess(IntPtr handle,uint code);
  [DllImport("kernel32.dll")] static extern bool CloseHandle(IntPtr handle);
+ [DllImport("kernel32.dll",SetLastError=true)] static extern bool PeekNamedPipe(IntPtr pipe,IntPtr buffer,uint size,IntPtr read,out uint available,IntPtr left);
+ [DllImport("kernel32.dll",SetLastError=true)] static extern bool ReadFile(IntPtr handle,byte[] bytes,uint count,out uint read,IntPtr overlapped);
+ // Drain what the host wrote behind the synthetic fill, for a readable failure.
+ static string Pending(IntPtr pipe){var b=new StringBuilder();byte[] chunk=new byte[65536];for(int i=0;i<64;i++){uint avail,got;if(!PeekNamedPipe(pipe,IntPtr.Zero,0,IntPtr.Zero,out avail,IntPtr.Zero)||avail==0)break;if(!ReadFile(pipe,chunk,(uint)Math.Min(avail,(uint)chunk.Length),out got,IntPtr.Zero)||got==0)break;for(int j=0;j<got;j++)if(chunk[j]!=(byte)'f')b.Append((char)chunk[j]);Thread.Sleep(20);}string r=b.ToString();return r.Length>1024?r.Substring(0,1024):r;}
  static string Quote(string value) {var b=new StringBuilder("\"");int slashes=0;foreach(char c in value){if(c=='\\'){slashes++;continue;}if(c=='\"'){b.Append('\\',slashes*2+1);b.Append(c);}else{b.Append('\\',slashes);b.Append(c);}slashes=0;}b.Append('\\',slashes*2);b.Append('"');return b.ToString();}
  public static uint Run(string executable,string[] args,string output,string error,string ready,string trigger,string witness){
   var security=new SA {Length=(uint)Marshal.SizeOf(typeof(SA)),Inherit=true};IntPtr input=IntPtr.Zero,outfile=IntPtr.Zero,errfile=IntPtr.Zero,errorRead=IntPtr.Zero;var process=new Process();bool completed=false,attached=false;
@@ -92,8 +96,8 @@ public static class GoHostCancellation {
    // The native test creates a visible dedicated console, not a hidden product
    // mode. Retain the original process handle until exact exit/join observation.
    if(!CreateProcess(executable,command,IntPtr.Zero,IntPtr.Zero,true,0x10,IntPtr.Zero,null,ref startup,out process))throw new Exception("console CLI start failed");
-   DateTime deadline=DateTime.UtcNow.AddSeconds(20);
-   while(!(File.Exists(ready)&&new FileInfo(ready).Length>0)){if(WaitForSingleObject(process.Handle,0)==0||DateTime.UtcNow>deadline)throw new Exception("console CLI readiness failed");Thread.Sleep(10);}
+   DateTime deadline=DateTime.UtcNow.AddSeconds(60);
+   while(!(File.Exists(ready)&&new FileInfo(ready).Length>0)){if(WaitForSingleObject(process.Handle,0)==0){uint early;GetExitCodeProcess(process.Handle,out early);throw new Exception("console CLI exited before readiness: "+early+"; stderr: "+Pending(errorRead));}if(DateTime.UtcNow>deadline)throw new Exception("console CLI readiness timed out; stderr: "+Pending(errorRead));Thread.Sleep(10);}
    File.WriteAllText(witness,"ready");
    while(!File.Exists(trigger)){if(WaitForSingleObject(process.Handle,0)==0||DateTime.UtcNow>deadline)throw new Exception("host trigger failed");Thread.Sleep(10);}
    FreeConsole();if(!AttachConsole(process.ID))throw new Exception("console attachment unavailable");attached=true;
@@ -114,15 +118,31 @@ public static class GoHostCancellation {
 	if controller.WritePrivate(path, []byte(script)) != nil {
 		t.Fatal("protected native diagnostics script")
 	}
-	ctx, cancel := context.WithTimeout(context.Background(), 35*time.Second)
+	// The helper compiles its C# launcher with Add-Type first, which takes
+	// far longer on a cold hosted runner than on a warm native host.
+	ctx, cancel := context.WithTimeout(context.Background(), 90*time.Second)
 	defer cancel()
 	helper := exec.CommandContext(ctx, "powershell.exe", "-NoLogo", "-NoProfile", "-NonInteractive", "-File", path)
-	helper.Env = cleanFixtureEnvironment()
+	helper.Env = withoutPS7ModulePath(cleanFixtureEnvironment())
 	done := make(chan struct{})
 	var raw []byte
 	var e error
 	go func() { raw, e = helper.CombinedOutput(); close(done) }()
-	awaitPublic(t, func() bool { b, e := os.ReadFile(witness); return e == nil && string(b) == "ready" })
+	helperExited := false
+	awaitPublicWithin(t, 75*time.Second, func() bool {
+		select {
+		case <-done:
+			helperExited = true
+			return true
+		default:
+		}
+		b, e := os.ReadFile(witness)
+		return e == nil && string(b) == "ready"
+	})
+	if helperExited {
+		// The helper's output is its own synthetic diagnostics, never user data.
+		t.Fatalf("native console helper exited before readiness: %v %q", e, raw)
+	}
 	p.server.join(t)
 	if controller.WritePrivate(trigger, []byte("stop")) != nil {
 		t.Fatal("native stop trigger")

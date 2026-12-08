@@ -6,6 +6,14 @@ Versions are recorded by the release candidate tooling (`syt version`, `syt-serv
 
 ## [Unreleased]
 
+### Fixed
+
+- Headless hosts (`--show-tui=false`) write the helper's `ssh -J` line to stdout before any `SHARING`/`CONNECTED` status line on stderr; the status waits until the line is out. A stderr connected to a full pipe used to block before the line was printed, so the user never received it.
+- Relay admission no longer races when the admission-rate hook is installed while the gateway already serves; the hook is read and set under the service lock.
+- Hosted CI declares the host capabilities each runner lacks (`SYT_HOSTED_CI_WITHOUT`): tests needing a Linux Docker daemon or a clean product PATH are reported as not run there and run on the runner that has them. Windows runs the suite from Windows PowerShell 5.1 with the runner's PowerShell 7 pinned as the native test profile.
+- Test fixes found on hosted runners: the consent pseudo-terminal test no longer hangs on Linux (each `File.Fd` call reset the master to blocking mode), the OpenSSH test helper honours a caller's deadline so the 1 GiB download is not cut at 60 seconds, the minimal-Linux container test pulls its image before comparing stderr, and native evidence fixtures are written with the current user as owner.
+- On hosted Windows the native fixtures accept the runner's pinned PowerShell 7 version (`SYT_P05_PS7_VERSION`, default 7.6.6 for native hosts), the Windows PTY capture tests write their CJK marker with UTF-8 console output, and the C# diagnostics helper gets 90 seconds and reports its output if it exits early.
+
 ## 0.1.5 - 2026-12-08
 
 Frozen with the production publisher identity from `main` 1e2635e (`candidate verify --production` passed; optional OS code signing not applied). It brings the redesigned consent card and target view below to the one-line launchers.

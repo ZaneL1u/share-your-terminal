@@ -141,9 +141,15 @@ func publicKnownHostsText(t *testing.T, client *http.Client, origin string) []by
 
 func awaitPublic(t *testing.T, condition func() bool) {
 	t.Helper()
+	awaitPublicWithin(t, 15*time.Second, condition)
+}
+
+// awaitPublicWithin is awaitPublic with an explicit bound.
+func awaitPublicWithin(t *testing.T, bound time.Duration, condition func() bool) {
+	t.Helper()
 	ticker := time.NewTicker(10 * time.Millisecond)
 	defer ticker.Stop()
-	deadline := time.After(15 * time.Second)
+	deadline := time.After(bound)
 	for !condition() {
 		select {
 		case <-ticker.C:

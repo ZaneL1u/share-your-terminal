@@ -302,7 +302,19 @@ func hostWithOutput(ctx context.Context, o cli.Options, d config.Document, stdou
 				observedActive = true
 			}
 			reconnectReported = false
-			if view.headless && headlessReported != status.State {
+			// The helper line goes first: stderr may be a full pipe that
+			// blocks until the user stops, and the line is what they need.
+			// The status line waits for it, since registration can report
+			// the waiting state before the command is known.
+			if view.headless {
+				if command := target.Share().Command(); command != "" && command != printedCommand {
+					if _, e = io.WriteString(stdout, command+"\n"); e != nil {
+						return diagnosticFailure(ctx)
+					}
+					printedCommand = command
+				}
+			}
+			if view.headless && headlessReported != status.State && printedCommand != "" {
 				line := sharingDiagnostic
 				if status.State == session.Connected {
 					line = connectedDiagnostic
@@ -311,14 +323,6 @@ func hostWithOutput(ctx context.Context, o cli.Options, d config.Document, stdou
 					return diagnosticFailure(ctx)
 				}
 				headlessReported = status.State
-			}
-			if view.headless {
-				if command := target.Share().Command(); command != "" && command != printedCommand {
-					if _, e = io.WriteString(stdout, command+"\n"); e != nil {
-						return diagnosticFailure(ctx)
-					}
-					printedCommand = command
-				}
 			}
 		}
 		// A first registration refused for a missing invitation is not a

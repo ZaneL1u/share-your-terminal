@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/ZaneL1u/share-your-terminal/internal/release"
+	"github.com/ZaneL1u/share-your-terminal/tests/internal/hostedci"
 )
 
 // minimalLinuxImage is a pinned slim Debian image. It ships perl-base only and
@@ -28,6 +29,7 @@ const minimalLinuxImage = "debian:bookworm-slim@sha256:99c0b25c46d0214d5a2091092
 // 1 with empty stdout, and create nothing. Docker is required: an unavailable
 // daemon is a failure, not a skip, like the other container tests.
 func TestP09BootstrapNamesMissingDependencies(t *testing.T) {
+	hostedci.Without(t, hostedci.LinuxDocker)
 	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Minute)
 	defer cancel()
 	arch, e := exec.CommandContext(ctx, "docker", "version", "--format", "{{.Server.Os}}/{{.Server.Arch}}").Output()
@@ -58,6 +60,11 @@ func TestP09BootstrapNamesMissingDependencies(t *testing.T) {
 		t.Fatal(e)
 	}
 
+	// Pull first so a cold cache's progress lines never reach the probe's
+	// exactly compared stderr.
+	if raw, e := exec.CommandContext(ctx, "docker", "pull", "--quiet", minimalLinuxImage).CombinedOutput(); e != nil {
+		t.Fatalf("pull minimal Linux image: %v %q", e, raw)
+	}
 	// The download URL is never contacted: the preflight must stop first.
 	probe := `sh /syt/bootstrap --download https://relay.example/releases/linux-` + goarch + ` cached /tmp/syt-cache host; status=$?
 [ -e /tmp/syt-cache ] && echo CACHE-CREATED >&2

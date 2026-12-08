@@ -141,7 +141,9 @@ func TestP01CompiledCLI(t *testing.T) {
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			state := t.TempDir()
-			commandCtx, stop := context.WithTimeout(context.Background(), 5*time.Second)
+			// Generous for a first launch that antivirus scans on hosted
+			// Windows runners; a hung CLI still fails.
+			commandCtx, stop := context.WithTimeout(context.Background(), 30*time.Second)
 			defer stop()
 			cmd := exec.CommandContext(commandCtx, binary, tc.args...)
 			witness := ""

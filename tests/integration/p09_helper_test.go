@@ -212,11 +212,20 @@ func TestP09HelperClientExecShellSFTP(t *testing.T) {
 		if e = sh.Resize(120, 40); e != nil {
 			t.Fatal(e)
 		}
-		if _, e = sh.Write([]byte("stty size\n")); e != nil {
-			t.Fatal(e)
+		// The window change reaches the shell as SIGWINCH; macOS bash 3.2
+		// readline can drop type-ahead that arrives while it redraws. Kill
+		// any partial line (Ctrl-U) and ask again, a bounded number of times.
+		resized := false
+		for attempt := 0; attempt < 5 && !resized; attempt++ {
+			if _, e = sh.Write([]byte("\x15stty size\n")); e != nil {
+				t.Fatal(e)
+			}
+			wait, cancel := context.WithTimeout(ctx, 5*time.Second)
+			resized = sh.WaitOutput(wait, "40 120") == nil
+			cancel()
 		}
-		if e = sh.WaitOutput(ctx, "40 120"); e != nil {
-			t.Fatalf("%v %q", e, sh.Stdout())
+		if !resized {
+			t.Fatalf("window change not observed %q", sh.Stdout())
 		}
 		if _, e = sh.Write([]byte("exit 3\n")); e != nil {
 			t.Fatal(e)

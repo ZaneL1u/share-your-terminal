@@ -99,7 +99,10 @@ func p06OpenSSHPTY(t *testing.T, f *p05Fixture, endpoint helperclient.Endpoint) 
 	}
 	command := "printf '\\033]52;c;U1lULVNZTlRIRVRJQw==\\007\\033]0;SYT-SYNTHETIC-TITLE\\007\\033]8;;https://invalid.example\\007\\033Psynthetic\\033\\中文-P06-PTY';exit 37\n"
 	if runtime.GOOS == "windows" {
-		command = "[Console]::Write(([char]27)+']52;c;U1lULVNZTlRIRVRJQw=='+([char]7)+([char]27)+']0;SYT-SYNTHETIC-TITLE'+([char]7)+([char]27)+']8;;https://invalid.example'+([char]7)+([char]27)+'Psynthetic'+([char]27)+'\\中文-P06-PTY');exit 37\r\n"
+		// Windows PowerShell 5.1 encodes console output with the OEM code
+		// page; on a non-CJK runner the CJK marker would become "?" before
+		// it reaches the PTY. Use UTF-8 explicitly, as a helper would.
+		command = "[Console]::OutputEncoding=[Text.Encoding]::UTF8;[Console]::Write(([char]27)+']52;c;U1lULVNZTlRIRVRJQw=='+([char]7)+([char]27)+']0;SYT-SYNTHETIC-TITLE'+([char]7)+([char]27)+']8;;https://invalid.example'+([char]7)+([char]27)+'Psynthetic'+([char]27)+'\\中文-P06-PTY');exit 37\r\n"
 	}
 	ctx, cancel := context.WithTimeout(t.Context(), 10*time.Second)
 	defer cancel()

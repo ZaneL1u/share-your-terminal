@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/ZaneL1u/share-your-terminal/internal/config"
+	"github.com/ZaneL1u/share-your-terminal/internal/controller"
 	"github.com/ZaneL1u/share-your-terminal/internal/release/candidate"
 	model "github.com/ZaneL1u/share-your-terminal/tools/checktests/result"
 )
@@ -53,8 +54,9 @@ func TestFrozenClosure(t *testing.T) {
 }
 
 func TestSlotOwnerAndConcurrentWriter(t *testing.T) {
-	dir := t.TempDir()
-	if e := os.Chmod(dir, 0700); e != nil {
+	// os.Chmod does not change a Windows DACL; use the product's primitive.
+	dir := filepath.Join(t.TempDir(), "private")
+	if e := controller.PrivateDirectory(dir); e != nil {
 		t.Fatal(e)
 	}
 	slot := filepath.Join(dir, "current-native-handoff.json")

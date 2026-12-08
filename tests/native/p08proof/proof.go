@@ -152,6 +152,11 @@ func WriteBytes(path string, b []byte) error {
 	if e != nil {
 		return e
 	}
+	// An elevated Windows token would otherwise leave the Administrators
+	// group as owner, and the private readers below would refuse the file.
+	if e = controller.ProtectNewFile(f); e != nil {
+		return errors.Join(e, f.Close())
+	}
 	_, e = f.Write(b)
 	syncErr := f.Sync()
 	return errors.Join(e, syncErr, f.Close())

@@ -178,9 +178,13 @@ type Output struct {
 }
 
 // Run executes tool (o.SSH, o.SCP or o.SFTP) with stdin and returns its
-// exact output. Only failure to start or ctx expiry is an error.
+// exact output. Only failure to start or ctx expiry is an error. A caller
+// deadline wins (large transfers set their own); otherwise 60 seconds apply.
 func (o *OpenSSH) Run(ctx context.Context, dir string, stdin []byte, tool string, args ...string) (Output, error) {
-	ctx, cancel := context.WithTimeout(ctx, 60*time.Second)
+	cancel := context.CancelFunc(func() {})
+	if _, ok := ctx.Deadline(); !ok {
+		ctx, cancel = context.WithTimeout(ctx, 60*time.Second)
+	}
 	defer cancel()
 	cmd := exec.CommandContext(ctx, tool, args...)
 	cmd.Dir = dir

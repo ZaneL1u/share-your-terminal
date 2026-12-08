@@ -16,8 +16,20 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-15-intel, windows-latest]
+        include:
+          # Capabilities each hosted runner lacks (tests/internal/hostedci).
+          # The tests that need them are reported as not run here; native
+          # acceptance covers them. Ubuntu runs the Linux Docker tests.
+          - os: ubuntu-latest
+            without: clean-path
+          - os: macos-15-intel
+            without: linux-docker
+          - os: windows-latest
+            without: linux-docker
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
+    env:
+      SYT_HOSTED_CI_WITHOUT: ${{ matrix.without }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
@@ -33,7 +45,25 @@ jobs:
       - name: Windows protected trace boundary
         if: runner.os == 'Windows'
         run: go test -p=1 -count=1 -race -timeout=10m ./tests/integration/nativep02 -run '^TestNativeOwnedTraceReadBoundaries$' -v
+      - name: Pin the runner's PowerShell 7 as the native test profile
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $pwsh = (Get-Command pwsh.exe).Source
+          $hash = (Get-FileHash -LiteralPath $pwsh -Algorithm SHA256).Hash.ToLowerInvariant()
+          "SYT_P05_PS7_EXECUTABLE=$pwsh" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "SYT_P05_PS7_SHA256=$hash" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          $version = (& $pwsh -NoLogo -NoProfile -NonInteractive -Command '$PSVersionTable.PSVersion.ToString()').Trim()
+          "SYT_P05_PS7_VERSION=$version" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
       - name: Full unchanged race suite with bounded case timings
+        if: runner.os != 'Windows'
+        run: go run ./tools/checktests/citiming -mode suite -output dist/ci-timing/suite
+      # Windows PowerShell 5.1 is the parent shell, as on native acceptance
+      # hosts; the inherited PowerShell 7 module path has its own job below.
+      - name: Full unchanged race suite with bounded case timings (Windows)
+        if: runner.os == 'Windows'
+        shell: powershell
         run: go run ./tools/checktests/citiming -mode suite -output dist/ci-timing/suite
       - name: Retain full-suite synthetic timing even on failure
         if: always()

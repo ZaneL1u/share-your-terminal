@@ -50,7 +50,7 @@ npm run admin:check
 - Linux Docker daemon：macOS 可用 Docker Desktop 或 OrbStack，Linux 直接安装 Docker Engine；先用 `docker version` 确认 Server 的 `OS/Arch` 为 linux。
 - Windows 上的 `-race` 需要 cgo 与 C 编译器（例如 llvm-mingw），并设置 `CGO_ENABLED=1`、`CC`/`CXX`；按当前验收规则，Windows 只对单元测试包运行 `-race`，集成测试不带 `-race`。
 - Windows/macOS 原生验收主机通过 Git 忽略的 `native-validation/hosts.json` 声明，字段与校验见原生主机配置。
-- 托管 CI（`.github/workflows/verify.yml`）在 macOS/Windows 上运行完整测试，但尚未观察到 CI 中实际提供 Linux Docker daemon 的运行；在同一 HEAD 的托管运行确认之前，容器用例的 CI 结果按待核实处理，不记为通过。
+- 托管 CI（`.github/workflows/verify.yml`）在 Ubuntu、macOS、Windows 上运行完整 race 套件；需要 Linux Docker 的容器用例只在 Ubuntu runner 实跑（2026-12-08 首次在托管 CI 通过），macOS/Windows 按 `SYT_HOSTED_CI_WITHOUT` 声明报告为未运行。覆盖范围见[验证与门禁](../engineering/verification.md)。
 
 这些都是研发依赖。终端用户使用的 Go 客户端不需要 Go、Node 或 Docker。
 

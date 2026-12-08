@@ -147,8 +147,13 @@ func (s *Service) Authority() *Authority    { return s.authority }
 func (s *Service) admit(source string) bool { return s.admitKind(source, false) }
 func (s *Service) admitKind(source string, login bool) bool {
 	registration, logins := s.settings.Limits.MaxRegistrationAttemptsPerMinutePerSource, s.settings.Limits.MaxLoginAttemptsPerMinutePerSource
-	if s.admissionRates != nil {
-		registration, logins = s.admissionRates()
+	// The hook is read under mu but called outside it: it reads committed
+	// configuration and must not run while admission state is locked.
+	s.mu.Lock()
+	rates := s.admissionRates
+	s.mu.Unlock()
+	if rates != nil {
+		registration, logins = rates()
 	}
 	limit := registration
 	if login {
@@ -471,5 +476,9 @@ func (s *Service) UpdateRegistration(d config.Document) {
 }
 
 // SetAdmissionRates supplies committed hot caps; existing streams remain untouched.
-// Assembly must set this before starting the listener.
-func (s *Service) SetAdmissionRates(rates func() (uint64, uint64)) { s.admissionRates = rates }
+// It may be called while listeners already serve: later admissions use it.
+func (s *Service) SetAdmissionRates(rates func() (uint64, uint64)) {
+	s.mu.Lock()
+	s.admissionRates = rates
+	s.mu.Unlock()
+}

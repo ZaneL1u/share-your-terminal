@@ -40,6 +40,7 @@ import (
 	"github.com/ZaneL1u/share-your-terminal/internal/release"
 	"github.com/ZaneL1u/share-your-terminal/tests/internal/helperclient"
 	"github.com/ZaneL1u/share-your-terminal/tests/internal/helperclient/helperfixture"
+	"github.com/ZaneL1u/share-your-terminal/tests/internal/hostedci"
 	"github.com/ZaneL1u/share-your-terminal/tools/toolchain"
 )
 
@@ -294,6 +295,9 @@ type p05Fixture struct {
 }
 
 func newP05Fixture(t *testing.T) *p05Fixture {
+	// Every fixture user runs the shipped launcher under the restricted
+	// product PATH; skip here, in the caller's own goroutine.
+	hostedci.Without(t, hostedci.CleanPath)
 	t.Helper()
 	parent, e := filepath.EvalSymlinks(t.TempDir())
 	if e != nil {
