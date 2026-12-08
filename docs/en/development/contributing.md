@@ -50,7 +50,7 @@ When changing the UI, follow "P10 管理后台实现" (P10 admin UI implementati
 - Linux Docker daemon: on macOS use Docker Desktop or OrbStack, on Linux install Docker Engine directly; first confirm with `docker version` that the Server `OS/Arch` is linux.
 - `-race` on Windows needs cgo and a C compiler (for example llvm-mingw), with `CGO_ENABLED=1` and `CC`/`CXX` set; under the current acceptance rules, Windows runs `-race` only for unit test packages, and integration tests run without `-race`.
 - Windows/macOS native acceptance hosts are declared in the Git-ignored `native-validation/hosts.json`; fields and validation are in native host profiles.
-- Hosted CI (`.github/workflows/verify.yml`) runs the full tests on macOS/Windows, but no run that actually provided a Linux Docker daemon in CI has been observed yet; until a hosted run on the same HEAD confirms it, CI results for the container test are treated as pending verification and are not recorded as passed.
+- Hosted CI (`.github/workflows/verify.yml`) runs the full race suite on Ubuntu, macOS and Windows. The container tests that need a Linux Docker daemon run on the Ubuntu runner only (first passed in hosted CI on 2026-12-08); macOS and Windows report them as not run, as declared in `SYT_HOSTED_CI_WITHOUT`. Coverage is listed on the verification page (Chinese).
 
 These are all development dependencies. The Go client used by end users needs no Go, Node or Docker.
 
