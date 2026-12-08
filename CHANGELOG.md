@@ -6,6 +6,10 @@ Versions are recorded by the release candidate tooling (`syt version`, `syt-serv
 
 ## [Unreleased]
 
+## 0.1.5 - 2026-12-08
+
+Frozen with the production publisher identity from `main` 1e2635e (`candidate verify --production` passed; optional OS code signing not applied). It brings the redesigned consent card and target view below to the one-line launchers.
+
 ### Security
 
 - Build with Go 1.26.11, which fixes the `net/http` server crash GO-2026-6859 (Go 1.26.10 was affected). The Docker build image is pinned to the matching `golang:1.26.11-alpine` digest.
