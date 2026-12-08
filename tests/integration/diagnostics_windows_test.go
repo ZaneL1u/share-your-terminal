@@ -114,17 +114,31 @@ public static class GoHostCancellation {
 	if controller.WritePrivate(path, []byte(script)) != nil {
 		t.Fatal("protected native diagnostics script")
 	}
-	ctx, cancel := context.WithTimeout(context.Background(), 35*time.Second)
+	// The helper compiles its C# launcher with Add-Type first, which takes
+	// far longer on a cold hosted runner than on a warm native host.
+	ctx, cancel := context.WithTimeout(context.Background(), 90*time.Second)
 	defer cancel()
 	helper := exec.CommandContext(ctx, "powershell.exe", "-NoLogo", "-NoProfile", "-NonInteractive", "-File", path)
-	helper.Env = cleanFixtureEnvironment()
+	helper.Env = withoutPS7ModulePath(cleanFixtureEnvironment())
 	done := make(chan struct{})
 	var raw []byte
 	var e error
 	go func() { raw, e = helper.CombinedOutput(); close(done) }()
-	// The helper compiles its C# launcher with Add-Type first; a cold hosted
-	// runner needs far longer than the compiled host's own readiness bound.
-	awaitPublicWithin(t, 60*time.Second, func() bool { b, e := os.ReadFile(witness); return e == nil && string(b) == "ready" })
+	helperExited := false
+	awaitPublicWithin(t, 75*time.Second, func() bool {
+		select {
+		case <-done:
+			helperExited = true
+			return true
+		default:
+		}
+		b, e := os.ReadFile(witness)
+		return e == nil && string(b) == "ready"
+	})
+	if helperExited {
+		// The helper's output is its own synthetic diagnostics, never user data.
+		t.Fatalf("native console helper exited before readiness: %v %q", e, raw)
+	}
 	p.server.join(t)
 	if controller.WritePrivate(trigger, []byte("stop")) != nil {
 		t.Fatal("native stop trigger")
