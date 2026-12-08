@@ -304,6 +304,8 @@ func hostWithOutput(ctx context.Context, o cli.Options, d config.Document, stdou
 			reconnectReported = false
 			// The helper line goes first: stderr may be a full pipe that
 			// blocks until the user stops, and the line is what they need.
+			// The status line waits for it, since registration can report
+			// the waiting state before the command is known.
 			if view.headless {
 				if command := target.Share().Command(); command != "" && command != printedCommand {
 					if _, e = io.WriteString(stdout, command+"\n"); e != nil {
@@ -312,7 +314,7 @@ func hostWithOutput(ctx context.Context, o cli.Options, d config.Document, stdou
 					printedCommand = command
 				}
 			}
-			if view.headless && headlessReported != status.State {
+			if view.headless && headlessReported != status.State && printedCommand != "" {
 				line := sharingDiagnostic
 				if status.State == session.Connected {
 					line = connectedDiagnostic
