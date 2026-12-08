@@ -6,6 +6,13 @@ Versions are recorded by the release candidate tooling (`syt version`, `syt-serv
 
 ## [Unreleased]
 
+### Fixed
+
+- Relay admission no longer races when the admission-rate hook is installed while the gateway already serves; the hook is read and set under the service lock.
+- Hosted CI declares the host capabilities each runner lacks (`SYT_HOSTED_CI_WITHOUT`): tests needing a Linux Docker daemon or a clean product PATH are reported as not run there and run on the runner that has them. Windows runs the suite from Windows PowerShell 5.1 with the runner's PowerShell 7 pinned as the native test profile.
+- Test fixes found on hosted runners: the consent pseudo-terminal test no longer hangs on Linux (each `File.Fd` call reset the master to blocking mode), the OpenSSH test helper honours a caller's deadline so the 1 GiB download is not cut at 60 seconds, the minimal-Linux container test pulls its image before comparing stderr, and native evidence fixtures are written with the current user as owner.
+- On hosted Windows the native fixtures accept the runner's pinned PowerShell 7 version (`SYT_P05_PS7_VERSION`, default 7.6.6 for native hosts), the Windows PTY capture test writes its CJK marker with UTF-8 console output, and the C# diagnostics helper gets 60 seconds to compile.
+
 ## 0.1.5 - 2026-12-08
 
 Frozen with the production publisher identity from `main` 1e2635e (`candidate verify --production` passed; optional OS code signing not applied). It brings the redesigned consent card and target view below to the one-line launchers.
@@ -37,9 +44,6 @@ Frozen with the production publisher identity from `main` 1e2635e (`candidate ve
 - The hosted Windows PS7 proof no longer expects the `public-cli-uint32` case and a second PS5 version line that only existed for the connection modes removed in P09.
 - The release candidate tooling makes the current user the owner of the files it creates (`controller.ProtectNewFile`). Under an elevated Windows token new files were owned by the Administrators group, so the tooling refused its own handoff files.
 - Tests that need protected local files write them with `controller.WritePrivate`, and the bootstrap tests drop the PowerShell 7 `PSModulePath` before starting Windows PowerShell 5.1, so the full suite passes on hosted Windows runners.
-- Relay admission no longer races when the admission-rate hook is installed while the gateway already serves; the hook is read and set under the service lock.
-- Hosted CI declares the host capabilities each runner lacks (`SYT_HOSTED_CI_WITHOUT`): tests needing a Linux Docker daemon or a clean product PATH are reported as not run there and run on the runner that has them. Windows runs the suite from Windows PowerShell 5.1 with the runner's PowerShell 7 pinned as the native test profile.
-- Test fixes found on hosted runners: the consent pseudo-terminal test no longer hangs on Linux (each `File.Fd` call reset the master to blocking mode), the OpenSSH test helper honours a caller's deadline so the 1 GiB download is not cut at 60 seconds, the minimal-Linux container test pulls its image before comparing stderr, and native evidence fixtures are written with the current user as owner.
 - The CI Go jobs get 60 minutes; the full race suite exceeded the previous 20-minute limit on hosted Linux and macOS runners.
 - Documentation brought up to date on the admin UI technology, the configuration reference, SFTP support and P09 transfer acceptance.
 

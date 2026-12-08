@@ -122,7 +122,9 @@ public static class GoHostCancellation {
 	var raw []byte
 	var e error
 	go func() { raw, e = helper.CombinedOutput(); close(done) }()
-	awaitPublic(t, func() bool { b, e := os.ReadFile(witness); return e == nil && string(b) == "ready" })
+	// The helper compiles its C# launcher with Add-Type first; a cold hosted
+	// runner needs far longer than the compiled host's own readiness bound.
+	awaitPublicWithin(t, 60*time.Second, func() bool { b, e := os.ReadFile(witness); return e == nil && string(b) == "ready" })
 	p.server.join(t)
 	if controller.WritePrivate(trigger, []byte("stop")) != nil {
 		t.Fatal("native stop trigger")

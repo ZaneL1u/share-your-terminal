@@ -295,6 +295,9 @@ type p05Fixture struct {
 }
 
 func newP05Fixture(t *testing.T) *p05Fixture {
+	// Every fixture user runs the shipped launcher under the restricted
+	// product PATH; skip here, in the caller's own goroutine.
+	hostedci.Without(t, hostedci.CleanPath)
 	t.Helper()
 	parent, e := filepath.EvalSymlinks(t.TempDir())
 	if e != nil {
@@ -536,7 +539,6 @@ func (f *p05Fixture) hostArgs(yes bool) []string {
 }
 func p05AssertNoDevelopmentTools(t *testing.T, cmd *exec.Cmd) {
 	t.Helper()
-	hostedci.Without(t, hostedci.CleanPath)
 	path := ""
 	for _, entry := range cmd.Env {
 		k, v, _ := strings.Cut(entry, "=")

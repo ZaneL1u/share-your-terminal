@@ -44,7 +44,13 @@ func p05Shells(t *testing.T) []string {
 	if e != nil || p05Hash(b) != expected {
 		t.Fatal("profile-pinned PS7 binary mismatch")
 	}
-	if !strings.HasPrefix(p05ShellVersion(t, ps51).Version, "5.1.") || p05ShellVersion(t, ps7).Version != "7.6.6" {
+	// Native host profiles pin PS7 7.6.6; another pinned build (a hosted
+	// runner's) names its exact version alongside its path and hash.
+	wantPS7 := os.Getenv("SYT_P05_PS7_VERSION")
+	if wantPS7 == "" {
+		wantPS7 = "7.6.6"
+	}
+	if !strings.HasPrefix(p05ShellVersion(t, ps51).Version, "5.1.") || p05ShellVersion(t, ps7).Version != wantPS7 {
 		t.Fatal("required native PowerShell versions unavailable")
 	}
 	out := []string{ps51, ps7}

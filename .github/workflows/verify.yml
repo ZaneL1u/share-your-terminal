@@ -54,6 +54,8 @@ jobs:
           $hash = (Get-FileHash -LiteralPath $pwsh -Algorithm SHA256).Hash.ToLowerInvariant()
           "SYT_P05_PS7_EXECUTABLE=$pwsh" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
           "SYT_P05_PS7_SHA256=$hash" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          $version = (& $pwsh -NoLogo -NoProfile -NonInteractive -Command '$PSVersionTable.PSVersion.ToString()').Trim()
+          "SYT_P05_PS7_VERSION=$version" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
       - name: Full unchanged race suite with bounded case timings
         if: runner.os != 'Windows'
         run: go run ./tools/checktests/citiming -mode suite -output dist/ci-timing/suite

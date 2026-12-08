@@ -539,7 +539,10 @@ func p06OpenSSHPTY(t *testing.T, platform *helperfixture.Platform, helper *helpe
 	}
 	command := "printf '\\033]52;c;U1lULVNZTlRIRVRJQw==\\007\\033]0;SYT-SYNTHETIC-TITLE\\007\\033]8;;https://invalid.example\\007\\033Psynthetic\\033\\中文-P06-PTY';exit 37\n"
 	if runtime.GOOS == "windows" {
-		command = "[Console]::Write(([char]27)+']52;c;U1lULVNZTlRIRVRJQw=='+([char]7)+([char]27)+']0;SYT-SYNTHETIC-TITLE'+([char]7)+([char]27)+']8;;https://invalid.example'+([char]7)+([char]27)+'Psynthetic'+([char]27)+'\\中文-P06-PTY');exit 37\r\n"
+		// Windows PowerShell 5.1 encodes console output with the OEM code
+		// page; on a non-CJK runner the CJK marker would become "?" before
+		// it reaches the PTY. Use UTF-8 explicitly, as a helper would.
+		command = "[Console]::OutputEncoding=[Text.Encoding]::UTF8;[Console]::Write(([char]27)+']52;c;U1lULVNZTlRIRVRJQw=='+([char]7)+([char]27)+']0;SYT-SYNTHETIC-TITLE'+([char]7)+([char]27)+']8;;https://invalid.example'+([char]7)+([char]27)+'Psynthetic'+([char]27)+'\\中文-P06-PTY');exit 37\r\n"
 	}
 	ctx, cancel := context.WithTimeout(t.Context(), 10*time.Second)
 	defer cancel()
@@ -583,7 +586,7 @@ func p06OpenSSHPTY(t *testing.T, platform *helperfixture.Platform, helper *helpe
 	t.Log("P06_C_STAGE ssh-returned")
 	t.Logf("P06_PTY_OBSERVATION exit=%d has_exit=%t error=%t cleanup=%t bytes=%d marker=%t osc52=%t title=%t dcs=%t class=%s stage=remote-command contrast_exit=0 contrast_has_exit=false contrast_marker=false", result.Exit, result.HasExit, result.Err != nil, result.CleanupErr != nil, raw.Len(), bytes.Contains(raw.Bytes(), []byte("中文-P06-PTY")), bytes.Contains(raw.Bytes(), []byte("\x1b]52;c;")), bytes.Contains(raw.Bytes(), []byte("\x1b]0;")), bytes.Contains(raw.Bytes(), []byte("\x1bP")), p06PTYCategory(raw.Bytes()))
 	if result.Err != nil || result.CleanupErr != nil || !result.HasExit || result.Exit != 37 || !bytes.Contains(raw.Bytes(), []byte("中文-P06-PTY")) || !bytes.Contains(raw.Bytes(), []byte("\x1b]52;c;")) || raw.Len() > 64<<10 {
-		t.Fatalf("actual standard SSH PTY mismatch exit=%d has_exit=%t error=%t cleanup=%t raw_len=%d text=%t OSC52=%t", result.Exit, result.HasExit, result.Err != nil, result.CleanupErr != nil, raw.Len(), bytes.Contains(raw.Bytes(), []byte("中文-P06-PTY")), bytes.Contains(raw.Bytes(), []byte("\x1b]52;c;")))
+		t.Fatalf("actual standard SSH PTY mismatch exit=%d has_exit=%t error=%t cleanup=%t raw_len=%d text=%t OSC52=%t plain=%q", result.Exit, result.HasExit, result.Err != nil, result.CleanupErr != nil, raw.Len(), bytes.Contains(raw.Bytes(), []byte("中文-P06-PTY")), bytes.Contains(raw.Bytes(), []byte("\x1b]52;c;")), p06Plain(raw.Bytes()))
 	}
 
 	t.Logf("P06_PTY ssh_version=%q terminal_product=owned-byte-capture terminal_version=1 clipboard=absent title=absent integration=absent TERM=xterm request_tty=force; desktop_status=UNVERIFIED", strings.TrimSpace(string(version)))
