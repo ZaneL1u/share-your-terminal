@@ -28,7 +28,7 @@ P06 的视图核心读取本次目标会话的 P04 `activity.Store`，不保存�
 
 用户在本机点击色块或复制按钮（紧凑页为命令行），或在非搜索状态按 `C`，程序把连接命令复制到本机剪贴板：macOS 用 `pbcopy`，Windows 用 `clip`，Linux 依次尝试 `wl-copy`、`xclip`、`xsel`。工具不存在时，程序向本机终端写一次 OSC 52 剪贴板序列，请终端代为复制；只写这一行连接命令，且只在用户请求后写，从不作为画面的一部分。按钮随后显示“✓ 已复制到剪贴板”“已请求终端复制”或“复制失败”约 2.5 秒。终端不支持 OSC 52 时，可按住 Option（macOS）或 Shift 用鼠标拖选。程序从不自动复制，也不复制会话里的任何其他内容。
 
-`--show-tui=false` 时没有界面：stdout 只输出这一行（一次，以换行结束），`SHARING`/`CONNECTED` 状态行写 stderr，进程仍在前台，可用 Ctrl-C 停止。
+`--show-tui=false` 时没有界面：stdout 只输出这一行（一次，以换行结束），`SHARING`/`CONNECTED` 状态行写 stderr；命令行先于状态行写出，stderr 接到写满的管道也不会挡住它，进程仍在前台，可用 Ctrl-C 停止。
 
 ## 命令与文件面板
 

@@ -8,6 +8,7 @@ Versions are recorded by the release candidate tooling (`syt version`, `syt-serv
 
 ### Fixed
 
+- Headless hosts (`--show-tui=false`) write the helper's `ssh -J` line to stdout before the `SHARING` status line on stderr. A stderr connected to a full pipe used to block before the line was printed, so the user never received it.
 - Relay admission no longer races when the admission-rate hook is installed while the gateway already serves; the hook is read and set under the service lock.
 - Hosted CI declares the host capabilities each runner lacks (`SYT_HOSTED_CI_WITHOUT`): tests needing a Linux Docker daemon or a clean product PATH are reported as not run there and run on the runner that has them. Windows runs the suite from Windows PowerShell 5.1 with the runner's PowerShell 7 pinned as the native test profile.
 - Test fixes found on hosted runners: the consent pseudo-terminal test no longer hangs on Linux (each `File.Fd` call reset the master to blocking mode), the OpenSSH test helper honours a caller's deadline so the 1 GiB download is not cut at 60 seconds, the minimal-Linux container test pulls its image before comparing stderr, and native evidence fixtures are written with the current user as owner.

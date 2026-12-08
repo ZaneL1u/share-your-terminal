@@ -30,7 +30,7 @@ The "Connection command" panel is the only bright-teal panel on the page: one li
 
 When the user clicks the block or the copy button locally (the command row on the compact page), or presses `C` outside search, the program copies the connection command to the local clipboard: `pbcopy` on macOS, `clip` on Windows, and on Linux it tries `wl-copy`, `xclip` and `xsel` in turn. When none of these tools exists, the program writes one OSC 52 clipboard sequence to the local terminal, asking the terminal to copy on its behalf; it writes only this one connection command, only after the user asks, and never as part of the screen. The button then shows "✓ Copied", "Asked the terminal to copy" or "Copy failed" for about 2.5 seconds. When the terminal does not support OSC 52, hold Option (macOS) or Shift and drag with the mouse to select. The program never copies automatically and never copies any other content from the session.
 
-With `--show-tui=false` there is no interface: stdout outputs only this line (once, ending with a newline), the `SHARING`/`CONNECTED` status lines go to stderr, the process stays in the foreground and can be stopped with Ctrl-C.
+With `--show-tui=false` there is no interface: stdout outputs only this line (once, ending with a newline), the `SHARING`/`CONNECTED` status lines go to stderr; the command line is written before the status line, so a stderr connected to a full pipe cannot hold it back; the process stays in the foreground and can be stopped with Ctrl-C.
 
 ## Commands and files panels
 
