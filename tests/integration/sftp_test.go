@@ -20,6 +20,7 @@ import (
 	"github.com/ZaneL1u/share-your-terminal/internal/process"
 	"github.com/ZaneL1u/share-your-terminal/internal/session"
 	"github.com/ZaneL1u/share-your-terminal/internal/transfer"
+	"github.com/ZaneL1u/share-your-terminal/tests/internal/hostedci"
 	"github.com/pkg/sftp"
 	"golang.org/x/crypto/ssh"
 )
@@ -141,6 +142,7 @@ func p04RoundTrip(t *testing.T, s *sftp.Client, path string, total int64) {
 }
 func TestP04SFTPTransfer(t *testing.T) {
 	t.Run("real-0-and-1GiB-two-way", func(t *testing.T) {
+		hostedci.Without(t, hostedci.SuiteTransferBudget)
 		if !p04Child(t, "transfer") {
 			ctx, cancel := p04ParentContext(t)
 			defer cancel()

@@ -23,7 +23,9 @@ jobs:
           - os: ubuntu-latest
             without: clean-path
           - os: macos-15-intel
-            without: linux-docker
+            # The Intel runner cannot reliably fit the 1 GiB transfer into the
+            # suite's 10-minute package budget; a step below runs it alone.
+            without: linux-docker,suite-transfer-budget
           - os: windows-latest
             without: linux-docker
     runs-on: ${{ matrix.os }}
@@ -59,6 +61,11 @@ jobs:
       - name: Full unchanged race suite with bounded case timings
         if: runner.os != 'Windows'
         run: go run ./tools/checktests/citiming -mode suite -output dist/ci-timing/suite
+      - name: 1 GiB two-way SFTP transfer in its own budget (macOS)
+        if: runner.os == 'macOS'
+        env:
+          SYT_HOSTED_CI_WITHOUT: linux-docker
+        run: go test -p=1 -count=1 -race -timeout=20m -v ./tests/integration -run '^TestP04SFTPTransfer$/^real-0-and-1GiB-two-way$'
       # Windows PowerShell 5.1 is the parent shell, as on native acceptance
       # hosts; the inherited PowerShell 7 module path has its own job below.
       - name: Full unchanged race suite with bounded case timings (Windows)

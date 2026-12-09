@@ -22,6 +22,10 @@ const (
 	LinuxDocker = "linux-docker"
 	// CleanPath is a product PATH (/usr/bin:/bin) without go, node or sshd.
 	CleanPath = "clean-path"
+	// SuiteTransferBudget is room for the 1 GiB two-way SFTP transfer inside
+	// the race suite's shared 10-minute package budget. A slow runner that
+	// declares it absent runs that transfer in a workflow step of its own.
+	SuiteTransferBudget = "suite-transfer-budget"
 )
 
 // Without skips t when the hosted CI declared capability absent on this
@@ -30,7 +34,7 @@ func Without(t testing.TB, capability string) {
 	t.Helper()
 	for _, declared := range strings.Split(os.Getenv(Env), ",") {
 		if strings.TrimSpace(declared) == capability {
-			t.Skipf("not run: the hosted CI runner lacks %s; native acceptance covers this test", capability)
+			t.Skipf("not run here: the hosted CI runner lacks %s; another CI job or step, or native acceptance, covers this test", capability)
 		}
 	}
 }
