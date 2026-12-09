@@ -6,6 +6,10 @@ Versions are recorded by the release candidate tooling (`syt version`, `syt-serv
 
 ## [Unreleased]
 
+## 0.1.6 - 2026-12-09
+
+Frozen with the production publisher identity (`candidate verify --production` passed; optional OS code signing not applied). First release published on GitHub Releases and `ghcr.io/zanel1u/share-your-terminal`, with the one-command Docker deployment.
+
 ### Added
 
 - One-command Docker deployment in `deploy/docker`: `install.sh` downloads a release's Compose file, Caddyfile and signed client release, verifies them against `SHA256SUMS`, the pinned publisher key and every manifest signature, and starts `init`, `server` and `caddy` (automatic HTTPS as the single trusted proxy). Re-running it upgrades in place.
