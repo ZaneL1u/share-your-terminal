@@ -9,10 +9,10 @@ Share Your Terminal gives another person access to a computer, so security repor
 | Version | Supported |
 |---|---|
 | `main` | ✅ fixes land here first |
-| latest `0.1.x` (currently `0.1.4`) | ✅ |
+| latest `0.1.x` release ([GitHub Releases](https://github.com/ZaneL1u/share-your-terminal/releases/latest)) | ✅ |
 | older `0.1.x` and `0.1.0-private.*` candidates | ❌ upgrade to the latest version |
 
-There is no public binary release yet; operators build or deploy from `main` or the latest version recorded in the [changelog](CHANGELOG.md).
+Operators upgrade by re-running `deploy/docker/install.sh` or by deploying the latest release.
 
 ## Reporting a vulnerability
 
@@ -58,10 +58,10 @@ We will not pursue action against good-faith research that respects this policy:
 | 版本 | 是否支持 |
 |---|---|
 | `main` | ✅ 修复先进入这里 |
-| 最新的 `0.1.x`（目前是 `0.1.4`） | ✅ |
+| 最新的 `0.1.x` 版本（[GitHub Releases](https://github.com/ZaneL1u/share-your-terminal/releases/latest)） | ✅ |
 | 更早的 `0.1.x` 与 `0.1.0-private.*` 候选 | ❌ 请升级到最新版本 |
 
-目前没有公开下载的发行版，部署者从 `main` 或[更新日志](CHANGELOG.md)记录的最新版本构建或部署。
+部署者重新运行 `deploy/docker/install.sh` 或部署最新版本即可升级。
 
 ### 报告漏洞
 

@@ -1,0 +1,124 @@
+# Share Your Terminal: one-command self-hosting with Docker Compose.
+#
+# Quick start (a server with a domain pointing at it, ports 80, 443 and
+# SYT_SSH_PORT open):
+#   curl -fsSL https://raw.githubusercontent.com/ZaneL1u/share-your-terminal/main/deploy/docker/install.sh | sh -s -- --domain syt.example.com
+# Manual start: copy .env.example to .env, put the signed client release in
+# ./releases (install.sh does both), then `docker compose up -d`.
+# Guide: https://zanel1u.github.io/share-your-terminal/en/guide/deployment
+name: share-your-terminal
+
+x-syt: &syt
+  image: ${SYT_IMAGE:-ghcr.io/zanel1u/share-your-terminal:${SYT_VERSION:?set SYT_VERSION in .env}}
+  user: "65532:65532"
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  labels:
+    dev.orbstack.add-ca-certificates: "false"
+  # The platform never logs sessions; keep the container log empty too.
+  logging:
+    driver: none
+
+services:
+  # Creates config.toml and the platform keys on first start; later starts
+  # leave the existing configuration untouched (--if-absent).
+  init:
+    <<: *syt
+    network_mode: none
+    restart: "no"
+    healthcheck:
+      disable: true
+    volumes:
+      - state:/var/lib/syt
+    command:
+      - admin
+      - init
+      - --config
+      - /var/lib/syt/config.toml
+      - --if-absent
+      - --public-url
+      - https://${SYT_DOMAIN:?set SYT_DOMAIN in .env}
+      - --http-listen
+      - 0.0.0.0:8080
+      - --ssh-listen
+      - 0.0.0.0:2222
+      - --ssh-advertise-host
+      - ${SYT_DOMAIN}
+      - --ssh-advertise-port
+      - "${SYT_SSH_PORT:-2222}"
+      - --tls-mode
+      - reverse_proxy
+      - --trusted-proxy
+      - 172.30.67.3/32
+      - --release-directory
+      - /opt/syt/releases
+
+  server:
+    <<: *syt
+    depends_on:
+      init:
+        condition: service_completed_successfully
+    restart: unless-stopped
+    cpus: 1.0
+    mem_limit: 512m
+    pids_limit: 64
+    stop_grace_period: 5s
+    # Behind the proxy the probe targets the loopback backend, without a CA.
+    healthcheck:
+      test: [CMD, /usr/local/bin/syt-server, health, --config, /var/lib/syt/config.toml]
+      interval: 2s
+      timeout: 5s
+      retries: 2
+      start_period: 5s
+    ports:
+      # Helpers connect here with `ssh -J DOMAIN:PORT`.
+      - "${SYT_SSH_PORT:-2222}:2222"
+    networks:
+      front:
+        ipv4_address: 172.30.67.2
+    volumes:
+      - state:/var/lib/syt
+      - ./releases:/opt/syt/releases:ro
+    tmpfs:
+      - /tmp/syt:rw,noexec,nosuid,nodev,size=16777216,mode=0700,uid=65532,gid=65532
+
+  # The single trusted proxy: automatic HTTPS (Let's Encrypt) for SYT_DOMAIN.
+  caddy:
+    image: caddy:2.11-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+    restart: unless-stopped
+    depends_on:
+      server:
+        condition: service_healthy
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    security_opt: [no-new-privileges:true]
+    read_only: true
+    environment:
+      SYT_DOMAIN: ${SYT_DOMAIN}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    networks:
+      front:
+        ipv4_address: 172.30.67.3
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=16777216
+    logging:
+      driver: none
+
+networks:
+  front:
+    ipam:
+      config:
+        - subnet: 172.30.67.0/24
+
+volumes:
+  state:
+  caddy_data:
+  caddy_config:

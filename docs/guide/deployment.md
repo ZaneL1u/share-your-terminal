@@ -1,6 +1,37 @@
 # 部署与配置
 
-下面是自托管部署说明。请在自己的服务器上构建和部署；项目暂不提供官方镜像。
+最快的方式是下面的一键 Docker 部署。也可以用 [GitHub Releases](https://github.com/ZaneL1u/share-your-terminal/releases) 里的二进制或镜像自行部署，或从源码构建。
+
+## 一键 Docker 部署（推荐）
+
+准备一台 Linux 服务器：装好 Docker（带 Compose 插件），一个域名已解析到这台服务器，开放 80、443 端口和协助方用的 SSH 端口（默认 2222）。然后运行：
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/ZaneL1u/share-your-terminal/main/deploy/docker/install.sh | sh -s -- --domain syt.example.com
+```
+
+脚本会在当前目录建 `share-your-terminal/`，下载该版本的 `compose.yaml`、`Caddyfile` 和签名过的客户端发行包，逐个核对 `SHA256SUMS`、固定的发布者公钥和每份清单签名，再启动三个容器：
+
+- `init`：首次启动时运行 `syt-server admin init`，写入配置并生成网关主机密钥、路由票据签名密钥和主机证书签发密钥；以后每次启动都保留已有配置（`--if-absent`）。
+- `server`：平台本体，只读根文件系统、去掉全部 capability、不写容器日志；SSH 网关映射到 `SYT_SSH_PORT`。
+- `caddy`：唯一受信任的反向代理，自动申请 Let's Encrypt 证书，清除客户端发来的转发头。
+
+启动后按脚本提示做三件事：
+
+```sh
+cd share-your-terminal
+docker compose exec server syt-server admin claim --bootstrap /tmp/syt/admin.sock --tty   # 领取管理员密码，只显示这一次
+```
+
+1. 用领到的密码登录 `https://<域名>`，在“协助方密钥”页面添加团队成员的 SSH 公钥。
+2. 每位协助方执行一次 `curl -fsSL https://<域名>/ssh/known_hosts >> ~/.ssh/known_hosts`。
+3. 被协助的人运行 `curl -fsSL https://<域名>/mac | sh` 或 `irm https://<域名>/win | iex`。
+
+升级：在同一目录重新运行脚本并加 `--version X.Y.Z`（不加则取最新版本）；配置、密钥和管理员账号都在 Docker 卷里，不受影响。不想用脚本时，可以手工复制 [`deploy/docker`](https://github.com/ZaneL1u/share-your-terminal/tree/main/deploy/docker) 里的文件，按 `.env.example` 写 `.env`，把发行资产放进 `releases/`，再 `docker compose up -d`。
+
+端口 22 通常已被服务器自己的 sshd 占用，所以默认用 2222，协助方的命令是 `ssh -J <域名>:2222 <会话编号>`。若要用 22，需要先把系统 sshd 改到别的端口或只监听内网地址。
+
+下文是手工部署与配置的细节。
 
 ## 推荐独立的小服务器
 
@@ -12,7 +43,7 @@
 
 先阅读[平台配置](../deployment/configuration.md)、[配置合同](../engineering/configuration.md)和[Docker 规范](../engineering/docker-release.md)。`deploy/config.example.toml` 是完整配置参考，必须替换为自己的受保护配置和基础设施身份。配置使用 schema 1，未知字段拒绝；CLI > 环境变量 > TOML > 默认值，覆盖只在内存中生效。
 
-基础设施身份（网关主机密钥、路由票据签名密钥、主机证书签发密钥、TLS）、管理员密码摘要与被控端会话密钥彼此分离。`syt-server admin init` 创建新配置时生成主机证书签发密钥；P09 之前创建的配置在 `serve` 启动时自动补上这把密钥，走正常的原子配置写入，不打印、不记录。管理员初始化/认领使用本机 `syt-server admin init`、`admin claim` 帮助所述的受保护入口，密码不放 URL、argv 或普通环境变量。
+基础设施身份（网关主机密钥、路由票据签名密钥、主机证书签发密钥、TLS）、管理员密码摘要与被控端会话密钥彼此分离。`syt-server admin init` 创建新配置时一并生成网关主机密钥、路由票据签名密钥和主机证书签发密钥（三把互不相同，不打印），并可用 `--public-url`、`--ssh-advertise-host`、`--ssh-advertise-port`、`--tls-mode`、`--trusted-proxy`、`--release-directory` 等参数直接写入部署值，`--if-absent` 在配置已存在时什么也不改；P09 之前创建的配置在 `serve` 启动时自动补上这把密钥，走正常的原子配置写入，不打印、不记录。管理员初始化/认领使用本机 `syt-server admin init`、`admin claim` 帮助所述的受保护入口，密码不放 URL、argv 或普通环境变量。
 
 ## 网络
 
@@ -32,7 +63,7 @@
 
 ## Docker
 
-Docker 使用仓库 Dockerfile 本地构建并记录不可变 image ID；Compose 要求显式 `SYT_IMAGE`，不自动拉取未验证的 latest。
+上面的一键部署使用发布在 `ghcr.io/zanel1u/share-your-terminal:<版本>` 的官方镜像（与 GitHub Release 中的 `syt-server-linux-<arch>.oci.tar` 是同一份构建）。下面的 `deploy/compose.yaml` 是另一条路：用仓库 Dockerfile 本地构建并记录不可变 image ID；它要求显式 `SYT_IMAGE`，不自动拉取未验证的 latest。
 
 ```sh
 docker build -t syt-local:development .

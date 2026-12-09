@@ -6,6 +6,12 @@ Versions are recorded by the release candidate tooling (`syt version`, `syt-serv
 
 ## [Unreleased]
 
+### Added
+
+- One-command Docker deployment in `deploy/docker`: `install.sh` downloads a release's Compose file, Caddyfile and signed client release, verifies them against `SHA256SUMS`, the pinned publisher key and every manifest signature, and starts `init`, `server` and `caddy` (automatic HTTPS as the single trusted proxy). Re-running it upgrades in place.
+- `syt-server admin init` generates all three platform infrastructure keys (gateway host, routing-ticket signing and host CA) and accepts `--public-url`, `--http-listen`, `--ssh-listen`, `--ssh-advertise-host`, `--ssh-advertise-port`, `--tls-mode`, `--trusted-proxy` and `--release-directory`; `--if-absent` leaves an existing configuration untouched. A new deployment no longer needs hand-generated keys.
+- Releases are published on GitHub Releases (client archives with signed manifests, the publisher key, server binaries, OCI image archives, SBOM, provenance, licenses and `SHA256SUMS`) and the server image on `ghcr.io/zanel1u/share-your-terminal`, with `scripts/release/publish.sh`.
+
 ### Fixed
 
 - Headless hosts (`--show-tui=false`) write the helper's `ssh -J` line to stdout before any `SHARING`/`CONNECTED` status line on stderr; the status waits until the line is out. A stderr connected to a full pipe used to block before the line was printed, so the user never received it.

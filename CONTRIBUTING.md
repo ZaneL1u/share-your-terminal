@@ -132,7 +132,7 @@ Keep pull requests small enough to review. Maintainers may ask for changes, spli
 
 ## Releases
 
-Maintainers build frozen release candidates with `go run ./scripts/release candidate …`, verify them (`candidate verify --production` for the production publisher), run the native acceptance described in [docs/release/candidate.md](docs/release/candidate.md), and record the result in the changelog.
+Maintainers build frozen release candidates with `go run ./scripts/release candidate …`, verify them (`candidate verify --production` for the production publisher), run the native acceptance described in [docs/release/candidate.md](docs/release/candidate.md), record the result in the changelog, and publish the frozen candidate with `scripts/release/publish.sh CANDIDATE_DIR --image --latest` (GitHub Release, tag and the `ghcr.io/zanel1u/share-your-terminal` image). The publisher signing key never leaves the maintainer's machine, so releases are not built in hosted CI.
 
 ## License
 

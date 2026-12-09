@@ -11,6 +11,7 @@
 
 <p align="center">
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue.svg"></a>
+  <a href="https://github.com/ZaneL1u/share-your-terminal/releases/latest"><img alt="Release" src="https://img.shields.io/github/v/release/ZaneL1u/share-your-terminal?sort=semver"></a>
   <a href="go.mod"><img alt="Go 1.26.11" src="https://img.shields.io/badge/go-1.26.11-00ADD8.svg?logo=go&logoColor=white"></a>
   <a href="https://github.com/ZaneL1u/share-your-terminal/actions/workflows/verify.yml"><img alt="Verify" src="https://github.com/ZaneL1u/share-your-terminal/actions/workflows/verify.yml/badge.svg"></a>
   <a href="https://github.com/ZaneL1u/share-your-terminal/actions/workflows/pages.yml"><img alt="Docs" src="https://github.com/ZaneL1u/share-your-terminal/actions/workflows/pages.yml/badge.svg"></a>
@@ -71,7 +72,7 @@ There are three roles:
 
 ## Quick start
 
-> There is no public binary release or hosted platform yet; you deploy your own `syt-server` (or build from source). Domains below are placeholders.
+> There is no shared hosted platform: you run your own `syt-server` (one command with Docker, below). Domains below are placeholders.
 
 **Person being helped** — paste one line:
 
@@ -100,12 +101,13 @@ scp -J relay.example:2222 ./fix.patch syt-k7m2p9x4qa:    # copy files
 sftp -J relay.example:2222 syt-k7m2p9x4qa
 ```
 
-**Operator** — build and run the platform locally with Docker, then follow the [deployment guide](docs/en/guide/deployment.md) for configuration, TLS, the admin password and the release directory:
+**Operator** — on a Linux server with Docker and a domain pointing at it, one command sets up the platform with automatic HTTPS ([details](deploy/docker/README.md)):
 
 ```sh
-docker build -t syt-local:development .
-SYT_IMAGE=syt-local:development docker compose -f deploy/compose.yaml config
+curl -fsSL https://raw.githubusercontent.com/ZaneL1u/share-your-terminal/main/deploy/docker/install.sh | sh -s -- --domain syt.example.com
 ```
+
+The server image is `ghcr.io/zanel1u/share-your-terminal`; binaries, signed client manifests, SBOM and provenance are on [GitHub Releases](https://github.com/ZaneL1u/share-your-terminal/releases). Manual setup is in the [deployment guide](docs/en/guide/deployment.md).
 
 Try the interface without installing anything in the [playground](https://zanel1u.github.io/share-your-terminal/en/playground): it replays frames rendered by the real code with synthetic data and connects to nothing.
 
@@ -121,7 +123,7 @@ Read the full [security model](docs/en/security/model.md). Report vulnerabilitie
 
 ## Project status
 
-Share Your Terminal is at an early version (`0.1.4`, December 2026): the features above are implemented and used in practice, but interfaces and deployment may still change. There is no public binary release, GitHub Release or published container image yet; see the [changelog](CHANGELOG.md).
+Share Your Terminal is at an early version (0.1.x, December 2026): the features above are implemented and used in practice, but interfaces and deployment may still change. Releases, with signed client manifests, are on [GitHub Releases](https://github.com/ZaneL1u/share-your-terminal/releases) and the server image on `ghcr.io/zanel1u/share-your-terminal`; see the [changelog](CHANGELOG.md).
 
 | Platform | Status |
 |---|---|

@@ -11,6 +11,7 @@
 
 <p align="center">
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue.svg"></a>
+  <a href="https://github.com/ZaneL1u/share-your-terminal/releases/latest"><img alt="Release" src="https://img.shields.io/github/v/release/ZaneL1u/share-your-terminal?sort=semver"></a>
   <a href="go.mod"><img alt="Go 1.26.11" src="https://img.shields.io/badge/go-1.26.11-00ADD8.svg?logo=go&logoColor=white"></a>
   <a href="https://github.com/ZaneL1u/share-your-terminal/actions/workflows/verify.yml"><img alt="Verify" src="https://github.com/ZaneL1u/share-your-terminal/actions/workflows/verify.yml/badge.svg"></a>
   <a href="https://github.com/ZaneL1u/share-your-terminal/actions/workflows/pages.yml"><img alt="Docs" src="https://github.com/ZaneL1u/share-your-terminal/actions/workflows/pages.yml/badge.svg"></a>
@@ -71,7 +72,7 @@
 
 ## 快速开始
 
-> 目前没有公开下载的发行版，也没有公共托管平台，需要自己部署 `syt-server`（或从源码构建）。下面的域名都是占位符。
+> 没有公共的托管平台，需要部署自己的 `syt-server`（用 Docker 一条命令即可，见下文）。下面的域名都是占位符。
 
 **被协助的人**：粘贴一行命令。
 
@@ -100,12 +101,13 @@ scp -J relay.example:2222 ./fix.patch syt-k7m2p9x4qa:    # 传文件
 sftp -J relay.example:2222 syt-k7m2p9x4qa
 ```
 
-**部署者**：用 Docker 在本机构建并检查平台配置，然后按[部署指南](docs/guide/deployment.md)完成配置、TLS、管理员密码和发行目录：
+**部署者**：在一台装好 Docker、域名已解析过来的 Linux 服务器上，一条命令部署好平台并自动配置 HTTPS（[说明](deploy/docker/README.md)）：
 
 ```sh
-docker build -t syt-local:development .
-SYT_IMAGE=syt-local:development docker compose -f deploy/compose.yaml config
+curl -fsSL https://raw.githubusercontent.com/ZaneL1u/share-your-terminal/main/deploy/docker/install.sh | sh -s -- --domain syt.example.com
 ```
+
+服务端镜像是 `ghcr.io/zanel1u/share-your-terminal`；二进制、签名的客户端清单、SBOM 和来源证明在 [GitHub Releases](https://github.com/ZaneL1u/share-your-terminal/releases)。手工部署见[部署指南](docs/guide/deployment.md)。
 
 想先看看界面，可以打开[在线演示](https://zanel1u.github.io/share-your-terminal/playground)：它用真实的渲染代码和合成数据回放，不连接任何机器。
 
@@ -121,7 +123,7 @@ SYT_IMAGE=syt-local:development docker compose -f deploy/compose.yaml config
 
 ## 项目状态
 
-项目处于早期版本（`0.1.4`，2026 年 12 月）：上面的功能都已实现并在实际使用，但接口与部署方式仍可能调整。尚无公开下载的发行版、GitHub Release 或公开的容器镜像，版本变化见[更新日志](CHANGELOG.md)。
+项目处于早期版本（0.1.x，2026 年 12 月）：上面的功能都已实现并在实际使用，但接口与部署方式仍可能调整。各版本连同签名的客户端清单发布在 [GitHub Releases](https://github.com/ZaneL1u/share-your-terminal/releases)，服务端镜像在 `ghcr.io/zanel1u/share-your-terminal`，版本变化见[更新日志](CHANGELOG.md)。
 
 | 平台 | 状态 |
 |---|---|
