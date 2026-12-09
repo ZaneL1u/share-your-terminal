@@ -71,6 +71,7 @@ P08先构建candidate再验收。每份证据绑定commit、manifest/script/arch
 |---|---|---|---|
 | ubuntu-latest | `clean-path`：`/usr/bin` 里有 go、node 或 sshd | 使用受限产品 PATH 的原生一行启动用例（`TestP05NativeConsent`、`TestP06TerminalProfiles`、`TestP06StopUnderLoad`） | macOS runner 与原生验收 |
 | macos-15-intel | `linux-docker`：没有 Docker | `TestP07ContainerLifecycle`、`TestP09BootstrapNamesMissingDependencies` | Ubuntu runner（有 Linux Docker） |
+| macos-15-intel | `suite-transfer-budget`：Intel runner 偶尔放不进整包 10 分钟预算 | 整包测试中的 `TestP04SFTPTransfer/real-0-and-1GiB-two-way` | 同一任务紧接着的独立步骤（`-race`，20 分钟时限）实跑 |
 | windows-latest | `linux-docker`：只有 Windows 容器 | 同上 | Ubuntu runner |
 
 没有声明时，本机 `make verify` 与原生验收主机仍对缺失条件直接失败。Windows 任务把 runner 自带 `pwsh.exe` 的路径和 SHA-256 作为固定的 PS7 测试配置传入，并以 Windows PowerShell 5.1 作为测试父 shell；继承 PS7 `PSModulePath` 的场景由单独的 `windows-ps7-product-shell` 任务覆盖。托管 runner 通过不代表真实桌面控制台、普通账户或 Windows 11 已验收。

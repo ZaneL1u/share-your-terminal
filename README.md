@@ -14,6 +14,7 @@
   <a href="https://github.com/ZaneL1u/share-your-terminal/releases/latest"><img alt="Release" src="https://img.shields.io/github/v/release/ZaneL1u/share-your-terminal?sort=semver"></a>
   <a href="go.mod"><img alt="Go 1.26.11" src="https://img.shields.io/badge/go-1.26.11-00ADD8.svg?logo=go&logoColor=white"></a>
   <a href="https://github.com/ZaneL1u/share-your-terminal/actions/workflows/verify.yml"><img alt="Verify" src="https://github.com/ZaneL1u/share-your-terminal/actions/workflows/verify.yml/badge.svg"></a>
+  <a href="https://github.com/ZaneL1u/share-your-terminal/actions/workflows/codeql.yml"><img alt="CodeQL" src="https://github.com/ZaneL1u/share-your-terminal/actions/workflows/codeql.yml/badge.svg"></a>
   <a href="https://github.com/ZaneL1u/share-your-terminal/actions/workflows/pages.yml"><img alt="Docs" src="https://github.com/ZaneL1u/share-your-terminal/actions/workflows/pages.yml/badge.svg"></a>
 </p>
 

@@ -128,6 +128,8 @@ Fill in the pull request template. A reviewer will look for:
 - native platform limits and checks still pending;
 - dependency, license and documentation impact.
 
+`main` is protected: changes land through pull requests, and the Verify jobs (all three operating systems, cross-build, the Windows PowerShell jobs), the documentation and browser job and CodeQL (Go, TypeScript and the workflows) must pass first. History stays linear (squash merges).
+
 Keep pull requests small enough to review. Maintainers may ask for changes, split a pull request, or decline a direction that conflicts with the ground rules. Merging a pull request never implies a release, a public download or a production deployment; those are separate maintainer decisions.
 
 ## Releases
