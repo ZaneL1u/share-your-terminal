@@ -6,6 +6,10 @@ Versions are recorded by the release candidate tooling (`syt version`, `syt-serv
 
 ## [Unreleased]
 
+### Added
+
+- CodeQL code scanning for Go, TypeScript and the GitHub Actions workflows on every pull request, on `main` and weekly; `main` is protected by required checks.
+
 ## 0.1.6 - 2026-12-09
 
 Frozen with the production publisher identity (`candidate verify --production` passed; optional OS code signing not applied). First release published on GitHub Releases and `ghcr.io/zanel1u/share-your-terminal`, with the one-command Docker deployment.
