@@ -1,0 +1,9 @@
+# The platform trusts exactly this proxy (172.30.67.3) and accepts one each of
+# X-Forwarded-Proto/Host/For. Drop every forwarding header the client sent;
+# reverse_proxy then sets those three itself. No access log is configured.
+{$SYT_DOMAIN} {
+	request_header -Forwarded
+	request_header -X-Real-IP
+	request_header -X-Forwarded-*
+	reverse_proxy 172.30.67.2:8080
+}

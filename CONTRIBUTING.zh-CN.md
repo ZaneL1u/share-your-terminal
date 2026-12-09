@@ -134,7 +134,7 @@ PR 尽量小到便于审阅。维护者可能要求修改、拆分 PR，或拒�
 
 ## 发布
 
-维护者用 `go run ./scripts/release candidate …` 构建冻结的发行候选，验证（生产 publisher 用 `candidate verify --production`），按 [docs/release/candidate.md](docs/release/candidate.md) 做原生验收，再把结果记录到更新日志。
+维护者用 `go run ./scripts/release candidate …` 构建冻结的发行候选，验证（生产 publisher 用 `candidate verify --production`），按 [docs/release/candidate.md](docs/release/candidate.md) 做原生验收，再把结果记录到更新日志，最后用 `scripts/release/publish.sh 候选目录 --image --latest` 发布（GitHub Release、标签和 `ghcr.io/zanel1u/share-your-terminal` 镜像）。发布者签名私钥只留在维护者本机，所以发行不在托管 CI 中构建。
 
 ## 许可证
 

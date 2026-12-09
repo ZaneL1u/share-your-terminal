@@ -64,6 +64,6 @@ Person being helped                Platform (syt-server)                  Helper
 
 - The platform is the trust root for who may connect. If it is compromised, an attacker can register their own key and join sessions, so run it on a dedicated server. See the [security model](security/model.md).
 - A helper can operate the computer with the current account's rights (run programs, read and change the files that account can reach) and gains no extra administrator rights. Only send the line to a support person you contacted yourself.
-- The project is at an early version (0.1.x) with no public binary release yet; interfaces and deployment may still change. Version history and what each version was verified on are in the [changelog](changelog.md).
+- The project is at an early version (0.1.x); interfaces and deployment may still change. Releases are on [GitHub Releases](https://github.com/ZaneL1u/share-your-terminal/releases), and the server has a [one-command Docker deployment](guide/deployment.md#one-command-docker-deployment-recommended). Version history and what each version was verified on are in the [changelog](changelog.md).
 
 Want to see it first? The [playground](playground.md) replays frames produced by the real rendering code with synthetic data. It connects to nothing.
