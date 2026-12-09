@@ -47,7 +47,12 @@ esac
 # The tag must name a commit that is already public.
 git fetch -q origin main
 git merge-base --is-ancestor "$commit" origin/main || { echo "commit $commit is not on origin/main" >&2; exit 1; }
-go run ./scripts/release candidate verify --directory "$dir" --production --commit "$commit" >/dev/null
+exists=false
+gh release view "$tag" -R "$repo" >/dev/null 2>&1 && exists=true
+# A new release is verified with the current tooling. An existing one was
+# verified when it was published; later tooling may reject an older candidate,
+# so the local files are matched against the published SHA256SUMS instead.
+$exists || go run ./scripts/release candidate verify --directory "$dir" --production --commit "$commit" >/dev/null
 
 stage=$(mktemp -d)
 trap 'rm -rf "$stage"' EXIT HUP INT TERM
@@ -82,9 +87,10 @@ shasum -a 256 -c SHA256SUMS
 Server image: \`$image:$version\` (linux/amd64, linux/arm64), or load \`syt-server-linux-<arch>.oci.tar\` with \`docker load\`. Self-hosting with Docker: [deploy/docker](https://github.com/$repo/tree/$tag/deploy/docker) when the tag has it, otherwise the [deployment guide](https://zanel1u.github.io/share-your-terminal/en/guide/deployment).
 EOF
 
-if gh release view "$tag" -R "$repo" >/dev/null 2>&1; then
-	echo "release $tag already exists; uploading missing assets only" >&2
-	gh release upload "$tag" -R "$repo" "$stage"/syt-* "$stage"/*.manifest "$stage"/*.manifest.sig "$stage"/publisher.pem "$stage"/sbom.json "$stage"/provenance.json "$stage"/licenses.json "$stage"/SHA256SUMS
+if $exists; then
+	gh release download "$tag" -R "$repo" -p SHA256SUMS -O "$stage/published.SHA256SUMS" --clobber
+	cmp -s "$stage/SHA256SUMS" "$stage/published.SHA256SUMS" || { echo "local candidate differs from the published $tag" >&2; exit 1; }
+	echo "release $tag already published with identical files" >&2
 else
 	# Push an annotated tag over git: creating a tag through the API needs the
 	# token's workflow scope whenever the commit touches .github/workflows.
