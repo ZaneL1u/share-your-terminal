@@ -43,6 +43,10 @@ In scope, for example:
 
 Known limits, documented in the [security model](docs/en/security/model.md), are not vulnerabilities by themselves: a compromised platform can register its own helper key; a helper with consent can do anything the current account can; activity shown from SSH/SFTP events is not a complete filesystem audit; unsigned binaries may trigger SmartScreen or Gatekeeper warnings.
 
+## Automated checks
+
+CodeQL scans Go, TypeScript and the workflows on every pull request and weekly. Dependabot raises alerts and security-update pull requests for vulnerable dependencies, and secret scanning with push protection blocks pushes that contain recognized credentials. These help; they do not replace private reports.
+
 ## Safe harbor
 
 We will not pursue action against good-faith research that respects this policy: test only against your own deployment and computers, do not access other people's data or sessions, and do not degrade services you do not own.
@@ -78,6 +82,10 @@ We will not pursue action against good-faith research that respects this policy:
 属于漏洞的例子：没有已登记且启用的协助方密钥也能连进会话，或密钥停用、被控端停止后仍能连接；设计不允许的反向通道、端口转发或路由；平台保存或暴露会话内容、私钥、连接授权或会话编号；绕过本机同意，或免确认启动隐藏进程、创建持久化；让启动脚本或缓存运行未经验证的程序；管理后台的认证、CSRF、会话或 CSP 缺陷；协助方输出中的终端转义序列改变本机终端。
 
 [安全边界](docs/security/model.md)中已说明的限制本身不算漏洞：平台被攻破时可以登记自己的协助方密钥；获得同意的协助方可以做当前账号能做的任何事；基于 SSH/SFTP 事件显示的活动不是完整的文件系统审计；未签名程序可能触发 SmartScreen 或 Gatekeeper 告警。
+
+### 自动检查
+
+CodeQL 在每个 PR 和每周扫描 Go、TypeScript 与工作流；Dependabot 对有漏洞的依赖发出告警并自动提安全更新 PR；密钥扫描与推送保护会拦下含已知凭据格式的推送。这些只是辅助，不能代替私下报告。
 
 ### 善意研究
 
