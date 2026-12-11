@@ -1,6 +1,6 @@
-# Version updates open reviewable pull requests only; every update still has to
-# pass `make verify` and, for npm, `npm run admin:build` (package.json and
-# package-lock.json are part of the committed admin build digest).
+# Dependency updates. Every pull request must pass the required checks;
+# .github/workflows/dependabot.yml rebuilds the committed admin UI for npm
+# updates and enables auto-merge for patch and minor updates.
 version: 2
 updates:
   - package-ecosystem: gomod
@@ -9,19 +9,27 @@ updates:
       interval: weekly
     groups:
       go-dependencies:
+        applies-to: version-updates
+        patterns: ["*"]
+      go-security:
+        applies-to: security-updates
         patterns: ["*"]
     commit-message:
       prefix: build(go)
+  # One group per kind keeps npm updates in one pull request at a time; two
+  # npm pull requests would conflict in package-lock.json and the admin build.
   - package-ecosystem: npm
     directory: /
     schedule:
       interval: monthly
     open-pull-requests-limit: 5
     groups:
-      npm-development:
-        dependency-type: development
-      npm-production:
-        dependency-type: production
+      npm:
+        applies-to: version-updates
+        patterns: ["*"]
+      npm-security:
+        applies-to: security-updates
+        patterns: ["*"]
     commit-message:
       prefix: build(npm)
   - package-ecosystem: github-actions
@@ -37,5 +45,9 @@ updates:
     directory: /
     schedule:
       interval: monthly
+    # The Go toolchain is pinned together in go.mod, the workflows, the
+    # release tooling and the Dockerfile; it is upgraded by hand in one change.
+    ignore:
+      - dependency-name: golang
     commit-message:
       prefix: build(docker)

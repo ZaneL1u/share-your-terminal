@@ -8,6 +8,7 @@ Versions are recorded by the release candidate tooling (`syt version`, `syt-serv
 
 ### Added
 
+- Dependabot automation: npm updates get the committed admin UI rebuilt on their branch, and patch and minor updates merge automatically once the required checks pass. Major updates and GitHub Actions updates still wait for a maintainer; the Go toolchain image is upgraded by hand together with `go.mod`.
 - CodeQL code scanning for Go, TypeScript and the GitHub Actions workflows on every pull request, on `main` and weekly; `main` is protected by required checks. Dependabot security updates and secret scanning with push protection are enabled.
 
 ### Fixed
