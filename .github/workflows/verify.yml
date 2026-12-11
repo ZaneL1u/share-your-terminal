@@ -3,6 +3,8 @@ on:
   pull_request:
   push:
     branches: [main]
+  # Dependabot automation dispatches it for commits pushed with GITHUB_TOKEN.
+  workflow_dispatch:
 env:
   GOTOOLCHAIN: go1.26.11
 permissions:

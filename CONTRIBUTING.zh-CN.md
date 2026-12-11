@@ -130,6 +130,8 @@ npm run admin:check   # 在临时目录重新构建，与已提交产物逐字�
 - 原生平台的限制和尚未完成的检查；
 - 依赖、许可证和文档影响。
 
+依赖升级由 Dependabot 提出。`.github/workflows/dependabot.yml` 会为 npm 升级重新构建已提交的管理后台产物，并对补丁版和次版本升级开启自动合并，等必需检查全部通过后自动合入；每小时的清扫任务会把这类落后于 `main` 的 PR 逐个更新。大版本升级和 GitHub Actions 升级仍需维护者处理。npm 升级 PR 在机器人重建后若出现冲突，在 PR 下评论 `@dependabot recreate` 即可。
+
 `main` 已开启分支保护：改动通过 PR 合入，合入前 Verify 的各任务（三个系统、交叉构建、Windows PowerShell 任务）、文档与浏览器任务和 CodeQL（Go、TypeScript 和工作流）都必须通过；历史保持线性（squash 合并）。
 
 PR 尽量小到便于审阅。维护者可能要求修改、拆分 PR，或拒绝与基本规则冲突的方向。合并 PR 不代表发布版本、提供公开下载或部署到生产环境，这些都是维护者另行决定的事。

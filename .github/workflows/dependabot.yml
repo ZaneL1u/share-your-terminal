@@ -1,0 +1,159 @@
+# Dependabot automation.
+#
+# On a Dependabot pull request:
+#   - npm updates: rebuild the committed admin UI (package-lock.json is part of
+#     its source digest), commit it to the branch and run the required checks
+#     on the new commit;
+#   - patch and minor updates (and Docker digest updates) get auto-merge, so
+#     they merge once every required check passes; major updates and GitHub
+#     Actions updates wait for a maintainer.
+#
+# Hourly sweep, because pushes and merges made with GITHUB_TOKEN start no new
+# workflow runs:
+#   - run main's checks when a bot merge left main without them;
+#   - bring one auto-merge pull request that is behind main up to date and run
+#     its checks (main requires up-to-date branches; one at a time keeps CI
+#     load and merge order predictable).
+name: Dependabot automation
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: dependabot-${{ github.event.pull_request.number || 'sweep' }}
+  cancel-in-progress: false
+env:
+  REQUIRED_WORKFLOWS: verify.yml browser-docs.yml codeql.yml
+jobs:
+  prepare:
+    if: github.event_name == 'pull_request' && github.event.pull_request.user.login == 'dependabot[bot]' && github.repository == 'ZaneL1u/share-your-terminal'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PR_URL: ${{ github.event.pull_request.html_url }}
+      BRANCH: ${{ github.event.pull_request.head.ref }}
+    steps:
+      - id: meta
+        uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
+        with:
+          github-token: ${{ github.token }}
+      - name: Check out the Dependabot branch
+        if: steps.meta.outputs.package-ecosystem == 'npm_and_yarn'
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: ${{ github.event.pull_request.head.ref }}
+      - if: steps.meta.outputs.package-ecosystem == 'npm_and_yarn'
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          cache: npm
+      - if: steps.meta.outputs.package-ecosystem == 'npm_and_yarn'
+        uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
+        with:
+          go-version-file: go.mod
+          cache: false
+      - name: Rebuild the committed admin UI
+        id: rebuild
+        if: steps.meta.outputs.package-ecosystem == 'npm_and_yarn'
+        run: |
+          set -eu
+          npm ci
+          npm run admin:build
+          changes=$(git status --porcelain --untracked-files=all)
+          if [ -z "$changes" ]; then
+            echo "changed=false" >>"$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if printf '%s\n' "$changes" | grep -v ' internal/admin/assets/dist/'; then
+            echo "the admin build changed files outside internal/admin/assets/dist" >&2
+            exit 1
+          fi
+          go run ./tools/checkrepo
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A internal/admin/assets/dist
+          git commit -q -m "build(admin): rebuild the admin UI for this dependency update"
+          git push -q origin "HEAD:$BRANCH"
+          echo "changed=true" >>"$GITHUB_OUTPUT"
+      # A push made with GITHUB_TOKEN starts no workflow run; dispatch the
+      # required checks for the new commit instead.
+      - name: Run the required checks on the rebuilt commit
+        if: steps.rebuild.outputs.changed == 'true'
+        run: |
+          for wf in $REQUIRED_WORKFLOWS; do
+            gh workflow run "$wf" --repo "$GITHUB_REPOSITORY" --ref "$BRANCH"
+          done
+      - name: Enable auto-merge for patch and minor updates
+        # GITHUB_TOKEN cannot merge changes to workflow files, so GitHub
+        # Actions updates always wait for a maintainer.
+        if: >-
+          steps.meta.outputs.package-ecosystem != 'github_actions' && (
+            steps.meta.outputs.update-type == 'version-update:semver-patch' ||
+            steps.meta.outputs.update-type == 'version-update:semver-minor' ||
+            (steps.meta.outputs.package-ecosystem == 'docker' && steps.meta.outputs.update-type == ''))
+        run: gh pr merge --auto --squash "$PR_URL"
+      - name: Leave other updates for review
+        if: >-
+          steps.meta.outputs.package-ecosystem == 'github_actions' ||
+          steps.meta.outputs.update-type == 'version-update:semver-major'
+        run: |
+          {
+            echo "### Needs a maintainer"
+            echo "${{ steps.meta.outputs.package-ecosystem }} ${{ steps.meta.outputs.update-type }}: not auto-merged."
+          } >>"$GITHUB_STEP_SUMMARY"
+
+  sweep:
+    if: github.event_name != 'pull_request' && github.repository == 'ZaneL1u/share-your-terminal'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      R: ${{ github.repository }}
+    steps:
+      - name: Run main's checks after a bot merge
+        run: |
+          set -eu
+          sha=$(gh api "repos/$R/commits/main" --jq .sha)
+          runs=$(gh run list -R "$R" --workflow verify.yml --commit "$sha" --json databaseId --jq length)
+          if [ "$runs" = 0 ]; then
+            echo "main $sha has no Verify run; dispatching main's workflows"
+            for wf in verify.yml codeql.yml pages.yml; do gh workflow run "$wf" -R "$R" --ref main; done
+          fi
+      - name: Bring one auto-merge pull request up to date
+        run: |
+          set -eu
+          busy=$(gh run list -R "$R" --workflow verify.yml --limit 50 --json headBranch,status \
+            --jq '[.[] | select(.status != "completed" and (.headBranch | startswith("dependabot/")))] | length')
+          if [ "$busy" != 0 ]; then
+            echo "checks are still running on a Dependabot branch; waiting"
+            exit 0
+          fi
+          # Oldest auto-merge pull request that is behind main and has no failed check.
+          pick=$(gh pr list -R "$R" --author app/dependabot --limit 50 \
+            --json number,headRefName,autoMergeRequest,mergeStateStatus,createdAt,statusCheckRollup \
+            --jq '[.[] | select(.autoMergeRequest != null and .mergeStateStatus == "BEHIND")
+                        | select([.statusCheckRollup[]? | select(.conclusion == "FAILURE")] | length == 0)]
+                  | sort_by(.createdAt) | .[0] | select(. != null) | "\(.number) \(.headRefName)"')
+          if [ -z "$pick" ]; then
+            echo "nothing to update"
+            exit 0
+          fi
+          # shellcheck disable=SC2086 # split "number branch"
+          set -- $pick
+          echo "updating #$1 ($2) and running its checks"
+          gh api -X PUT "repos/$R/pulls/$1/update-branch" >/dev/null
+          sleep 10
+          for wf in $REQUIRED_WORKFLOWS; do gh workflow run "$wf" -R "$R" --ref "$2"; done

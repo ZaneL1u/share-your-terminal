@@ -128,6 +128,8 @@ Fill in the pull request template. A reviewer will look for:
 - native platform limits and checks still pending;
 - dependency, license and documentation impact.
 
+Dependency updates come from Dependabot. `.github/workflows/dependabot.yml` rebuilds the committed admin UI for npm updates and turns on auto-merge for patch and minor updates, which then merge once every required check passes; an hourly sweep brings such pull requests up to date with `main` one at a time. Major updates and GitHub Actions updates wait for a maintainer. If an npm update pull request conflicts after the bot rebuilt it, comment `@dependabot recreate` on it.
+
 `main` is protected: changes land through pull requests, and the Verify jobs (all three operating systems, cross-build, the Windows PowerShell jobs), the documentation and browser job and CodeQL (Go, TypeScript and the workflows) must pass first. History stays linear (squash merges).
 
 Keep pull requests small enough to review. Maintainers may ask for changes, split a pull request, or decline a direction that conflicts with the ground rules. Merging a pull request never implies a release, a public download or a production deployment; those are separate maintainer decisions.
