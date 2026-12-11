@@ -5,14 +5,14 @@ go 1.26.11
 require (
 	github.com/coder/websocket v1.8.15
 	github.com/pelletier/go-toml/v2 v2.4.3
-	golang.org/x/crypto v0.57.0
-	golang.org/x/sys v0.48.0
-	golang.org/x/term v0.46.0
+	golang.org/x/crypto v0.59.0
+	golang.org/x/sys v0.50.0
+	golang.org/x/term v0.48.0
 )
 
 require (
 	github.com/creack/pty v1.1.24
-	github.com/pkg/sftp v1.13.11
+	github.com/pkg/sftp v1.13.13
 )
 
 require (
