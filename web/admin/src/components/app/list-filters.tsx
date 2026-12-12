@@ -19,8 +19,8 @@ interface ListFiltersProps<T extends string> {
 export function ListFilters<T extends string>({ label, placeholder, highlight, options, selected, onSelect, query, onQuery }: ListFiltersProps<T>) {
   return (
     <div className="@container border-b">
-      <div className="flex flex-col gap-x-5 px-4 pt-3 @min-[745px]:flex-row @min-[745px]:items-center @min-[745px]:justify-between @min-[745px]:px-5 @min-[745px]:pt-0">
-        <div role="group" aria-label="按状态筛选" className="flex flex-wrap justify-between gap-x-2 xs:justify-start xs:gap-x-5">
+      <div className="flex flex-col gap-x-5 px-4 pt-3 @min-[745px]:flex-row @min-[745px]:items-center @min-[745px]:justify-between @min-[745px]:px-6 @min-[745px]:pt-0">
+        <div role="group" aria-label="按状态筛选" className="flex flex-wrap justify-between gap-x-2 xs:justify-start xs:gap-x-5 min-[1200px]:gap-x-7">
           {options.map(({ value, count }) => (
             <button
               key={value}
@@ -34,9 +34,9 @@ export function ListFilters<T extends string>({ label, placeholder, highlight, o
             >
               {value}
               <span className={cn(
-                "font-mono text-xs tnum",
+                "text-xs font-medium tnum",
                 value !== highlight && options.length > 4 && "@max-[460px]:sr-only",
-                value === highlight && !!count && "rounded-sm bg-waiting-soft px-1.5 py-0.5 text-waiting"
+                value === highlight && !!count && "rounded-md bg-waiting-soft px-1.5 py-0.5 text-waiting"
               )}>
                 {count ?? "—"}
               </span>
@@ -52,7 +52,7 @@ export function ListFilters<T extends string>({ label, placeholder, highlight, o
             spellCheck={false}
             maxLength={128}
             placeholder={placeholder ?? label}
-            className="pl-9 text-[13px]"
+            className="h-9 rounded-lg bg-background/80 pl-9 text-[13px] focus:bg-card"
             value={query}
             onChange={(event) => onQuery(event.target.value)}
           />

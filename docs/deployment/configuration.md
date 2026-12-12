@@ -8,7 +8,7 @@
 |---|---|---|
 | `[[helpers]]` | 空 | 每项 `name`、`public_key`（规范 authorized_keys 文本，只接受 `ssh-ed25519` 与至少 3072 位的 `ssh-rsa`，不能重复）、`enabled`、`added_at`；最多 256 把。通常在后台“协助方密钥”页面维护 |
 | `registration.require_invitation` | `false` | 关闭时被控端无需邀请即可注册，速率与并发上限照旧；打开时沿用邀请流程 |
-| `launch.notice_zh` / `launch.notice_en` | 空 | 同意提示第一行之后的授权说明（各一句，≤200 字，无换行）；空时显示“本次仅授权 平台域名 进行远程协助”。后台“启动与平台设置”可改，立即用于之后生成的一行启动脚本 |
+| `launch.notice_zh` / `launch.notice_en` | 空 | 同意提示第一行之后的授权说明（各一句，≤200 字，无换行）；空时显示“本次仅授权 平台域名 进行远程协助”。后台“平台设置”可改，立即用于之后生成的一行启动脚本 |
 | `target.show_helpers` | `false` | 打开后被控端显示协助方名称和指纹；关闭时只推送指纹 |
 | `admin.totp_secret` | 空 | 可选 TOTP 密钥（base32），由后台开启流程写入，`admin reset` 清除 |
 | `[[admin.key_changes]]` | 空 | 最近 50 条密钥变更，只有 `time`、`action`、`fingerprint`，由平台维护 |

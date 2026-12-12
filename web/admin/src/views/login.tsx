@@ -69,12 +69,12 @@ export function LoginPage({
   return (
     <div className="flex min-h-svh flex-col items-center justify-center px-4 py-10">
       <main id="main" className="w-full max-w-[416px]">
-        <section aria-labelledby="login-title" className="rounded-[8px] border border-border bg-card px-6 pt-7 pb-6 xs:px-8 xs:pt-8 xs:pb-8">
+        <section aria-labelledby="login-title" className="rounded-2xl border border-border bg-card px-6 pt-7 pb-6 xs:px-8 xs:pt-8 xs:pb-8">
           <Brand className="mb-7 border-b pb-6" />
           <h1 id="login-title" className="text-2xl leading-tight font-semibold tracking-[-0.03em]">
             登录管理后台
           </h1>
-          <p className="mt-1.5 text-[13px] leading-relaxed text-muted-foreground">首次登录请在平台本机领取一次性密码。</p>
+          <p className="mt-1.5 text-[13px] leading-relaxed text-muted-foreground">首次登录请在服务器上领取初始密码。</p>
 
           <form className="mt-6 grid gap-4" onSubmit={submit}>
             <Field id="login-password" label="管理员密码">
@@ -92,7 +92,7 @@ export function LoginPage({
               <Field
                 id="login-code"
                 label="动态码"
-                hint="已开启两步验证：请输入认证器中当前的 6 位动态码。丢失设备时请在平台本机执行 syt-server admin reset。"
+                hint="请输入验证器里的 6 位动态码。如果无法使用验证器，请在服务器上运行 syt-server admin reset。"
               >
                 <Input
                   ref={codeRef}
@@ -117,7 +117,6 @@ export function LoginPage({
             </Button>
           </form>
         </section>
-        <p className="mt-5 text-center text-xs text-muted-foreground">Share Your Terminal · 状态只保留在平台运行期间</p>
       </main>
     </div>
   )

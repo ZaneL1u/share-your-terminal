@@ -20,7 +20,7 @@ import type { HelperKey, HelpersView } from "@/lib/types"
 
 const actions: Record<string, string> = { add: "添加", disable: "停用", enable: "启用", delete: "删除" }
 
-export const degradedText = "配置耐久状态未知，已冻结写入。请先在本机核验并恢复。"
+export const degradedText = "无法确认配置是否已保存，已暂停写入。请在服务器上检查配置，再恢复写入。"
 
 export function DegradedAlert() {
   return (
@@ -78,7 +78,7 @@ export function HelpersPage() {
     }
     const password = await confirmPassword({ text, destructive })
     if (password === null) {
-      notify("已取消，未做任何修改。")
+      notify("已取消修改。")
       return false
     }
     notify.clear()
@@ -107,8 +107,8 @@ export function HelpersPage() {
   function toggle(helper: HelperKey) {
     void mutate(
       helper.enabled
-        ? `停用「${helper.name}」（${helper.fingerprint}）后，该密钥的现有连接会立即断开。`
-        : `启用「${helper.name}」（${helper.fingerprint}）后，该密钥可以连接新的会话。`,
+        ? `停用「${helper.name}」（${helper.fingerprint}）后，使用这把密钥的连接会立即断开。`
+        : `启用「${helper.name}」（${helper.fingerprint}）后，协助方就能用这把密钥连接新会话。`,
       "PATCH",
       "/api/helpers",
       { fingerprint: helper.fingerprint, enabled: !helper.enabled },
@@ -119,7 +119,7 @@ export function HelpersPage() {
 
   function remove(helper: HelperKey) {
     void mutate(
-      `删除「${helper.name}」（${helper.fingerprint}）后，该密钥的现有连接会立即断开，且无法再连接。`,
+      `删除「${helper.name}」（${helper.fingerprint}）后，使用这把密钥的连接会立即断开，且无法再连接。`,
       "DELETE",
       "/api/helpers",
       { fingerprint: helper.fingerprint },
@@ -134,7 +134,7 @@ export function HelpersPage() {
       const trimmedName = name.trim()
       const key = publicKey.trim()
       if (!trimmedName || !key) throw new Error("请填写名称和公钥。")
-      if (await mutate(`添加「${trimmedName}」的公钥。添加后该密钥即可连接新的会话。`, "POST", "/api/helpers", { name: trimmedName, public_key: key }, "协助方密钥已添加。")) {
+      if (await mutate(`添加后，「${trimmedName}」就能用这把密钥连接新会话。`, "POST", "/api/helpers", { name: trimmedName, public_key: key }, "协助方密钥已添加。")) {
         setName("")
         setPublicKey("")
         setSelected("全部")
@@ -146,7 +146,7 @@ export function HelpersPage() {
   function saveSwitches(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     void runSwitches(async () => {
-      await mutate("保存访问开关。只影响之后的新注册和下一次名单推送。", "PATCH", "/api/switches", { require_invitation: requireInvitation, show_helpers: showHelpers }, "开关已保存。")
+      await mutate("邀请要求对新注册的会话生效，名单设置在下次同步时生效。", "PATCH", "/api/switches", { require_invitation: requireInvitation, show_helpers: showHelpers }, "访问设置已保存。")
     })
   }
 
@@ -165,7 +165,7 @@ export function HelpersPage() {
     <>
       <PageHeader
         title="协助方密钥"
-        description="只有已启用的 SSH 公钥可以连接。停用或删除密钥会立即断开它的现有连接。"
+        description="只有已启用的密钥可以连接。停用或删除密钥会立即断开相关连接。"
         actions={
           <Button type="button" variant="outline" onClick={() => void refresh()}>
             <RefreshCwIcon aria-hidden="true" />
@@ -191,7 +191,7 @@ export function HelpersPage() {
         <div>
           {helpers && helpers.helpers.length === 0 ? (
             <EmptyState icon={KeyRoundIcon} title="尚未登记协助方密钥">
-              添加后，协助方即可用自己的 ssh 连接用户分享的会话。
+              请向协助方索取 SSH 公钥，在下方添加。
             </EmptyState>
           ) : helpers && !visible.length ? (
             <NoMatches title="没有匹配的密钥" onReset={() => { setSelected("全部"); setQuery("") }} />
@@ -257,8 +257,8 @@ export function HelpersPage() {
           <form onSubmit={addKey} className="flex h-full flex-col">
             <CardHeader>
               <div>
-                <CardTitle>添加协助方密钥</CardTitle>
-                <CardDescription>平台只保存公钥，不接触私钥。只接受 ssh-ed25519 或至少 3072 位的 ssh-rsa 公钥，例如 ~/.ssh/id_ed25519.pub 的内容。同一公钥不能重复登记。每次修改都需要输入当前密码。</CardDescription>
+                <CardTitle>添加公钥</CardTitle>
+                <CardDescription>支持 Ed25519 和 RSA（至少 3072 位）。只粘贴公钥，别填私钥。</CardDescription>
               </div>
             </CardHeader>
             <CardContent className="grid flex-1 content-start gap-4">
@@ -269,7 +269,7 @@ export function HelpersPage() {
                   autoComplete="off"
                   required
                   maxLength={128}
-                  placeholder="例如：张三的笔记本"
+                  placeholder="小林的笔记本"
                   value={name}
                   onChange={(event) => setName(event.target.value)}
                 />
@@ -302,12 +302,12 @@ export function HelpersPage() {
           <form onSubmit={saveSwitches} className="flex h-full flex-col">
             <CardHeader>
               <div>
-                <CardTitle>访问开关</CardTitle>
-                <CardDescription>开关只影响之后的新注册和下一次名单推送，不改变正在运行会话的授权。</CardDescription>
+                <CardTitle>访问设置</CardTitle>
+                <CardDescription>这里的设置不会改变现有会话的授权。</CardDescription>
               </div>
             </CardHeader>
             <CardContent className="flex-1 divide-y divide-border">
-              <SettingRow id="require-invitation" label="注册需要邀请" description="默认关闭。关闭时用户无需邀请即可开始共享，注册仍受速率与并发上限约束。">
+              <SettingRow id="require-invitation" label="注册需要邀请" description="开启后，用户需要邀请才能发起共享。">
                 <Switch
                   id="require-invitation"
                   aria-describedby="require-invitation-hint"
@@ -316,7 +316,7 @@ export function HelpersPage() {
                   disabled={!helpers}
                 />
               </SettingRow>
-              <SettingRow id="show-helpers" label="向用户展示协助方名单" description="默认关闭。开启后被控端只显示名称和指纹。">
+              <SettingRow id="show-helpers" label="向用户展示协助方名单" description="用户会看到协助方的名称和公钥指纹。">
                 <Switch id="show-helpers" aria-describedby="show-helpers-hint" checked={showHelpers} onCheckedChange={setShowHelpers} disabled={!helpers} />
               </SettingRow>
             </CardContent>
@@ -332,7 +332,7 @@ export function HelpersPage() {
                 取消修改
               </Button>
               <Button type="submit" disabled={savingSwitches || degraded || !helpers}>
-                保存开关
+                保存访问设置
                 {switchesDirty && <span className="sr-only">（有未保存的修改）</span>}
               </Button>
             </CardFooter>
@@ -343,20 +343,20 @@ export function HelpersPage() {
       <Card className="mt-6 overflow-hidden">
         <CardHeader>
           <div>
-            <CardTitle>最近密钥变更</CardTitle>
-            <CardDescription>最多保留 50 条，只记录时间、动作和公钥指纹。</CardDescription>
+            <CardTitle>密钥变更记录</CardTitle>
+            <CardDescription>仅保留最近 50 条。</CardDescription>
           </div>
         </CardHeader>
         <div className="border-t border-border">
           {helpers && helpers.key_changes.length === 0 ? (
-            <EmptyState icon={HistoryIcon} title="暂无变更记录。" />
+            <EmptyState icon={HistoryIcon} title="暂无变更记录" />
           ) : (
             helpers && (
               <Table aria-label="密钥变更记录">
                 <TableHeader>
                   <TableRow className="hover:bg-transparent">
                     <TableHead>时间</TableHead>
-                    <TableHead>动作</TableHead>
+                    <TableHead>操作</TableHead>
                     <TableHead>公钥指纹</TableHead>
                   </TableRow>
                 </TableHeader>
@@ -366,7 +366,7 @@ export function HelpersPage() {
                       <TableCell label="时间" className="xs:w-[200px] font-mono text-[12.5px] whitespace-nowrap text-muted-foreground tnum max-xs:whitespace-normal">
                         {formatTime(change.time)}
                       </TableCell>
-                      <TableCell label="动作" className="xs:w-[120px]">
+                      <TableCell label="操作" className="xs:w-[120px]">
                         <Badge tone={change.action === "delete" ? "danger" : change.action === "disable" ? "warning" : change.action === "add" ? "success" : "neutral"}>
                           {actions[change.action] || "未知"}
                         </Badge>

@@ -2,12 +2,13 @@ import {
   ArrowDownToLineIcon,
   ArrowUpFromLineIcon,
   ChevronDownIcon,
-  InfoIcon,
   MonitorOffIcon,
   PauseIcon,
   PlayIcon,
-  RadioIcon,
+  MonitorIcon,
   RefreshCwIcon,
+  CheckIcon,
+  KeyRoundIcon,
   ShieldCheckIcon,
   WaypointsIcon,
   type LucideIcon,
@@ -41,14 +42,23 @@ export const initialSessions: SessionsState = { rows: null, status: "loading" }
 const statusText: Record<UpdateStatus, string> = {
   loading: "正在加载",
   live: "每 2 秒更新",
-  stale: "状态未更新，通道未知",
-  paused: "已暂停 · 缓存通道未知",
-  resumed: "正在更新",
+  stale: "未收到最新状态",
+  paused: "已暂停更新",
+  resumed: "正在更新…",
   error: "状态不可用",
 }
 
 const filters = ["全部", "需关注", "在线", "断开", "通道未知"] as const
 type SessionFilter = (typeof filters)[number]
+
+function systemName(os: string) {
+  switch (os) {
+    case "darwin": return "macOS"
+    case "windows": return "Windows"
+    case "linux": return "Linux"
+    default: return os || "未知系统"
+  }
+}
 
 function channelsUnknown(row: SessionRow) {
   return row.state !== "active" || row.target_channels === null || row.status_stale
@@ -75,14 +85,14 @@ function Stat({ icon: Icon, label, value, title, tone }: {
 }) {
   const [number, unit] = value.split(" ")
   return (
-    <div className="min-w-0 px-4 even:border-l min-[1024px]:px-6 nav:border-l nav:first:border-0">
+    <div className="min-w-0 even:border-l max-nav:even:pl-4 nav:border-l nav:px-4 nav:first:border-0 min-[1120px]:px-6">
       <p className="flex items-center gap-2 text-[13px] text-muted-foreground">
         <Icon aria-hidden="true" className={cn("size-4", tone)} />
         {label}
       </p>
-      <p className={cn("mt-1 font-mono text-[22px] leading-tight font-semibold tracking-tight tnum min-[1024px]:text-[28px]", tone)}
+      <p className={cn("mt-1.5 text-[25px] leading-tight font-semibold tracking-tight tnum min-[1024px]:text-[30px]")}
         title={title} aria-label={title ? `${label} ${title}` : undefined}>
-        {number}{unit && <span className="text-sm font-medium tracking-normal"> {unit}</span>}
+        {number}{unit && <span className="ml-1 text-sm font-normal tracking-normal text-muted-foreground"> {unit}</span>}
       </p>
     </div>
   )
@@ -91,11 +101,11 @@ function Stat({ icon: Icon, label, value, title, tone }: {
 function Traffic({ direction, bytes, total }: { direction: "RX" | "TX"; bytes: bigint; total: bigint }) {
   const percent = total ? Number((bytes * 10000n) / total) / 100 : 0
   return (
-    <span className="flex items-center gap-2 font-mono text-[13px] whitespace-nowrap tnum">
+    <span className="flex items-center gap-2.5 font-mono text-xs whitespace-nowrap tnum">
       <span className={direction === "RX" ? "text-receive" : "text-primary"}>{direction}</span>
-      <svg aria-hidden="true" width="88" height="5" className="hidden min-[1100px]:block">
-        <rect width="100%" height="5" rx="2" className="fill-accent" />
-        <rect width={percent + "%"} height="5" rx="2" className={direction === "RX" ? "fill-receive" : "fill-primary"} />
+      <svg aria-hidden="true" width="92" height="4" className="hidden min-[1100px]:block">
+        <rect width="100%" height="4" rx="2" className="fill-accent" />
+        <rect width={percent + "%"} height="4" rx="2" className={direction === "RX" ? "fill-receive" : "fill-primary"} />
       </svg>
       <span className="w-[9ch] text-right">{formatBytes(bytes)}</span>
     </span>
@@ -213,7 +223,7 @@ export function SessionsPage({
   const known = rows !== null
   const needle = filter.trim().toLowerCase()
   const searched = useMemo(() => (rows ?? []).filter((row) =>
-    !needle || [row.display_id, row.os, row.arch, row.version].some((text) => text.toLowerCase().includes(needle))
+    !needle || [row.display_id, row.os, systemName(row.os), row.arch, row.version].some((text) => text.toLowerCase().includes(needle))
   ), [rows, needle])
   const visible = searched.filter((row) => matches(row, selected))
   const options = filters.map((value) => ({
@@ -240,12 +250,12 @@ export function SessionsPage({
         title="在线协助"
         compact
         description={
-          <span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px]">
+          <span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-muted-foreground">
             <span className={cn("flex items-center gap-2", state.status === "live" && "text-primary", (paused || state.status === "stale") && "text-waiting", failed && "text-destructive")}>
-              <span aria-hidden="true" className="size-2 rounded-full bg-current" />
+              <span aria-hidden="true" className="size-1.5 rounded-full bg-current" />
               {statusText[state.status]}
             </span>
-            {state.updatedAt && <span className="tnum"><span className="max-xs:sr-only">上次更新 </span>{state.updatedAt}</span>}
+            {state.updatedAt && <span className="tnum"><span className="sr-only">上次更新 </span>{state.updatedAt}</span>}
           </span>
         }
         actions={
@@ -262,19 +272,18 @@ export function SessionsPage({
         }
       />
 
-      <section aria-label="全部会话汇总" className="grid grid-cols-2 gap-y-3 rounded-xl border bg-card py-3 nav:grid-cols-4 nav:py-5">
-        <Stat icon={RadioIcon} label="当前在线" value={known ? String(totals.active) : "—"} tone="text-primary" />
+      <section aria-label="全部会话汇总" className="grid grid-cols-2 gap-y-3 border-t pt-4 nav:grid-cols-4 nav:pt-7">
+        <Stat icon={MonitorIcon} label="当前在线" value={known ? String(totals.active) : "—"} tone="text-primary" />
         <Stat icon={WaypointsIcon} label="中继流" value={known ? String(totals.streams) : "—"} />
-        <Stat icon={ArrowDownToLineIcon} label="累计下载 RX" value={known ? formatBytes(totals.rx) : "—"}
+        <Stat icon={ArrowDownToLineIcon} label="累计下载" value={known ? formatBytes(totals.rx) : "—"}
           title={known ? exactBytes(totals.rx) : undefined} tone="text-receive" />
-        <Stat icon={ArrowUpFromLineIcon} label="累计上传 TX" value={known ? formatBytes(totals.tx) : "—"}
+        <Stat icon={ArrowUpFromLineIcon} label="累计上传" value={known ? formatBytes(totals.tx) : "—"}
           title={known ? exactBytes(totals.tx) : undefined} tone="text-primary" />
       </section>
 
-      <Card className="mt-4 overflow-hidden xs:mt-5">
+      <Card className="mt-5 overflow-hidden nav:mt-8">
         <ListFilters
-          label="筛选系统或展示编号"
-          placeholder="搜索展示编号、系统、架构或版本"
+          label="搜索编号、系统、架构或版本"
           options={options}
           highlight="需关注"
           selected={selected}
@@ -289,24 +298,24 @@ export function SessionsPage({
         ) : rows === null ? (
           <p className="px-4 py-10 text-center text-sm text-muted-foreground">{paused ? "继续更新后查看会话。" : "正在加载协助状态…"}</p>
         ) : visible.length === 0 ? (
-          selected === "需关注" && !needle ? (
-            <EmptyState icon={ShieldCheckIcon} title="没有需要关注的会话">
-              {state.status === "live" ? "没有断开或在线但通道未知的会话。" : "当前显示上次更新的结果。"}
+          rows.length > 0 && selected === "需关注" && !needle ? (
+            <EmptyState icon={CheckIcon} title="暂无需要关注的会话">
+              {state.status === "live" ? "所有会话都在线，通道数已更新。" : "当前显示上次更新的结果。"}
             </EmptyState>
           ) : rows.length || needle || selected !== "全部" ? (
-            <NoMatches title="没有匹配的协助会话" onReset={() => { setFilter(""); setSelected("全部") }} />
+            <NoMatches title="没找到匹配的会话" onReset={() => { setFilter(""); setSelected("全部") }} />
           ) : (
             <EmptyState icon={MonitorOffIcon} title="当前没有协助会话">
-              {paused ? "继续更新后查看新会话。" : "新协助上线后会自动出现在这里。"}
+              {paused ? "继续更新后查看新会话。" : "有人开始共享终端时，列表会自动更新。"}
             </EmptyState>
           )
         ) : (
           <Table className="session-table" aria-label="协助会话状态表格">
             <TableHeader>
               <TableRow className="hover:bg-transparent">
-                <TableHead>展示编号 / 系统</TableHead>
+                <TableHead>编号与系统</TableHead>
                 <TableHead>状态</TableHead>
-                <TableHead className="text-right">目标通道</TableHead>
+                <TableHead className="text-right">通道数</TableHead>
                 <TableHead className="text-right">中继流</TableHead>
                 <TableHead className="text-right">累计流量</TableHead>
               </TableRow>
@@ -316,16 +325,16 @@ export function SessionsPage({
                 const exact = `RX ${row.rx_bytes} B / TX ${row.tx_bytes} B`
                 return (
                   <TableRow key={row.display_id}>
-                    <TableCell label="展示编号 / 系统" span className="wrap-anywhere">
-                      <span className="block font-mono text-[13px] font-semibold">{row.display_id}</span>
+                    <TableCell label="编号与系统" span className="wrap-anywhere">
+                      <span className="block font-mono text-[13px] font-medium tracking-tight">{row.display_id}</span>
                       <span className="mt-1 block text-[13px] text-muted-foreground">
-                        {`${row.os || "未知系统"} / ${row.arch || "未知架构"} · ${row.version || "未知版本"}`}
+                        {`${systemName(row.os)} · ${row.arch || "未知架构"} · ${row.version || "未知版本"}`}
                       </span>
                     </TableCell>
                     <TableCell label="状态">
                       {row.state === "active" ? <Badge tone="success" dot>在线</Badge> : <Badge tone="danger" dot>断开</Badge>}
                     </TableCell>
-                    <TableCell label="目标通道" className="text-right max-xs:text-left">
+                    <TableCell label="通道数" className="text-right max-xs:text-left">
                       {state.status !== "live" || channelsUnknown(row) ? (
                         <span className={matches(row, "通道未知") ? "font-medium text-waiting" : "text-muted-foreground"}>未知</span>
                       ) : (
@@ -347,43 +356,42 @@ export function SessionsPage({
             </TableBody>
           </Table>
         )}
-        <div className="flex flex-wrap items-center justify-between gap-x-4 border-t px-4 text-[13px] text-muted-foreground min-[1120px]:px-5">
+        <div className="flex flex-wrap items-center justify-between gap-x-4 border-t px-4 text-[13px] text-muted-foreground min-[1120px]:px-6">
           <span className="py-3 tnum">
-            {known ? `显示 ${visible.length} / ${rows.length} 个会话` : "暂无统计"}
-            {known && (state.status !== "live" ? " · 按上次状态筛选" :
-              selected === "需关注" ? " · 断开或在线但通道未知" :
-              selected === "通道未知" ? " · 仅统计在线会话" : " · 汇总含全部会话")}
+            {known && (visible.length === rows.length ? `共 ${rows.length} 个会话` : `显示 ${visible.length} 个，共 ${rows.length} 个`)}
+            {known && state.status !== "live" && "（上次更新）"}
           </span>
           <button type="button" aria-expanded={explained} onClick={() => setExplained(!explained)}
             className="focus-ring flex cursor-pointer items-center gap-1.5 py-3 hover:text-primary">
-            <InfoIcon aria-hidden="true" className="size-4" />
             指标说明
             <ChevronDownIcon aria-hidden="true" className={cn("size-4 transition-transform", explained && "rotate-180")} />
           </button>
           {explained && (
-            <div className="w-full space-y-1 border-t py-4 leading-relaxed">
-              <p>“需关注”包括已断开的会话，以及仍在线但通道未知的会话。暂停或更新中断时按上次状态筛选。顶部汇总不受筛选影响。</p>
-              <p>系统、架构、版本和通道由已认证目标自报。断开、暂停或超过 4 秒未收到状态时，通道显示未知。在线会话也可能暂时没有通道数据。</p>
-              <p>RX 为目标下载，TX 为目标上传。中继只统计协助通道的内层加密 DATA 载荷，不含整机流量。<span className="hidden min-[1100px]:inline">色条表示该会话占全部会话同方向累计流量的比例。</span></p>
+            <div className="w-full space-y-2 border-t py-4 leading-relaxed">
+              <p>“需关注”包括已断开的会话，以及在线但通道数未知的会话。暂停更新时，按上一次收到的状态筛选。</p>
+              <p>系统、架构、版本和通道数由被协助的电脑上报。超过 4 秒没收到更新、暂停更新或连接断开时，通道数显示为“未知”。</p>
+              <p>下载（RX）和上传（TX）以被协助的电脑为准。中继只统计本次协助传输的加密数据，不包括电脑上的其他流量。顶部数字始终统计全部会话。<span className="hidden min-[1100px]:inline">色条表示这条会话占总下载量或总上传量的比例。</span></p>
             </div>
           )}
         </div>
       </Card>
 
-      <section className="mt-7">
-        <h2 className="flex items-center gap-2 text-[15px] font-semibold"><ShieldCheckIcon aria-hidden="true" className="size-[18px] text-primary" />当前运行策略</h2>
-        <dl className="mt-3 grid grid-cols-2 gap-4 border-t pt-4 min-[940px]:grid-cols-4">
-          {[
-            ["会话时限", "不设时限"],
-            ["定期重新授权", "关闭"],
-            ["访问和会话日志", "不记录"],
-            ["最近一次协助方密钥变更", lastChange],
-          ].map(([term, detail]) => (
-            <div key={term}>
-              <dt className="text-[13px] text-balance text-muted-foreground">{term}</dt>
-              <dd className="mt-1 text-sm font-medium tnum">{detail}</dd>
-            </div>
-          ))}
+      <section className="mt-5 flex flex-wrap items-start justify-between gap-x-5 gap-y-3 text-[13px] text-muted-foreground">
+        <details className="group min-w-0 flex-1 basis-64">
+          <summary className="focus-ring flex w-fit cursor-pointer list-none items-center gap-2 rounded-sm py-1 hover:text-primary [&::-webkit-details-marker]:hidden">
+            <ShieldCheckIcon aria-hidden="true" className="size-4" />
+            会话与隐私
+            <ChevronDownIcon aria-hidden="true" className="size-3.5 transition-transform group-open:rotate-180" />
+          </summary>
+          <div className="mt-2 space-y-1 leading-relaxed">
+            <p>会话没有时限，也不需要定期重新授权。</p>
+            <p>平台不保存访问日志和会话历史，重启后列表会清空。</p>
+            <p>连接信息由用户私下发送，后台无法查看。</p>
+          </div>
+        </details>
+        <dl className="flex flex-wrap items-center gap-x-2 py-1">
+          <dt className="flex items-center gap-2"><KeyRoundIcon aria-hidden="true" className="size-4" />协助方密钥上次变更</dt>
+          <dd className="text-foreground tnum">{lastChange}</dd>
         </dl>
       </section>
     </>

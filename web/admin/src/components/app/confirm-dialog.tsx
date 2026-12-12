@@ -89,7 +89,6 @@ export function ConfirmDialog({
               value={password}
               onChange={(event) => setPassword(event.target.value)}
             />
-            <p className="text-xs text-muted-foreground">修改协助方密钥或访问开关前需重新输入当前密码。</p>
           </div>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => close(null)}>

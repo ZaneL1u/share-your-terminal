@@ -114,7 +114,7 @@ async function field(label) {
 }
 async function waitHeading(name,timeout=12000) { await page.waitForFunction((name)=>window.__p10q.h1().includes(name),name,{timeout}); }
 async function waitNotice(message,timeout=12000) { await page.waitForFunction((message)=>window.__p10q.notice()===message,message,{timeout}); }
-const pageTitles={"在线协助":"在线协助","协助方密钥":"协助方密钥","启动与平台设置":"启动与平台设置","两步验证":"两步验证","修改密码":"修改管理员密码"};
+const pageTitles={"在线协助":"在线协助","协助方密钥":"协助方密钥","平台设置":"平台设置","两步验证":"两步验证","修改密码":"修改管理员密码"};
 async function openView(label) {
   const narrow=await page.evaluate(()=>innerWidth<=850);
   if(narrow) { await page.click(role("button","打开导航"),{label:"open navigation drawer"}); await page.waitForFunction(()=>window.__p10q.dialog(),undefined,{timeout:5000}); }
@@ -202,7 +202,7 @@ try {
   await page.waitForFunction(() => window.__p10q.cell("协助会话状态表格",0,2)==="未知",undefined,{timeout:8000});
   await page.waitForFunction(() => window.__p10q.notice().includes("超时"),undefined,{timeout:14000}); cases.timeout_stale=true;
   stage="restore-views";
-  await page.evaluate(() => { window.__p07.stall=false; }); await openView("启动与平台设置"); await openView("在线协助");
+  await page.evaluate(() => { window.__p07.stall=false; }); await openView("平台设置"); await openView("在线协助");
   stage="traffic-control";
   await control("/traffic");
   stage="traffic-status";
@@ -235,9 +235,9 @@ try {
   // connection-copy command, clipboard template or hidden export state.
   stage="clipboard-read";
   await page.cdp("Page.bringToFront");
-  await page.click(await field("筛选系统或展示编号"),{label:"focus document for clipboard"});
+  await page.click(await field("搜索编号、系统、架构或版本"),{label:"focus document for clipboard"});
   try { originalClipboard = await readClipboard(); }
-  catch { await handoff("clipboard access requires user action; inspect diagnostic"); await page.click(await field("筛选系统或展示编号"),{label:"focus document after handoff"}); originalClipboard = await readClipboard(); }
+  catch { await handoff("clipboard access requires user action; inspect diagnostic"); await page.click(await field("搜索编号、系统、架构或版本"),{label:"focus document after handoff"}); originalClipboard = await readClipboard(); }
   stage="selection-copy";
   const display = await page.evaluate(() => {
     const span=document.querySelector('table[aria-label="协助会话状态表格"] tbody tr td span');const range=document.createRange();range.selectNodeContents(span);const selection=getSelection();selection.removeAllRanges();selection.addRange(range);return span.textContent;
@@ -269,7 +269,7 @@ try {
   await page.click(await rowButton(1),{label:"disable synthetic helper key"});
   await page.waitForFunction(()=>window.__p10q.dialog(),undefined,{timeout:10000});
   await page.fill(await field("当前密码"),"synthetic-typed-then-cancelled");await page.keyboard.press("Escape");
-  await waitNotice("已取消，未做任何修改。");
+  await waitNotice("已取消修改。");
   await page.click(await rowButton(1),{label:"disable synthetic helper key"});await confirmWith("synthetic-wrong-password-012345");
   await settled("当前密码不正确，未做任何修改。",[baseKeys+1,baseChanges+1]);
   await page.click(await rowButton(1),{label:"disable synthetic helper key"});await confirmWith(setup.password);
@@ -278,12 +278,12 @@ try {
   await page.click(await rowButton(2),{label:"delete synthetic helper key"});await confirmWith(setup.password);
   await settled("密钥已删除，现有连接已断开。",[baseKeys,baseChanges+3]);
   cases.keyboard=true;
-  for(const enabled of [true,false]){await page.click(role("switch","向用户展示协助方名单"),{label:"toggle helper list switch"});expect(await page.evaluate(()=>window.__p10q.checked("向用户展示协助方名单"))===String(enabled),"switch did not toggle");await page.click("loc=role:button[name*='保存开关']",{label:"save helper list switch"});await confirmWith(setup.password);await waitNotice("开关已保存。");}
+  for(const enabled of [true,false]){await page.click(role("switch","向用户展示协助方名单"),{label:"toggle helper list switch"});expect(await page.evaluate(()=>window.__p10q.checked("向用户展示协助方名单"))===String(enabled),"switch did not toggle");await page.click("loc=role:button[name*='保存访问设置']",{label:"save helper list switch"});await confirmWith(setup.password);await waitNotice("访问设置已保存。");}
   expect(await page.evaluate(() => window.__p10q.checked("注册需要邀请")==="false" && window.__p10q.checked("向用户展示协助方名单")==="false"),"switch defaults not restored");
-  await openView("在线协助");await page.waitForFunction(() => !["","—","尚无变更","未知"].includes(window.__p10q.detail("最近一次协助方密钥变更")),undefined,{timeout:10000});
+  await openView("在线协助");await page.waitForFunction(() => !["","—","尚无变更","未知"].includes(window.__p10q.detail("协助方密钥上次变更")),undefined,{timeout:10000});
   stage="config";
-  await openView("启动与平台设置"); await page.waitForFunction(() => window.__p10q.value("每来源每分钟登录次数"),undefined,{timeout:10000});
-  await page.click(role("combobox","目标语言"),{label:"open target language list"});await page.click(role("option","English"),{label:"choose synthetic language"});
+  await openView("平台设置"); await page.waitForFunction(() => window.__p10q.value("登录次数"),undefined,{timeout:10000});
+  await page.click(role("combobox","界面语言"),{label:"open target language list"});await page.click(role("option","English"),{label:"choose synthetic language"});
   await page.click(role("button","保存设置"),{label:"save synthetic settings"});await waitNotice("设置已保存。");cases.config=true;
   await page.click(role("button","取消修改"),{label:"reload saved settings"});
   const HMAC=(await import("node:crypto")).createHmac;
@@ -292,7 +292,7 @@ try {
   // The synthetic fixture secret is computed locally and never logged.
   const nowStep=()=>Math.floor(Date.now()/30000);
   const afterStep=async(step)=>{while(nowStep()<=step)await new Promise((resolve)=>setTimeout(resolve,250));return nowStep();};
-  await openView("两步验证");await page.waitForFunction(() => window.__p10q.stateText()==="两步验证未开启：登录只需要密码。",undefined,{timeout:10000});
+  await openView("两步验证");await page.waitForFunction(() => window.__p10q.stateText()==="尚未开启，当前仅使用密码登录。",undefined,{timeout:10000});
   await page.click(role("button","生成密钥"),{label:"generate synthetic TOTP secret"});
   await page.waitForFunction(() => window.__p10q.detail("密钥（base32）")!=="",undefined,{timeout:10000});
   const totpSecret=await page.evaluate(() => window.__p10q.detail("密钥（base32）"));
@@ -304,7 +304,7 @@ try {
   expect(await page.evaluate(() => window.__p10q.field("动态码")!==""),"TOTP login code field not shown");
   totpStep=await afterStep(totpStep);
   await login(setup.password,totpCode(HMAC,totpSecret,totpStep));
-  await openView("两步验证");await page.waitForFunction(() => window.__p10q.stateText()==="两步验证已开启：登录需要密码和动态码。",undefined,{timeout:10000});
+  await openView("两步验证");await page.waitForFunction(() => window.__p10q.stateText()==="已开启，登录时需要密码和动态码。",undefined,{timeout:10000});
   totpStep=await afterStep(totpStep);
   await page.fill(await field("当前密码"),setup.password);await page.fill(await field("动态码"),totpCode(HMAC,totpSecret,totpStep));
   await page.click(role("button","关闭两步验证"),{label:"confirm TOTP disable"});

@@ -12,6 +12,10 @@ Versions are recorded by the release candidate tooling (`syt version`, `syt-serv
 
 - CodeQL code scanning for Go, TypeScript and the GitHub Actions workflows on every pull request, on `main` and weekly; `main` is protected by required checks. Dependabot security updates and secret scanning with push protection are enabled.
 
+### Changed
+
+- Simplified the Chinese admin navigation, session summary and forms. The sidebar now shows just the sign-out action at the bottom. Session and privacy details are available under 会话与隐私 below the session list. Search accepts both macOS and darwin.
+
 ### Fixed
 
 - The admin dashboard shows when data last arrived and disables manual refresh while paused. Pausing keeps the last reported classification without flagging every session for attention.

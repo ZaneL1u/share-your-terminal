@@ -1,4 +1,4 @@
-import { CircleCheckIcon, RotateCcwIcon, ShieldCheckIcon, TriangleAlertIcon } from "lucide-react"
+import { RotateCcwIcon, ShieldCheckIcon, TriangleAlertIcon } from "lucide-react"
 import { useCallback, useEffect, useState, type FormEvent } from "react"
 
 import { useApp } from "@/app/context"
@@ -17,8 +17,8 @@ import { cn } from "@/lib/utils"
 import { DegradedAlert } from "@/views/helpers"
 
 const consentItems = [
-  { value: "prompt", label: "询问用户，默认 YES" },
-  { value: "skip", label: "明确免确认启动" },
+  { value: "prompt", label: "询问用户（预选同意）" },
+  { value: "skip", label: "跳过确认" },
 ]
 const languageItems = [
   { value: "auto", label: "跟随系统" },
@@ -27,7 +27,7 @@ const languageItems = [
 ]
 
 const describe = {
-  consent: (v: LaunchSettings) => (v.consent === "skip" ? "明确免确认" : "询问，默认允许"),
+  consent: (v: LaunchSettings) => (v.consent === "skip" ? "跳过确认" : "询问用户"),
   language: (v: LaunchSettings) => languageItems.find((item) => item.value === v.language)?.label ?? v.language,
   show_tui: (v: LaunchSettings) => (v.show_tui ? "显示" : "关闭"),
   notice_zh: (v: LaunchSettings) => v.notice_zh || "默认",
@@ -151,15 +151,19 @@ export function SettingsPage() {
   const restart = config ? config.restart_required.length > 0 : false
   const rows: { key: keyof typeof describe; label: string }[] = [
     { key: "consent", label: "首次授权" },
-    { key: "language", label: "目标语言" },
-    { key: "show_tui", label: "显示目标 TUI" },
+    { key: "language", label: "界面语言" },
+    { key: "show_tui", label: "显示终端界面" },
     { key: "notice_zh", label: "授权说明（中文）" },
     { key: "notice_en", label: "授权说明（英文）" },
   ]
 
+  const differences = rows.filter(({ key }) =>
+    config && (config.restart_required.includes(key) || describe[key](config.effective) !== describe[key](config.persisted))
+  )
+
   return (
     <>
-      <PageHeader title="启动与平台设置" description="新启动的设置不会改变正在运行会话的授权。" />
+      <PageHeader title="平台设置" description="启动设置只对新会话生效。" />
 
       {degraded && <DegradedAlert />}
 
@@ -167,36 +171,35 @@ export function SettingsPage() {
         <Card>
           <form onSubmit={save}>
             <CardHeader>
-              <div>
-                <CardTitle>平台设置</CardTitle>
-                <CardDescription>保存后写入平台配置；部分设置需要重启后才生效。</CardDescription>
-              </div>
-              <Badge role="status" tone={degraded ? "danger" : !config ? "neutral" : dirty ? "warning" : "success"} dot>
-                {degraded ? "已冻结写入" : !config ? "待加载" : dirty ? "有未保存的修改" : "配置可写"}
-              </Badge>
+              <CardTitle>启动设置</CardTitle>
+              {(degraded || dirty || !config) && (
+                <Badge role="status" tone={degraded ? "danger" : dirty ? "warning" : "neutral"} dot>
+                  {degraded ? "已暂停写入" : dirty ? "有未保存的修改" : "正在加载…"}
+                </Badge>
+              )}
             </CardHeader>
             <CardContent className="grid gap-6">
               <fieldset className="grid gap-4">
-                <legend className="mb-3 text-sm font-semibold text-primary">新启动的默认设置</legend>
+                <legend className="sr-only">启动设置</legend>
                 <div className="grid gap-4 xs:grid-cols-2">
                   <SelectField id="consent" label="首次授权" items={consentItems} value={consent} onChange={setConsent} />
-                  <SelectField id="language" label="目标语言" items={languageItems} value={language} onChange={setLanguage} />
+                  <SelectField id="language" label="界面语言" items={languageItems} value={language} onChange={setLanguage} />
                 </div>
-                <SettingRow id="show-tui" label="显示目标 TUI" description="新启动的被控端是否显示本地终端界面。" className="rounded-[6px] border border-border px-3.5 py-3 first:pt-3 last:pb-3">
+                <SettingRow id="show-tui" label="显示终端界面" description="用户可以在终端查看本次协助的操作和文件传输。">
                   <Switch id="show-tui" aria-describedby="show-tui-hint" checked={showTui} onCheckedChange={setShowTui} />
                 </SettingRow>
               </fieldset>
               <div className="border-t border-border pt-5">
               <fieldset className="grid gap-4">
-                <legend className="mb-3 text-sm font-semibold text-primary">同意提示中的授权说明</legend>
+                <legend className="mb-3 text-sm font-semibold text-primary">授权说明</legend>
                 <p className="-mt-1 text-xs text-muted-foreground">
-                  显示在被控端“安全提示”第一行之后，说明本次授权给谁、做什么。留空时显示“本次仅授权 平台域名 进行远程协助”。只写一句，不超过 {NOTICE_MAX} 字。
+                  用一句话说明谁来协助、要做什么。每种语言最多 {NOTICE_MAX} 字，留空则显示默认说明。
                 </p>
                 <Field id="notice-zh" label="中文">
                   <Input
                     id="notice-zh"
                     maxLength={NOTICE_MAX}
-                    placeholder="例如：本次仅授权 Example Assist（assist.example.com）进行远程协助"
+                    placeholder="授权技术支持团队检查网络连接。"
                     value={noticeZh}
                     onChange={(event) => setNoticeZh(event.target.value.replace(/[\r\n]+/g, " "))}
                   />
@@ -205,7 +208,7 @@ export function SettingsPage() {
                   <Input
                     id="notice-en"
                     maxLength={NOTICE_MAX}
-                    placeholder="e.g. This session only authorizes Example Assist (assist.example.com) to assist remotely"
+                    placeholder="Allow support to check the network connection."
                     value={noticeEn}
                     onChange={(event) => setNoticeEn(event.target.value.replace(/[\r\n]+/g, " "))}
                   />
@@ -214,9 +217,10 @@ export function SettingsPage() {
               </div>
               <div className="border-t border-border pt-5">
               <fieldset className="grid gap-4">
-                <legend className="mb-3 text-sm font-semibold text-primary">速率上限</legend>
+                <legend className="mb-3 text-sm font-semibold text-primary">每分钟请求上限</legend>
+                <p className="-mt-1 text-xs text-muted-foreground">每个来源单独计数。</p>
                 <div className="grid gap-4 xs:grid-cols-2">
-                  <Field id="login-limit" label="每来源每分钟登录次数">
+                  <Field id="login-limit" label="登录次数">
                     <Input
                       id="login-limit"
                       type="number"
@@ -229,7 +233,7 @@ export function SettingsPage() {
                       onChange={(event) => setLoginLimit(event.target.value)}
                     />
                   </Field>
-                  <Field id="registration-limit" label="每来源每分钟注册次数">
+                  <Field id="registration-limit" label="注册次数">
                     <Input
                       id="registration-limit"
                       type="number"
@@ -272,11 +276,11 @@ export function SettingsPage() {
         <Card>
           <CardHeader>
             <div>
-              <CardTitle>当前生效与已保存</CardTitle>
+              <CardTitle>生效情况</CardTitle>
               <CardDescription>
                 {config ? (
                   <>
-                    {restart ? "标记的项目已保存，需要重启后才生效。" : "已保存的设置与当前生效的设置一致。"}
+                    {restart ? "部分设置需要重启才能生效。" : differences.length ? "标出的设置与当前生效的值不同。" : "已保存的设置均已生效。"}
                     <span className="sr-only">{`当前生效 ${summary(config.effective)}；已保存 ${summary(config.persisted)}。`}</span>
                   </>
                 ) : (
@@ -287,7 +291,7 @@ export function SettingsPage() {
           </CardHeader>
           {config && (
             <>
-              <div className="border-y border-border">
+              <div className="border-t border-border">
                 <div className="grid grid-cols-[minmax(0,0.9fr)_minmax(0,1fr)_minmax(0,1fr)] gap-3 bg-[#f7f9f5] px-5 py-2 text-xs font-medium text-muted-foreground">
                   <span>设置</span>
                   <span>当前生效</span>
@@ -295,7 +299,7 @@ export function SettingsPage() {
                 </div>
                 <dl>
                   {rows.map(({ key, label }) => {
-                    const differs = config.restart_required.includes(key) || describe[key](config.effective) !== describe[key](config.persisted)
+                    const differs = differences.some((row) => row.key === key)
                     return (
                       <div
                         key={key}
@@ -312,19 +316,12 @@ export function SettingsPage() {
                   })}
                 </dl>
               </div>
-              <div className="px-5 py-4">
-                {restart ? (
-                  <div role="alert" className="flex gap-2.5 rounded-[6px] border border-[#e8dcb8] bg-waiting-soft px-3.5 py-3 text-[13px] leading-relaxed text-waiting">
-                    <TriangleAlertIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-                    <p>部分已保存设置需要平台重启才生效。请由本机部署者安排重启；活跃协助连接会中断，未知操作不要重放。</p>
-                  </div>
-                ) : (
-                  <p className="flex items-center gap-2 text-[13px] text-muted-foreground">
-                    <CircleCheckIcon aria-hidden="true" className="size-4 text-primary" />
-                    当前设置已生效，无需重启。
-                  </p>
-                )}
-              </div>
+              {restart && (
+                <div role="alert" className="flex items-start gap-2.5 rounded-b-[10px] bg-waiting-soft px-5 py-4 text-[13px] leading-relaxed text-waiting">
+                  <TriangleAlertIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+                  <p>重启服务会断开所有协助连接。请等协助结束后再重启。若操作结果不明，请先确认结果，避免重复执行。</p>
+                </div>
+              )}
             </>
           )}
         </Card>

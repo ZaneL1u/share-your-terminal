@@ -6,7 +6,7 @@ import { Field } from "@/components/app/field"
 import { PageHeader } from "@/components/app/page-header"
 import { PasswordInput } from "@/components/app/password-input"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent, CardFooter } from "@/components/ui/card"
 import { errorStatus } from "@/lib/api"
 import type { ConfigView } from "@/lib/types"
 
@@ -45,16 +45,10 @@ export function PasswordPage() {
 
   return (
     <>
-      <PageHeader title="修改管理员密码" description="保存成功后所有后台登录失效，请重新登录。" />
+      <PageHeader title="修改管理员密码" description="修改后，所有设备都需要重新登录后台。" />
       <Card className="max-w-[560px]">
         <form onSubmit={submit}>
-          <CardHeader>
-            <div>
-              <CardTitle>管理员密码</CardTitle>
-              <CardDescription>新密码至少 12 个字符，两次输入需一致。</CardDescription>
-            </div>
-          </CardHeader>
-          <CardContent className="grid gap-4">
+          <CardContent className="grid gap-5 pt-5">
             <Field id="current-password" label="当前密码">
               <PasswordInput
                 ref={currentRef}
@@ -66,9 +60,10 @@ export function PasswordPage() {
                 onChange={(event) => setCurrent(event.target.value)}
               />
             </Field>
-            <Field id="new-password" label="新密码">
+            <Field id="new-password" label="新密码" hint="至少 12 个字符">
               <PasswordInput
                 id="new-password"
+                aria-describedby="new-password-hint"
                 autoComplete="new-password"
                 minLength={12}
                 maxLength={1024}

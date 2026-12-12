@@ -37,7 +37,7 @@ async function until(condition,label,timeout=10000) {
 }
 const text=async(locator)=>((await locator.textContent({timeout:2000}))||'').replace(/\s+/g,' ').trim();
 const visible=async(locator)=>(await locator.count())>0 && await locator.first().isVisible();
-const pageTitles={'在线协助':'在线协助','协助方密钥':'协助方密钥','启动与平台设置':'启动与平台设置','两步验证':'两步验证','修改密码':'修改管理员密码'};
+const pageTitles={'在线协助':'在线协助','协助方密钥':'协助方密钥','平台设置':'平台设置','两步验证':'两步验证','修改密码':'修改管理员密码'};
 const heading=(name)=>raw.getByRole('heading',{level:1,name,exact:true});
 const loginHeading=()=>heading('登录管理后台');
 const button=(name,scope=raw)=>scope.getByRole('button',{name,exact:true});
@@ -189,6 +189,10 @@ try {
  await waitHeading('在线协助');
  await until(async()=>await text(statCard('当前在线'))==='0','active count 0');cases.login=true;
  cases.empty=await visible(raw.getByRole('heading',{name:'当前没有协助会话'}));
+ const privacy=raw.locator('summary').filter({hasText:'会话与隐私'});
+ await privacy.focus();await raw.keyboard.press('Enter');
+ expect(await visible(raw.getByText('会话没有时限，也不需要定期重新授权。')),'session policy not available from the keyboard');
+ await privacy.click();
  await shot('sessions-empty');
  stage="csrf";
  const csrf = await fetchText("/api/logout",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"}); expect(csrf.status===403,"missing CSRF accepted"); cases.csrf = true;
@@ -224,7 +228,7 @@ try {
  await waitNoticeIncludes('超时',14000);
  expect(await visible(raw.getByRole('heading',{name:'状态不可用'})),'timeout did not mark status unavailable');cases.timeout_stale=true;
  stage="restore-views";
- await raw.evaluate(() => { window.__p07.stall=false; }); await openView('启动与平台设置'); await openView('在线协助');
+ await raw.evaluate(() => { window.__p07.stall=false; }); await openView('平台设置'); await openView('在线协助');
  await until(async()=>await sessionRows().count()===1,'session row restored',12000);
  stage="traffic-control";
  await control("/traffic");
@@ -234,7 +238,7 @@ try {
  stage="stale-status";
  await until(async()=>await text(sessionCell(2))==='未知','stale channels',10000);cases.stale=true;
  stage="session-filters";
- const search=raw.getByLabel('筛选系统或展示编号');
+ const search=raw.getByLabel('搜索编号、系统、架构或版本');
  await statusFilter('通道未知').click();
  expect(await sessionRows().count()===1,'missing online session with unknown channels');
  await search.fill('no-such-display');
@@ -277,7 +281,7 @@ try {
  // connection-copy command, clipboard template or hidden export state.
  stage="clipboard-read";
  await raw.bringToFront();
- await raw.getByLabel('筛选系统或展示编号').click();
+ await raw.getByLabel('搜索编号、系统、架构或版本').click();
  originalClipboard = await readClipboard();
  await raw.evaluate(() => navigator.clipboard.writeText("synthetic-p08-clipboard"));
  stage="selection-copy";
@@ -327,7 +331,7 @@ try {
  await button('停用',syntheticRow()).click();
  const dialogPassword=confirmDialog().getByLabel('当前密码',{exact:true});
  await dialogPassword.fill('synthetic-typed-then-cancelled');await raw.keyboard.press('Escape');
- await confirmDialog().waitFor({state:'hidden'});await waitNotice('已取消，未做任何修改。');
+ await confirmDialog().waitFor({state:'hidden'});await waitNotice('已取消修改。');
  await button('停用',syntheticRow()).click();await confirmDialog().waitFor({state:'visible'});
  expect(await dialogPassword.inputValue()==='','cancelled dialog password survived');
  await until(async()=>await raw.evaluate(()=>document.activeElement?.closest('[role=dialog]')!==null&&document.activeElement.type==='password'),'dialog focus on its password field',3000);
@@ -335,7 +339,7 @@ try {
  const trapped=[];
  for(let i=0;i<6;i++){await raw.keyboard.press('Tab');try{await until(async()=>await raw.evaluate(()=>document.activeElement?.closest('[role=dialog]')!==null),'focus',1000);trapped.push(await raw.evaluate(()=>document.activeElement.textContent.trim()||document.activeElement.type))}catch{throw new Error('dialog focus not trapped: '+await raw.evaluate(()=>{const e=document.activeElement;return e.tagName+' '+(e.getAttribute('data-base-ui-focus-guard')!==null?'guard ':'')+e.textContent.trim().slice(0,20)}))}}
  expect(new Set(trapped).size>=3,'dialog Tab cycle too short');
- await button('取消',confirmDialog()).click();await confirmDialog().waitFor({state:'hidden'});await waitNotice('已取消，未做任何修改。');
+ await button('取消',confirmDialog()).click();await confirmDialog().waitFor({state:'hidden'});await waitNotice('已取消修改。');
  checks.confirm_cancel=true;
  stage="confirm-reset";
  // FR-068: a real 401 that arrives while the dialog is open closes it from
@@ -355,13 +359,13 @@ try {
  await raw.evaluate(()=>{const release=window.__p07.releaseHelpers;window.__p07.helpersHeld=null;window.__p07.releaseHelpers=null;release()});
  await loginHeading().waitFor({state:'visible',timeout:8000});await confirmDialog().waitFor({state:'hidden'});
  // The cancelled confirmation may replace the 401 notice; either is honest.
- await until(async()=>['登录已失效，请重新登录。','已取消，未做任何修改。'].includes(await text(notice().locator('p'))),'notice after 401 reset');
+ await until(async()=>['登录已失效，请重新登录。','已取消修改。'].includes(await text(notice().locator('p'))),'notice after 401 reset');
  await login(setup.password);
  await openView('协助方密钥');
  await until(async()=>(await text(raw.locator('main p[role=status]').first())).startsWith('已登记')&&await syntheticRow().count()===1,'helpers reloaded');
  await button('停用',syntheticRow()).click();await confirmDialog().waitFor({state:'visible'});
  expect(await dialogPassword.inputValue()==='','confirm dialog password survived a 401 reset');
- await button('取消',confirmDialog()).click();await confirmDialog().waitFor({state:'hidden'});await waitNotice('已取消，未做任何修改。');
+ await button('取消',confirmDialog()).click();await confirmDialog().waitFor({state:'hidden'});await waitNotice('已取消修改。');
  raw.off('request',onMutation);
  expect(mutations.length===0,'mutation sent after a 401 reset: '+mutations.join(','));
  expect(await rowCount(changeTable())===changesBeforeReset,'keys changed after a 401 reset');
@@ -379,23 +383,23 @@ try {
  cases.keyboard=true;
  const showHelpers=()=>raw.getByRole('switch',{name:'向用户展示协助方名单'});
  const requireInvitation=()=>raw.getByRole('switch',{name:'注册需要邀请'});
- for(const enabled of [true,false]){await showHelpers().click();expect(await showHelpers().getAttribute('aria-checked')===String(enabled),'switch did not toggle');await raw.getByRole('button',{name:/^保存开关\s*（有未保存的修改）$/}).click();await confirmWith(setup.password);await waitNotice('开关已保存。');}
+ for(const enabled of [true,false]){await showHelpers().click();expect(await showHelpers().getAttribute('aria-checked')===String(enabled),'switch did not toggle');await raw.getByRole('button',{name:/^保存访问设置\s*（有未保存的修改）$/}).click();await confirmWith(setup.password);await waitNotice('访问设置已保存。');}
  expect(await requireInvitation().getAttribute('aria-checked')==='false'&&await showHelpers().getAttribute('aria-checked')==='false','switch defaults not restored');
  checks.switches=true;
  await shot('helpers-changes');
  await openView('在线协助');
- await until(async()=>{const value=await text(raw.locator('dt',{hasText:'最近一次协助方密钥变更'}).locator('xpath=following-sibling::dd[1]'));return value&&!['—','尚无变更','未知'].includes(value)},'last key change shown');
+ await until(async()=>{const value=await text(raw.locator('dt',{hasText:'协助方密钥上次变更'}).locator('xpath=following-sibling::dd[1]'));return value&&!['—','尚无变更','未知'].includes(value)},'last key change shown');
  stage="config";
- await openView('启动与平台设置');
- const loginLimit=raw.getByLabel('每来源每分钟登录次数',{exact:true});
+ await openView('平台设置');
+ const loginLimit=raw.getByLabel('登录次数',{exact:true});
  await until(async()=>await loginLimit.inputValue()!=='','settings loaded');
  await shot('settings');
- await raw.getByRole('combobox',{name:'目标语言'}).click();
+ await raw.getByRole('combobox',{name:'界面语言'}).click();
  await raw.getByRole('option',{name:'English',exact:true}).click();
- expect((await text(raw.getByRole('combobox',{name:'目标语言'}))).includes('English'),'select value not applied');
+ expect((await text(raw.getByRole('combobox',{name:'界面语言'}))).includes('English'),'select value not applied');
  expect(await visible(raw.getByText('有未保存的修改',{exact:true})),'dirty settings not signalled');
  await button('保存设置').click();await waitNotice('设置已保存。');
- await until(async()=>(await text(raw.locator('dt',{hasText:'目标语言'}).locator('xpath=following-sibling::dd[2]'))).startsWith('English'),'persisted language shown');
+ await until(async()=>(await text(raw.locator('dt',{hasText:'界面语言'}).locator('xpath=following-sibling::dd[2]'))).startsWith('English'),'persisted language shown');
  await shot('settings-saved');
  await button('取消修改').click();await waitNotice('已重新加载设置。');
  cases.config=true;
@@ -404,7 +408,7 @@ try {
  // The synthetic fixture secret is computed locally and never logged; it is
  // masked in screenshots.
  await openView('两步验证');
- await until(async()=>(await text(raw.locator('main p[role=status]').first()))==='两步验证未开启：登录只需要密码。','TOTP off');
+ await until(async()=>(await text(raw.locator('main p[role=status]').first()))==='尚未开启，当前仅使用密码登录。','TOTP off');
  await shot('totp-off');
  await button('生成密钥').click();
  const secretBox=(label)=>raw.locator('dt',{hasText:label}).locator('xpath=following-sibling::dd[1]').locator('code');
@@ -421,7 +425,7 @@ try {
  totpStep=await afterStep(totpStep);
  await login(setup.password,totpCode(totpSecret,totpStep));
  await openView('两步验证');
- await until(async()=>(await text(raw.locator('main p[role=status]').first()))==='两步验证已开启：登录需要密码和动态码。','TOTP on');
+ await until(async()=>(await text(raw.locator('main p[role=status]').first()))==='已开启，登录时需要密码和动态码。','TOTP on');
  await shot('totp-on');
  totpStep=await afterStep(totpStep);
  await raw.getByLabel('当前密码',{exact:true}).fill(setup.password);await raw.getByLabel('动态码',{exact:true}).fill(totpCode(totpSecret,totpStep));
