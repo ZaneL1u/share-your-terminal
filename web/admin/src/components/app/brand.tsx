@@ -1,14 +1,15 @@
-import { SquareTerminalIcon } from "lucide-react"
-
 import { cn } from "@/lib/utils"
 
 export function BrandMark({ className }: { className?: string }) {
   return (
     <span
       aria-hidden="true"
-      className={cn("inline-flex size-8 shrink-0 items-center justify-center rounded-[7px] bg-primary text-primary-foreground", className)}
+      className={cn("inline-flex size-[30px] shrink-0 items-center justify-center rounded-[7px] bg-primary text-primary-foreground", className)}
     >
-      <SquareTerminalIcon className="size-[18px]" strokeWidth={1.9} />
+      <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round">
+        <path d="m4 6 6 6-6 6" />
+        <path d="M12 18h8" className="stroke-selection" />
+      </svg>
     </span>
   )
 }
@@ -18,8 +19,8 @@ export function Brand({ className }: { className?: string }) {
     <div className={cn("flex items-center gap-2.5", className)}>
       <BrandMark />
       <div className="min-w-0 leading-tight">
-        <p className="truncate text-[13.5px] font-semibold tracking-[-0.01em]">Share Your Terminal</p>
-        <p className="text-xs text-muted-foreground">平台管理</p>
+        <p className="truncate text-sm font-semibold tracking-[-0.025em]">Share Your Terminal</p>
+        {import.meta.env.DEV && <p className="mt-0.5 text-xs text-muted-foreground">模拟数据</p>}
       </div>
     </div>
   )

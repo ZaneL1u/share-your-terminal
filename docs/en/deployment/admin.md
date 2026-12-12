@@ -8,11 +8,25 @@ The login page asks for the admin password; with two-step verification enabled i
 
 | Page | Purpose |
 |---|---|
-| 在线协助 (online sessions) | Current online count and cumulative RX/TX totals, updated every 2 seconds; can be paused and resumed, and filtered by OS or display ID. The table lists display ID, target-reported OS, state, target-reported channels, relay streams and relay-observed cumulative bytes; at the bottom are the current running policy and the time of the most recent helper-key change |
-| 协助方密钥 (helper keys) | List of registered keys; add, disable, enable, delete; two access switches; the 50 most recent change records. Every change asks for the current password again in a dialog |
-| 启动与平台设置 (launch and platform settings) | Defaults for newly launched sessions (first-time authorization, target language, whether to show the target TUI, the Chinese and English authorization sentences in the consent prompt) and per-source login/registration rate limits; save, cancel, verify the local configuration, recover when the write state is unknown; a comparison of "当前生效" (currently effective) and "已保存" (saved) and a notice when a restart is required |
+| 在线协助 (online sessions) | Current online count and cumulative RX/TX totals, updated every 2 seconds; can be paused and resumed, and filtered by state and searched by display ID, OS, architecture or version. The table lists display ID, target-reported OS, state, target-reported channels, relay streams and relay-observed cumulative bytes; the last helper-key change is shown below the table. Expand 会话与隐私 (Sessions and privacy) for session duration, authorization and logging policies |
+| 协助方密钥 (helper keys) | Search registered keys by name or fingerprint and filter by enabled or disabled status. Add, disable, enable, delete; access settings; the 50 most recent change records. Every change asks for the current password again in a dialog |
+| 平台设置 (launch and platform settings) | Defaults for newly launched sessions (first-time authorization, target language, whether to show the target TUI, the Chinese and English authorization sentences in the consent prompt) and per-source login/registration rate limits; save, cancel, verify the local configuration, recover when the write state is unknown; an unsaved changes indicator, a comparison of "当前生效" (currently effective) and "已保存" (saved) and a notice when a restart is required |
 | 两步验证 (two-step verification) | Generates a one-time secret, shows it as base32 and as `otpauth://` text, and confirms enabling or disabling |
 | 修改密码 (change password) | On success returns to the login page and requires logging in again with the new password |
+
+### Find sessions that need attention
+
+In 在线协助, select **需关注** to see disconnected sessions and online sessions with unknown channel counts. Select **断开** or **通道未知** to check each group separately. The latter includes only online sessions. Disconnected sessions also show an unknown channel count but are counted only once in the combined view. A count of zero means the target reported zero channels.
+
+Expand the arrow beside the operating system to see why a channel count is unknown and read exact byte totals. Pausing updates does not imply the computer disconnected.
+
+Sessions are ordered by display ID by default, with 20 rows per page. Choose 需关注优先 to bring disconnected sessions and those with unknown channel counts to the top while keeping other sessions visible. Other options put the largest download or upload totals first. Changing the search, filter or sort returns to the first page.
+
+Combine a search term with a state filter. Both macOS and darwin match the same system. Filter counts reflect the search term, while the summary always covers all sessions. On wide screens, the bars show each session’s share of cumulative downloads (RX) and uploads (TX) separately. Select 指标说明 for details.
+
+The page shows the last successful update in local time. When updates pause or stall, channel counts appear as unknown and filters use the last reported state. Manual refresh is disabled while paused. Select 继续更新 to fetch fresh data.
+
+Each authorization sentence in 平台设置 is limited to 200 characters. If a sentence is too long, saving moves focus to that field.
 
 Any request that returns 401 goes back to the login page; logging out clears the page state. Password fields are cleared immediately after submission, the password in a dialog is cleared when the dialog closes, and the secret is cleared when leaving the two-step verification page. The password, CSRF token and TOTP secret live only in page memory and are never written to the URL, `localStorage` or `sessionStorage`. Status messages are announced in an `aria-live` region on the page. The visual design and layout of each page are described in "P10 管理后台实现" (P10 admin UI implementation) in [DESIGN.md](../../../DESIGN.md); the API is unchanged, see [Admin DTO (Chinese)](../../protocol/admin-dto.md).
 

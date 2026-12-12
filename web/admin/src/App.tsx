@@ -141,7 +141,7 @@ export function App() {
       resetLogin("已退出登录。")
     } catch {
       setLoggingOut(false)
-      if (client.signedIn) notify.error("退出请求未确认，请重试；自动更新已停止。")
+      if (client.signedIn) notify.error("无法确认是否已退出，请重试。自动更新已暂停。")
     }
   }, [client, notify, resetLogin])
 

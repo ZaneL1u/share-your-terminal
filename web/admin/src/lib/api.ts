@@ -6,13 +6,13 @@
 
 export const reasons: Record<string, string> = {
   duplicate: "该公钥已经登记，不能重复添加。",
-  invalid_key: "公钥无效：只接受一行 ssh-ed25519 或至少 3072 位的 ssh-rsa 公钥。",
-  invalid_name: "名称无效：需为 1–128 字节，不能包含控制字符或首尾空格。",
+  invalid_key: "请粘贴一行完整的 ssh-ed25519 或 ssh-rsa 公钥。RSA 至少需要 3072 位。",
+  invalid_name: "名称长度应为 1–128 字节，不能含控制字符或首尾空格。",
   limit: "协助方密钥数量已达上限，请先删除不再使用的密钥。",
   not_found: "该密钥已不存在，列表已刷新。",
-  conflict: "配置已被修改，列表已刷新，请重新操作。",
+  conflict: "配置已更改。请重新加载并检查后再试。",
   invalid: "修改未通过配置校验，未做任何更改。",
-  code_required: "已开启两步验证，请输入密码和认证器中的 6 位动态码。",
+  code_required: "已开启两步验证，请输入密码和验证器中的 6 位动态码。",
   already_enabled: "两步验证已经开启。",
   not_enabled: "两步验证尚未开启。",
   setup_expired: "待确认的密钥已失效，请重新生成。",

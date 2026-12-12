@@ -4,14 +4,14 @@ import { cn } from "@/lib/utils"
 
 // Tags use rounded.tag (4px); the optional dot is the only circle (DESIGN.md Shapes).
 const badgeVariants = cva(
-  "inline-flex h-[22px] w-fit shrink-0 items-center gap-1.5 rounded-[4px] border px-2 text-xs leading-none font-medium whitespace-nowrap",
+  "inline-flex h-[22px] w-fit shrink-0 items-center gap-1.5 rounded-md border border-transparent px-2 text-xs leading-none font-medium whitespace-nowrap",
   {
     variants: {
       tone: {
-        success: "border-[#cfe0d3] bg-[#ecf4ee] text-sidebar-accent-foreground",
-        neutral: "border-border bg-muted text-muted-foreground",
-        warning: "border-[#e8dcb8] bg-waiting-soft text-waiting",
-        danger: "border-destructive/20 bg-destructive-soft text-destructive",
+        success: "bg-[#ecf4ee] text-sidebar-accent-foreground",
+        neutral: "bg-muted text-muted-foreground",
+        warning: "bg-waiting-soft text-waiting",
+        danger: "bg-destructive-soft text-destructive",
       },
     },
     defaultVariants: { tone: "neutral" },

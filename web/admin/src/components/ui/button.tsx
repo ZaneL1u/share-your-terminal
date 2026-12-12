@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils"
 // Admin buttons (DESIGN.md button-primary / transparent bordered buttons).
 // Focus: 2px accent outline (focus-ring utility in index.css).
 const buttonVariants = cva(
-  "group/button focus-ring inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-[6px] border border-transparent text-[13px] leading-none font-medium whitespace-nowrap transition-colors duration-150 select-none disabled:pointer-events-none disabled:cursor-default disabled:opacity-48 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "group/button focus-ring inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-[7px] border border-transparent text-[13px] leading-none font-medium whitespace-nowrap transition-colors duration-150 active:brightness-95 select-none disabled:pointer-events-none disabled:cursor-default disabled:opacity-48 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {

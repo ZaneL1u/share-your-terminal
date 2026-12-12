@@ -1,4 +1,4 @@
-import { CheckIcon, CopyIcon, ShieldCheckIcon, ShieldOffIcon } from "lucide-react"
+import { CheckIcon, CopyIcon } from "lucide-react"
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react"
 
 import { useApp } from "@/app/context"
@@ -6,7 +6,6 @@ import { usePending, useResource } from "@/app/hooks"
 import { Field } from "@/components/app/field"
 import { PageHeader } from "@/components/app/page-header"
 import { PasswordInput } from "@/components/app/password-input"
-import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
@@ -115,7 +114,7 @@ export function TotpPage({ onCodeRequired }: { onCodeRequired: (value: boolean) 
     try {
       const data = await client.request<TotpSetup>("/api/totp/setup", "POST", {})
       setSetup(data)
-      notify("新密钥只显示这一次。添加到认证器后，输入当前密码和动态码确认开启。")
+      notify("新密钥只显示这一次。添加到验证器后，输入当前密码和动态码确认开启。")
     } catch (error) {
       if (!isAbort(error)) notify.error(errorMessage(error))
       if (errorReason(error) === "already_enabled") {
@@ -171,57 +170,34 @@ export function TotpPage({ onCodeRequired }: { onCodeRequired: (value: boolean) 
     void runDisable(() => change("/api/totp/disable", current, code, "两步验证已关闭，请重新登录。", false))
   }
 
-  const stateText = totp ? (totp.degraded ? degradedText : totp.enabled ? "两步验证已开启：登录需要密码和动态码。" : "两步验证未开启：登录只需要密码。") : "正在加载…"
+  const stateText = totp ? (totp.degraded ? degradedText : totp.enabled ? "已开启，登录时需要密码和动态码。" : "尚未开启，当前仅使用密码登录。") : "正在加载…"
 
   return (
     <>
       <PageHeader
         title="两步验证"
-        description="可选。开启后登录需要管理员密码和认证器生成的 6 位动态码（TOTP，30 秒一换）。开启或关闭后所有后台登录失效，请重新登录。"
+        description="开启后，登录时还需要输入验证器生成的 6 位动态码。动态码每 30 秒更新一次。"
       />
 
       {degraded && <DegradedAlert />}
-
-      <Card className="mb-6">
-        <div className="flex flex-wrap items-center gap-4 px-5 py-4">
-          <span
-            aria-hidden="true"
-            className={cn(
-              "inline-flex size-10 shrink-0 items-center justify-center rounded-[8px] border",
-              totp?.enabled ? "border-[#cfe0d3] bg-[#ecf4ee] text-primary" : "border-border bg-muted text-muted-foreground"
-            )}
-          >
-            {totp?.enabled ? <ShieldCheckIcon className="size-5" /> : <ShieldOffIcon className="size-5" />}
-          </span>
-          <div className="min-w-0 flex-1">
-            <div className="flex flex-wrap items-center gap-2">
-              <h2 className="text-[15px] font-semibold">两步验证状态</h2>
-              {totp && (
-                <Badge tone={totp.enabled ? "success" : "neutral"} dot>
-                  {totp.enabled ? "已开启" : "未开启"}
-                </Badge>
-              )}
-            </div>
-            <p role="status" className="mt-0.5 text-[13px] text-muted-foreground">
-              {stateText}
-            </p>
-          </div>
-        </div>
-      </Card>
+      <p role="status" className="mb-4 flex items-center gap-2 text-sm">
+        <span aria-hidden="true" className={cn("size-2 rounded-full", totp?.enabled ? "bg-primary" : "bg-muted-foreground")} />
+        {stateText}
+      </p>
 
       {totp && !totp.enabled && (
-        <Card>
+        <Card className="max-w-[720px]">
           <CardHeader>
             <div>
               <CardTitle>开启两步验证</CardTitle>
               <CardDescription>
-                点击“生成密钥”后，平台只显示一次新密钥。请把它添加到认证器，再输入当前密码和认证器显示的动态码完成开启。未完成的密钥 10 分钟后失效，且不会保存。
+                新密钥只显示一次，10 分钟内有效。开启后，所有设备都需要重新登录。
               </CardDescription>
             </div>
           </CardHeader>
           <CardContent className="pt-1">
             <ol className="max-w-[640px]">
-              <Step index={1} title="生成密钥" active={!setup} done={Boolean(setup)}>
+              <Step index={1} title="获取密钥" active={!setup} done={Boolean(setup)}>
                 {setup ? (
                   <p className="text-[13px] text-muted-foreground">已生成新密钥，离开此页面后不再显示。</p>
                 ) : (
@@ -230,17 +206,17 @@ export function TotpPage({ onCodeRequired }: { onCodeRequired: (value: boolean) 
                   </Button>
                 )}
               </Step>
-              <Step index={2} title="添加到认证器" active={Boolean(setup)}>
+              <Step index={2} title="添加到验证器" active={Boolean(setup)}>
                 {setup ? (
                   <>
-                    <p className="mb-3 text-[13px] leading-relaxed text-muted-foreground">在认证器中手动输入密钥，或复制下面的 otpauth 文本。离开此页面后不再显示。</p>
+                    <p className="mb-3 text-[13px] leading-relaxed text-muted-foreground">输入下方密钥，或导入 otpauth 文本。</p>
                     <dl className="grid gap-3">
                       <SecretBox label="密钥（base32）" value={setup.secret} copyLabel="复制密钥" />
                       <SecretBox label="otpauth 文本" value={setup.otpauth_uri} copyLabel="复制 otpauth 文本" />
                     </dl>
                   </>
                 ) : (
-                  <p className="text-[13px] text-muted-foreground">生成密钥后在这里显示 base32 密钥和 otpauth 文本。</p>
+                  <p className="text-[13px] text-muted-foreground">打开验证器，选择手动添加账号。</p>
                 )}
               </Step>
               <Step index={3} title="确认开启" active={Boolean(setup)} last>
@@ -279,7 +255,7 @@ export function TotpPage({ onCodeRequired }: { onCodeRequired: (value: boolean) 
                     </div>
                   </form>
                 ) : (
-                  <p className="text-[13px] text-muted-foreground">输入当前密码和认证器显示的 6 位动态码。</p>
+                  <p className="text-[13px] text-muted-foreground">输入当前密码和验证器显示的 6 位动态码。</p>
                 )}
               </Step>
             </ol>
@@ -294,7 +270,7 @@ export function TotpPage({ onCodeRequired }: { onCodeRequired: (value: boolean) 
               <div>
                 <CardTitle>关闭两步验证</CardTitle>
                 <CardDescription>
-                  关闭需要当前密码和一个有效动态码。丢失认证器时，请在平台本机执行 <code className="rounded-[4px] bg-muted px-1 py-px font-mono text-[12px] text-foreground">syt-server admin reset</code>，它会重设密码并同时关闭两步验证。
+                  关闭后，所有设备都需要重新登录后台。若无法使用验证器，请在服务器上运行 <code className="rounded-[4px] bg-muted px-1 py-px font-mono text-[12px] text-foreground">syt-server admin reset</code>。这会重置密码并关闭两步验证。
                 </CardDescription>
               </div>
             </CardHeader>

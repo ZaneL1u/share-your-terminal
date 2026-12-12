@@ -43,7 +43,7 @@ export function NoticeRegion({ notice, onDismiss }: { notice: Notice | null; onD
           <button
             type="button"
             onClick={onDismiss}
-            className="focus-ring -my-0.5 inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-[4px] text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+            className="focus-ring -my-0.5 inline-flex size-6 shrink-0 max-nav:size-11 max-nav:-my-3 cursor-pointer items-center justify-center rounded-[4px] text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
           >
             <XIcon aria-hidden="true" className="size-3.5" />
             <span className="sr-only">关闭提示</span>

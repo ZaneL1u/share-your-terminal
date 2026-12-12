@@ -8,12 +8,14 @@ export function Field({
   id,
   label,
   hint,
+  error,
   children,
   className,
 }: {
   id: string
   label: ReactNode
   hint?: ReactNode
+  error?: string
   children: ReactNode
   className?: string
 }) {
@@ -21,6 +23,11 @@ export function Field({
     <div className={cn("grid gap-1.5", className)}>
       <Label htmlFor={id}>{label}</Label>
       {children}
+      {error && (
+        <p id={`${id}-error`} role="alert" className="text-[13px] text-destructive">
+          {error}
+        </p>
+      )}
       {hint && (
         <p id={`${id}-hint`} className="text-xs leading-relaxed text-muted-foreground">
           {hint}
