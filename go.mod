@@ -1,6 +1,6 @@
 module github.com/ZaneL1u/share-your-terminal
 
-go 1.26.11
+go 1.26.12
 
 require (
 	github.com/coder/websocket v1.8.15
@@ -12,7 +12,7 @@ require (
 
 require (
 	github.com/creack/pty v1.1.24
-	github.com/pkg/sftp v1.13.11
+	github.com/pkg/sftp v1.13.13
 )
 
 require (

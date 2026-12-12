@@ -8,12 +8,12 @@ import (
 )
 
 func TestSourcePatchDirective(t *testing.T) {
-	for _, text := range []string{"", "go 1.26\n", "go 1.26.11 extra\n", "go 1.26.11\ngo 1.26.11\n", "go go1.26.11\n"} {
+	for _, text := range []string{"", "go 1.26\n", "go 1.26.12 extra\n", "go 1.26.12\ngo 1.26.12\n", "go go1.26.12\n"} {
 		if _, err := ParseVersion([]byte(text)); err == nil {
 			t.Fatal("ambiguous or non-patch directive accepted")
 		}
 	}
-	if got, err := ParseVersion([]byte("module synthetic.invalid\n\ngo 1.26.11\n")); err != nil || got != "1.26.11" {
+	if got, err := ParseVersion([]byte("module synthetic.invalid\n\ngo 1.26.12\n")); err != nil || got != "1.26.12" {
 		t.Fatal(got, err)
 	}
 }
@@ -30,7 +30,7 @@ func TestExactActualVersion(t *testing.T) {
 }
 
 func TestLaunchersFollowAuthoritativeSource(t *testing.T) {
-	if Version() != "1.26.11" {
+	if Version() != "1.26.12" {
 		t.Fatal("security patch source changed")
 	}
 	root := filepath.Join("..", "..")

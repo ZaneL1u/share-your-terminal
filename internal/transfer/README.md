@@ -6,13 +6,12 @@ P02 factories remain inert. File-only policy does not construct a process runner
 SFTP reports only its protocol operations; arbitrary shell/mmap access is outside
 this coverage. No operation/path/payload is sent to platform management.
 
-The maintained protocol implementation is `github.com/pkg/sftp v1.13.11`, tagged
-commit `fc82c354c0d87349411e30a08bef297c9f132105` (BSD-2-Clause), plus
-`github.com/kr/fs v0.1.0` (BSD-3-Clause). Its tagged release fixes unchecked extended
-attribute allocation. Its Go 1.25 minimum and older x/crypto/x/sys requirements are
-compatible with the retained Go 1.26.6 and existing newer x modules. Tagged source,
-release and pkg.go.dev documentation were reviewed before integration. Actual
-asset size/dependency and vulnerability gate results belong to the worker receipt.
+The protocol implementation is `github.com/pkg/sftp v1.13.13` (BSD-2-Clause),
+tagged at `538203abc5a61582cf2d70bac68bd27bbbfa24fe`, with
+`github.com/kr/fs v0.1.0` (BSD-3-Clause). This release fixes
+[GO-2026-7077](https://pkg.go.dev/vuln/GO-2026-7077).
+The module requires Go 1.25 or newer and works with the existing x/crypto
+and x/sys pins.
 
 The owned fixed receive buffer admits packets up to 73728 bytes and validates
 length/resource-bearing fields before the library allocates. Reads and writes are
