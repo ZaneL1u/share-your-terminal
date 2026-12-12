@@ -112,6 +112,7 @@ async function privateScan() {
 const fetchText=(url,options={})=>raw.evaluate(async({url,options})=>{const response=await fetch(url,options);return {ok:response.ok,status:response.status,body:await response.text()}},{url,options});
 const readClipboard=()=>raw.evaluate(()=>navigator.clipboard.readText());
 const sessionsTable=()=>raw.getByRole('table',{name:'协助会话状态表格'});
+const statusFilter=(prefix)=>raw.getByRole('group',{name:'按状态筛选'}).getByRole('button',{name:new RegExp('^'+prefix)});
 const sessionRows=()=>sessionsTable().locator('tbody').getByRole('row');
 const sessionCell=(index)=>sessionRows().first().getByRole('cell').nth(index);
 const helperTable=()=>raw.getByRole('table',{name:'协助方密钥表格'});
@@ -232,14 +233,30 @@ try {
  await until(async()=>{const value=await bytes().getAttribute('aria-label');return value&&!value.includes('RX 0 B')&&!value.includes('TX 0 B')},'traffic counters',12000);cases.traffic=true;
  stage="stale-status";
  await until(async()=>await text(sessionCell(2))==='未知','stale channels',10000);cases.stale=true;
+ stage="session-filters";
+ const search=raw.getByLabel('筛选系统或展示编号');
+ await statusFilter('通道未知').click();
+ expect(await sessionRows().count()===1,'missing online session with unknown channels');
+ await search.fill('no-such-display');
+ expect(await sessionRows().count()===0&&await text(statCard('当前在线'))==='1','filter changed summary or retained row');
+ await button('清除筛选').click();
+ expect(await search.inputValue()===''&&await statusFilter('全部').getAttribute('aria-pressed')==='true','reset left filters applied');
+ await statusFilter('需关注').click();
+ expect(await sessionRows().count()===1,'attention missed unknown channels');
  stage="disconnect";
  await control("/disconnect");await until(async()=>await text(sessionCell(1))==='断开','disconnected state',12000);
+ expect(/通道未知\s*0$/.test(await text(statusFilter('通道未知')))&&/断开\s*1$/.test(await text(statusFilter('断开'))),'offline counted as online with unknown channels');
+ await statusFilter('断开').click();
+ expect(await sessionRows().count()===1,'disconnect filter lost row');
+ await statusFilter('全部').click();
  stage="reconnect";
  await control("/reconnect");await until(async()=>await text(sessionCell(1))==='在线','reconnected state',12000);cases.reconnect=true;
  stage="privacy";
  await privateScan();
+ const beforePause=await text(statusFilter('需关注'));
  await button('暂停更新').click();
  await until(async()=>await visible(button('继续更新')),'paused');
+ expect(await button('刷新状态').isDisabled()&&await text(statusFilter('需关注'))===beforePause,'pause allowed refresh or changed classification');
  await shot('sessions-active');
  stage="mobile-layout";
  // <=540px: the session table becomes labelled field blocks with no
@@ -296,6 +313,16 @@ try {
  await until(async()=>await rowCount(helperTable())===baseKeys+1&&await rowCount(changeTable())===baseChanges+1,'helper added');
  expect(await raw.getByLabel('名称',{exact:true}).inputValue()===''&&await raw.getByLabel('SSH 公钥（一行）',{exact:true}).inputValue()==='','add form not cleared');
  const syntheticRow=()=>helperTable().locator('tbody').getByRole('row').filter({hasText:syntheticName});
+ const keySearch=raw.getByLabel('搜索名称或公钥指纹');
+ await keySearch.fill(syntheticName.toUpperCase());
+ expect(await rowCount(helperTable())===1,'name filter failed');
+ await keySearch.fill(await text(syntheticRow().getByRole('cell').nth(1)));
+ await statusFilter('已停用').click();
+ expect(await rowCount(helperTable())===0,'disabled filter includes an enabled key');
+ await statusFilter('已启用').click();
+ expect(await syntheticRow().count()===1,'fingerprint and status filter failed');
+ await keySearch.clear();
+ await statusFilter('全部').click();
  // Esc cancels the dialog, changes nothing and drops the typed password.
  await button('停用',syntheticRow()).click();
  const dialogPassword=confirmDialog().getByLabel('当前密码',{exact:true});
@@ -366,6 +393,7 @@ try {
  await raw.getByRole('combobox',{name:'目标语言'}).click();
  await raw.getByRole('option',{name:'English',exact:true}).click();
  expect((await text(raw.getByRole('combobox',{name:'目标语言'}))).includes('English'),'select value not applied');
+ expect(await visible(raw.getByText('有未保存的修改',{exact:true})),'dirty settings not signalled');
  await button('保存设置').click();await waitNotice('设置已保存。');
  await until(async()=>(await text(raw.locator('dt',{hasText:'目标语言'}).locator('xpath=following-sibling::dd[2]'))).startsWith('English'),'persisted language shown');
  await shot('settings-saved');

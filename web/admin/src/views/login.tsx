@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react"
 
 import { useApp } from "@/app/context"
 import { usePending } from "@/app/hooks"
-import { BrandMark } from "@/components/app/brand"
+import { Brand } from "@/components/app/brand"
 import { Field } from "@/components/app/field"
 import { PasswordInput } from "@/components/app/password-input"
 import { Button } from "@/components/ui/button"
@@ -68,16 +68,10 @@ export function LoginPage({
 
   return (
     <div className="flex min-h-svh flex-col items-center justify-center px-4 py-10">
-      <main id="main" className="w-full max-w-[400px]">
-        <section aria-labelledby="login-title" className="rounded-[8px] border border-border bg-card px-6 pt-7 pb-6 xs:px-8 xs:pt-8 xs:pb-7">
-          <div className="mb-6 flex items-center gap-2.5">
-            <BrandMark />
-            <div className="leading-tight">
-              <p className="text-[13.5px] font-semibold tracking-[-0.01em]">Share Your Terminal</p>
-              <p className="text-xs text-muted-foreground">平台管理</p>
-            </div>
-          </div>
-          <h1 id="login-title" className="text-[22px] leading-tight font-semibold tracking-[-0.03em]">
+      <main id="main" className="w-full max-w-[416px]">
+        <section aria-labelledby="login-title" className="rounded-[8px] border border-border bg-card px-6 pt-7 pb-6 xs:px-8 xs:pt-8 xs:pb-8">
+          <Brand className="mb-7 border-b pb-6" />
+          <h1 id="login-title" className="text-2xl leading-tight font-semibold tracking-[-0.03em]">
             登录管理后台
           </h1>
           <p className="mt-1.5 text-[13px] leading-relaxed text-muted-foreground">首次登录请在平台本机领取一次性密码。</p>

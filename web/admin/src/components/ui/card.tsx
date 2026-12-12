@@ -26,7 +26,7 @@ function CardTitle({ className, ...props }: React.ComponentProps<"h2">) {
   return (
     <h2
       data-slot="card-title"
-      className={cn("text-[15px] leading-snug font-semibold tracking-[-0.01em]", className)}
+      className={cn("text-base leading-snug font-semibold tracking-[-0.01em]", className)}
       {...props}
     />
   )

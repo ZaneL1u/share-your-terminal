@@ -79,8 +79,8 @@ function createState() {
     totpEnabled: false,
     totpPending: null as null | { secret: string; expires: number },
     degraded: false,
-    launch: { consent: "prompt", language: "auto", show_tui: true },
-    effective: { consent: "prompt", language: "auto", show_tui: true },
+    launch: { consent: "prompt", language: "auto", show_tui: true, notice_zh: "", notice_en: "" },
+    effective: { consent: "prompt", language: "auto", show_tui: true, notice_zh: "", notice_en: "" },
     loginLimit: 30,
     registrationLimit: 30,
     requireInvitation: false,
@@ -226,7 +226,9 @@ export function mockApiPlugin(): Plugin {
         if ((consent !== "prompt" && consent !== "skip") || !["auto", "zh-CN", "en"].includes(language as string) || typeof showTUI !== "boolean" || !limit(login) || !limit(registration)) {
           return refused(res, 400)
         }
-        s.launch = { consent, language: language as string, show_tui: showTUI }
+        const zh = body?.notice_zh, en = body?.notice_en
+        if (typeof zh !== "string" || typeof en !== "string") return refused(res, 400)
+        s.launch = { consent, language: language as string, show_tui: showTUI, notice_zh: zh, notice_en: en }
         s.loginLimit = login as number
         s.registrationLimit = registration as number
         s.revision += 1

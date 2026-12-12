@@ -142,6 +142,12 @@ export function SettingsPage() {
     }
   }
 
+  const dirty = config && (
+    consent !== config.persisted.consent || language !== config.persisted.language ||
+    showTui !== config.persisted.show_tui || noticeZh !== config.persisted.notice_zh ||
+    noticeEn !== config.persisted.notice_en || Number(loginLimit) !== config.login_limit ||
+    Number(registrationLimit) !== config.registration_limit
+  )
   const restart = config ? config.restart_required.length > 0 : false
   const rows: { key: keyof typeof describe; label: string }[] = [
     { key: "consent", label: "首次授权" },
@@ -157,7 +163,7 @@ export function SettingsPage() {
 
       {degraded && <DegradedAlert />}
 
-      <div className="grid items-start gap-6 nav:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]">
+      <div className="grid items-start gap-6 min-[1120px]:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]">
         <Card>
           <form onSubmit={save}>
             <CardHeader>
@@ -165,13 +171,13 @@ export function SettingsPage() {
                 <CardTitle>平台设置</CardTitle>
                 <CardDescription>保存后写入平台配置；部分设置需要重启后才生效。</CardDescription>
               </div>
-              <Badge role="status" tone={degraded ? "danger" : "success"} dot>
-                {degraded ? "已冻结写入" : "配置可写"}
+              <Badge role="status" tone={degraded ? "danger" : !config ? "neutral" : dirty ? "warning" : "success"} dot>
+                {degraded ? "已冻结写入" : !config ? "待加载" : dirty ? "有未保存的修改" : "配置可写"}
               </Badge>
             </CardHeader>
             <CardContent className="grid gap-6">
               <fieldset className="grid gap-4">
-                <legend className="mb-3 text-xs font-medium tracking-wide text-muted-foreground">新启动的默认设置</legend>
+                <legend className="mb-3 text-sm font-semibold text-primary">新启动的默认设置</legend>
                 <div className="grid gap-4 xs:grid-cols-2">
                   <SelectField id="consent" label="首次授权" items={consentItems} value={consent} onChange={setConsent} />
                   <SelectField id="language" label="目标语言" items={languageItems} value={language} onChange={setLanguage} />
@@ -182,7 +188,7 @@ export function SettingsPage() {
               </fieldset>
               <div className="border-t border-border pt-5">
               <fieldset className="grid gap-4">
-                <legend className="mb-3 text-xs font-medium tracking-wide text-muted-foreground">同意提示中的授权说明</legend>
+                <legend className="mb-3 text-sm font-semibold text-primary">同意提示中的授权说明</legend>
                 <p className="-mt-1 text-xs text-muted-foreground">
                   显示在被控端“安全提示”第一行之后，说明本次授权给谁、做什么。留空时显示“本次仅授权 平台域名 进行远程协助”。只写一句，不超过 {NOTICE_MAX} 字。
                 </p>
@@ -208,7 +214,7 @@ export function SettingsPage() {
               </div>
               <div className="border-t border-border pt-5">
               <fieldset className="grid gap-4">
-                <legend className="mb-3 text-xs font-medium tracking-wide text-muted-foreground">速率上限</legend>
+                <legend className="mb-3 text-sm font-semibold text-primary">速率上限</legend>
                 <div className="grid gap-4 xs:grid-cols-2">
                   <Field id="login-limit" label="每来源每分钟登录次数">
                     <Input
@@ -293,7 +299,7 @@ export function SettingsPage() {
                     return (
                       <div
                         key={key}
-                        className={cn("grid grid-cols-[minmax(0,0.9fr)_minmax(0,1fr)_minmax(0,1fr)] items-baseline gap-3 border-t border-border px-5 py-3 text-[13px] first:border-t-0", differs && "bg-waiting-soft/60")}
+                        className={cn("grid grid-cols-[minmax(0,0.9fr)_minmax(0,1fr)_minmax(0,1fr)] items-baseline gap-3 wrap-anywhere border-t border-border px-5 py-3 text-[13px] first:border-t-0", differs && "bg-waiting-soft/60")}
                       >
                         <dt className="text-muted-foreground">{label}</dt>
                         <dd>{describe[key](config.effective)}</dd>

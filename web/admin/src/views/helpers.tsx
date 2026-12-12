@@ -5,6 +5,7 @@ import { useApp } from "@/app/context"
 import { usePending, useResource } from "@/app/hooks"
 import { EmptyState } from "@/components/app/empty-state"
 import { Field, SettingRow } from "@/components/app/field"
+import { ListFilters, NoMatches } from "@/components/app/list-filters"
 import { PageHeader } from "@/components/app/page-header"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -38,7 +39,11 @@ function Fingerprint({ value }: { value: string }) {
   )
 }
 
+const filters = ["全部", "已启用", "已停用"] as const
+
 export function HelpersPage() {
+  const [selected, setSelected] = useState<(typeof filters)[number]>("全部")
+  const [query, setQuery] = useState("")
   const { client, notify, confirmPassword } = useApp()
   const { data: helpers, setData: setHelpers, load } = useResource<HelpersView>("/api/helpers")
   const [name, setName] = useState("")
@@ -58,6 +63,13 @@ export function HelpersPage() {
 
   const degraded = helpers?.degraded ?? false
   const enabledCount = helpers?.helpers.filter((helper) => helper.enabled).length ?? 0
+
+  const needle = query.trim().toLowerCase()
+  const searched = (helpers?.helpers ?? []).filter((helper) =>
+    [helper.name, helper.fingerprint].some((value) => value.toLowerCase().includes(needle))
+  )
+  const matches = (helper: HelperKey, status: typeof selected) => status === "全部" || helper.enabled === (status === "已启用")
+  const visible = searched.filter((helper) => matches(helper, selected))
 
   async function mutate(text: string, method: "POST" | "PATCH" | "DELETE", path: string, body: Record<string, unknown>, done: string, destructive = false) {
     if (!helpers || helpers.degraded) {
@@ -125,6 +137,8 @@ export function HelpersPage() {
       if (await mutate(`添加「${trimmedName}」的公钥。添加后该密钥即可连接新的会话。`, "POST", "/api/helpers", { name: trimmedName, public_key: key }, "协助方密钥已添加。")) {
         setName("")
         setPublicKey("")
+        setSelected("全部")
+        setQuery("")
       }
     })
   }
@@ -151,7 +165,7 @@ export function HelpersPage() {
     <>
       <PageHeader
         title="协助方密钥"
-        description="只有这里登记并启用的 SSH 公钥可以连接用户的电脑。平台只保存公钥，不接触私钥。停用或删除后立即断开该密钥的现有连接。每次修改都需要输入当前密码。"
+        description="只有已启用的 SSH 公钥可以连接。停用或删除密钥会立即断开它的现有连接。"
         actions={
           <Button type="button" variant="outline" onClick={() => void refresh()}>
             <RefreshCwIcon aria-hidden="true" />
@@ -163,29 +177,24 @@ export function HelpersPage() {
       {degraded && <DegradedAlert />}
 
       <Card className="overflow-hidden">
-        <CardHeader className="items-center">
-          <div>
-            <CardTitle>已登记的密钥</CardTitle>
-            <p role="status" className="mt-1 text-[13px] text-muted-foreground">
-              {helpers ? (degraded ? degradedText : `已登记 ${helpers.helpers.length} 个密钥，其中 ${enabledCount} 个启用。`) : "正在加载…"}
-            </p>
-          </div>
-          {helpers && (
-            <div className="flex gap-2">
-              <Badge tone="neutral">
-                已登记 <span className="font-mono tnum">{helpers.helpers.length}</span> 个
-              </Badge>
-              <Badge tone="success" dot>
-                启用 <span className="font-mono tnum">{enabledCount}</span> 个
-              </Badge>
-            </div>
-          )}
-        </CardHeader>
-        <div className="border-t border-border">
+        <p role="status" className={helpers ? "sr-only" : "px-5 pt-4 text-muted-foreground"}>
+          {helpers ? (degraded ? degradedText : `已登记 ${helpers.helpers.length} 个密钥，其中 ${enabledCount} 个启用。`) : "正在加载…"}
+        </p>
+        <ListFilters
+          label="搜索名称或公钥指纹"
+          options={filters.map((value) => ({ value, count: helpers ? searched.filter((helper) => matches(helper, value)).length : null }))}
+          selected={selected}
+          onSelect={setSelected}
+          query={query}
+          onQuery={setQuery}
+        />
+        <div>
           {helpers && helpers.helpers.length === 0 ? (
             <EmptyState icon={KeyRoundIcon} title="尚未登记协助方密钥">
               添加后，协助方即可用自己的 ssh 连接用户分享的会话。
             </EmptyState>
+          ) : helpers && !visible.length ? (
+            <NoMatches title="没有匹配的密钥" onReset={() => { setSelected("全部"); setQuery("") }} />
           ) : (
             helpers && (
               <Table aria-label="协助方密钥表格">
@@ -199,7 +208,7 @@ export function HelpersPage() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {helpers.helpers.map((helper) => (
+                  {visible.map((helper) => (
                     <TableRow key={helper.fingerprint}>
                       <TableCell label="名称" className="font-medium">
                         <span className="block max-w-[22ch] truncate max-xs:max-w-none max-xs:whitespace-normal" title={helper.name}>
@@ -220,7 +229,7 @@ export function HelpersPage() {
                           </Badge>
                         )}
                       </TableCell>
-                      <TableCell label="添加时间" className="font-mono text-[12.5px] whitespace-nowrap text-muted-foreground tnum">
+                      <TableCell label="添加时间" className="font-mono text-[12.5px] whitespace-nowrap text-muted-foreground tnum max-xs:whitespace-normal">
                         {formatTime(helper.added_at)}
                       </TableCell>
                       <TableCell label="操作" span className="text-right max-xs:text-left">
@@ -243,13 +252,13 @@ export function HelpersPage() {
         </div>
       </Card>
 
-      <div className="mt-6 grid gap-6 nav:grid-cols-2">
+      <div className="mt-6 grid gap-6 min-[1060px]:grid-cols-2">
         <Card>
           <form onSubmit={addKey} className="flex h-full flex-col">
             <CardHeader>
               <div>
                 <CardTitle>添加协助方密钥</CardTitle>
-                <CardDescription>只接受 ssh-ed25519 或至少 3072 位的 ssh-rsa 公钥，例如 ~/.ssh/id_ed25519.pub 的内容。同一公钥不能重复登记。</CardDescription>
+                <CardDescription>平台只保存公钥，不接触私钥。只接受 ssh-ed25519 或至少 3072 位的 ssh-rsa 公钥，例如 ~/.ssh/id_ed25519.pub 的内容。同一公钥不能重复登记。每次修改都需要输入当前密码。</CardDescription>
               </div>
             </CardHeader>
             <CardContent className="grid flex-1 content-start gap-4">
@@ -354,10 +363,10 @@ export function HelpersPage() {
                 <TableBody>
                   {helpers.key_changes.map((change, index) => (
                     <TableRow key={`${change.time}-${change.fingerprint}-${index}`}>
-                      <TableCell label="时间" className="w-[200px] font-mono text-[12.5px] whitespace-nowrap text-muted-foreground tnum">
+                      <TableCell label="时间" className="xs:w-[200px] font-mono text-[12.5px] whitespace-nowrap text-muted-foreground tnum max-xs:whitespace-normal">
                         {formatTime(change.time)}
                       </TableCell>
-                      <TableCell label="动作" className="w-[120px]">
+                      <TableCell label="动作" className="xs:w-[120px]">
                         <Badge tone={change.action === "delete" ? "danger" : change.action === "disable" ? "warning" : change.action === "add" ? "success" : "neutral"}>
                           {actions[change.action] || "未知"}
                         </Badge>

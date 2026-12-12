@@ -1,7 +1,7 @@
 import * as React from "react"
 import { cn } from "@/lib/utils"
 
-// Tables reflow into labelled two-column field blocks at <=540px through the
+// Tables reflow into labelled field blocks at <=540px through the
 // .stack-table rules in index.css; each cell carries its column label in
 // data-label.
 function Table({ className, stack = true, ...props }: React.ComponentProps<"table"> & { stack?: boolean }) {
@@ -40,7 +40,7 @@ function TableHead({ className, ...props }: React.ComponentProps<"th">) {
       data-slot="table-head"
       scope="col"
       className={cn(
-        "h-9 border-b border-border px-4 text-left align-middle text-xs font-medium whitespace-nowrap text-muted-foreground",
+        "h-10 border-b border-border px-4 min-[1120px]:px-5 text-left align-middle text-xs font-medium whitespace-nowrap text-muted-foreground",
         className
       )}
       {...props}
@@ -59,7 +59,7 @@ function TableCell({
       data-slot="table-cell"
       data-label={label}
       data-span={span ? "2" : undefined}
-      className={cn("px-4 py-3 align-middle", className)}
+      className={cn("px-4 min-[1120px]:px-5 py-3.5 align-middle", className)}
       {...props}
     />
   )

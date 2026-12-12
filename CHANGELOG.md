@@ -8,9 +8,13 @@ Versions are recorded by the release candidate tooling (`syt version`, `syt-serv
 
 ### Added
 
+- The admin dashboard now groups disconnected sessions and online sessions with unknown channel counts under 需关注. Search sessions or helper keys alongside status filters, compare traffic shares on wide screens and see unsaved platform settings.
+
 - CodeQL code scanning for Go, TypeScript and the GitHub Actions workflows on every pull request, on `main` and weekly; `main` is protected by required checks. Dependabot security updates and secret scanning with push protection are enabled.
 
 ### Fixed
+
+- The admin dashboard shows when data last arrived and disables manual refresh while paused. Pausing keeps the last reported classification without flagging every session for attention.
 
 - On the hosted Intel macOS runner the 1 GiB two-way SFTP transfer runs in its own step with a 20-minute limit; inside the race suite it could push the integration package past its 10-minute budget.
 
