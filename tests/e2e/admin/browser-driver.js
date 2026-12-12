@@ -182,7 +182,7 @@ try {
   await page.cdp("Page.bringToFront");
   // A wrong password is rejected and the field is empty right after submit.
   await page.fill(await field("管理员密码"),"synthetic-wrong-password-012345"); await page.press(await field("管理员密码"),"Enter");
-  await waitNotice("密码不正确，请重新输入。");
+  await page.waitForFunction(() => document.querySelector('main [role="alert"]')?.textContent==="密码不正确，请重新输入。",undefined,{timeout:10000});
   expect(await page.evaluate(()=>window.__p10q.value("管理员密码"))==="","login password not cleared after submit");
   await page.fill(await field("管理员密码"),setup.password); await page.press(await field("管理员密码"),"Enter");
   await waitHeading("在线协助"); await page.waitForFunction(() => window.__p10q.stat("当前在线") === "0",undefined,{timeout:10000}); cases.login = true;
@@ -320,7 +320,7 @@ try {
   stage="password";
   await openView("修改密码");
   await page.fill(await field("当前密码"),setup.password);await page.fill(await field("新密码"),"synthetic-replacement-password-012345");await page.fill(await field("确认新密码"),"synthetic-mismatch-password-012345");
-  await page.click(role("button","保存密码"),{label:"submit mismatched passwords"});await waitNotice("两次密码不一致，请重新输入。");
+  await page.click(role("button","保存密码"),{label:"submit mismatched passwords"});await page.waitForFunction(() => document.querySelector('main [role="alert"]')?.textContent==="两次密码不一致，请重新输入。",undefined,{timeout:10000});
   expect(await page.evaluate(()=>["当前密码","新密码","确认新密码"].every(label=>window.__p10q.value(label)==="")),"password fields not cleared after submit");
   await page.fill(await field("当前密码"),setup.password);await page.fill(await field("新密码"),"synthetic-replacement-password-012345");await page.fill(await field("确认新密码"),"synthetic-replacement-password-012345");
   await page.click(role("button","保存密码"),{label:"change fixture password"});await waitHeading("登录管理后台");await waitNotice("密码已修改，请重新登录。");cases.password=true;

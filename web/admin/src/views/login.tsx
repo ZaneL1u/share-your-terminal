@@ -20,6 +20,7 @@ export function LoginPage({
   onSignedIn: (csrf: string) => void
 }) {
   const { client } = useApp()
+  const [error, setError] = useState("")
   const [password, setPassword] = useState("")
   const [code, setCode] = useState("")
   const [pending, run] = usePending()
@@ -40,6 +41,7 @@ export function LoginPage({
     const typed = password
     const askCode = codeRequired
     const typedCode = code.trim()
+    setError("")
     setPassword("")
     setCode("")
     void run(async () => {
@@ -57,8 +59,11 @@ export function LoginPage({
           setCodeRequired(true)
           setPassword(typed)
           setFocusCode((n) => n + 1)
+          return
         } else if (errorStatus(error) === 401) {
-          throw new Error(askCode ? "密码或动态码不正确，请重新输入。" : "密码不正确，请重新输入。")
+          setError(askCode ? "密码或动态码不正确，请重新输入。" : "密码不正确，请重新输入。")
+          passwordRef.current?.focus()
+          return
         }
         throw error
       }
@@ -77,15 +82,17 @@ export function LoginPage({
           <p className="mt-1.5 text-[13px] leading-relaxed text-muted-foreground">首次登录请在服务器上领取初始密码。</p>
 
           <form className="mt-6 grid gap-4" onSubmit={submit}>
-            <Field id="login-password" label="管理员密码">
+            <Field id="login-password" label="管理员密码" error={error}>
               <PasswordInput
                 ref={passwordRef}
                 id="login-password"
+                aria-invalid={!!error}
+                aria-describedby={error ? "login-password-error" : undefined}
                 autoComplete="current-password"
                 required
                 maxLength={1024}
                 value={password}
-                onChange={(event) => setPassword(event.target.value)}
+                onChange={(event) => { setError(""); setPassword(event.target.value) }}
               />
             </Field>
             {codeRequired && (
@@ -104,10 +111,11 @@ export function LoginPage({
                   minLength={6}
                   maxLength={6}
                   spellCheck={false}
-                  aria-describedby="login-code-hint"
+                  aria-invalid={!!error}
+                  aria-describedby={error ? "login-password-error login-code-hint" : "login-code-hint"}
                   className="font-mono tracking-[0.3em] tnum"
                   value={code}
-                  onChange={(event) => setCode(event.target.value)}
+                  onChange={(event) => { setError(""); setCode(event.target.value) }}
                 />
               </Field>
             )}

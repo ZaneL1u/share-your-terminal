@@ -2,6 +2,8 @@ import {
   ArrowDownToLineIcon,
   ArrowUpFromLineIcon,
   ChevronDownIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
   MonitorOffIcon,
   PauseIcon,
   PlayIcon,
@@ -19,10 +21,9 @@ import { useApp } from "@/app/context"
 import { EmptyState } from "@/components/app/empty-state"
 import { ListFilters, NoMatches } from "@/components/app/list-filters"
 import { PageHeader } from "@/components/app/page-header"
-import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { channelsUnknown, compareSessions, SessionList, SessionSort, systemName, type SessionOrder } from "@/views/session-list"
 import { errorMessage, isAbort } from "@/lib/api"
 import { exactBytes, formatBytes, formatTime, parseBytes } from "@/lib/format"
 import type { HelpersView, SessionRow } from "@/lib/types"
@@ -51,18 +52,7 @@ const statusText: Record<UpdateStatus, string> = {
 const filters = ["全部", "需关注", "在线", "断开", "通道未知"] as const
 type SessionFilter = (typeof filters)[number]
 
-function systemName(os: string) {
-  switch (os) {
-    case "darwin": return "macOS"
-    case "windows": return "Windows"
-    case "linux": return "Linux"
-    default: return os || "未知系统"
-  }
-}
-
-function channelsUnknown(row: SessionRow) {
-  return row.state !== "active" || row.target_channels === null || row.status_stale
-}
+const pageSize = 20
 
 // Filters use the last server snapshot. Hiding old channel counts during a
 // pause must not move healthy sessions into the attention filter.
@@ -98,20 +88,6 @@ function Stat({ icon: Icon, label, value, title, tone }: {
   )
 }
 
-function Traffic({ direction, bytes, total }: { direction: "RX" | "TX"; bytes: bigint; total: bigint }) {
-  const percent = total ? Number((bytes * 10000n) / total) / 100 : 0
-  return (
-    <span className="flex items-center gap-2.5 font-mono text-xs whitespace-nowrap tnum">
-      <span className={direction === "RX" ? "text-receive" : "text-primary"}>{direction}</span>
-      <svg aria-hidden="true" width="92" height="4" className="hidden min-[1100px]:block">
-        <rect width="100%" height="4" rx="2" className="fill-accent" />
-        <rect width={percent + "%"} height="4" rx="2" className={direction === "RX" ? "fill-receive" : "fill-primary"} />
-      </svg>
-      <span className="w-[9ch] text-right">{formatBytes(bytes)}</span>
-    </span>
-  )
-}
-
 export function SessionsPage({
   paused,
   setPaused,
@@ -125,6 +101,9 @@ export function SessionsPage({
 }) {
   const { client, notify } = useApp()
   const [selected, setSelected] = useState<SessionFilter>("全部")
+  const [order, setOrder] = useState<SessionOrder>("id")
+  const [page, setPage] = useState(1)
+  const listRef = useRef<HTMLElement>(null)
   const [explained, setExplained] = useState(false)
   const [refreshing, setRefreshing] = useState(false)
   const [filter, setFilter] = useState("")
@@ -225,7 +204,23 @@ export function SessionsPage({
   const searched = useMemo(() => (rows ?? []).filter((row) =>
     !needle || [row.display_id, row.os, systemName(row.os), row.arch, row.version].some((text) => text.toLowerCase().includes(needle))
   ), [rows, needle])
-  const visible = searched.filter((row) => matches(row, selected))
+  const visible = useMemo(() => {
+    const matching = searched.filter((row) => matches(row, selected))
+    return matching.sort((a, b) => compareSessions(a, b, order))
+  }, [searched, selected, order])
+  const pages = Math.max(1, Math.ceil(visible.length / pageSize))
+  const currentPage = Math.min(page, pages)
+  const start = (currentPage - 1) * pageSize
+
+  useEffect(() => {
+    if (known && page > pages) setPage(pages)
+  }, [known, page, pages])
+
+  function goToPage(next: number) {
+    setPage(next)
+    listRef.current?.focus({ preventScroll: true })
+    listRef.current?.scrollIntoView({ block: "start" })
+  }
   const options = filters.map((value) => ({
     value, count: known ? searched.filter((row) => matches(row, value)).length : null,
   }))
@@ -260,11 +255,11 @@ export function SessionsPage({
         }
         actions={
           <>
-            <Button type="button" variant={paused ? "default" : "outline"} className="max-xs:size-10 max-xs:px-0" title={paused ? "继续更新" : "暂停更新"} onClick={togglePause} aria-pressed={paused}>
+            <Button type="button" variant={paused ? "default" : "outline"} className="max-xs:size-11 max-xs:px-0" title={paused ? "继续更新" : "暂停更新"} onClick={togglePause} aria-pressed={paused}>
               {paused ? <PlayIcon aria-hidden="true" /> : <PauseIcon aria-hidden="true" />}
               <span className="max-xs:sr-only">{paused ? "继续更新" : "暂停更新"}</span>
             </Button>
-            <Button type="button" variant="outline" className="max-xs:size-10 max-xs:px-0" title="刷新状态" onClick={refresh} disabled={paused || refreshing}>
+            <Button type="button" variant="outline" className="max-xs:size-11 max-xs:px-0" title="刷新状态" onClick={refresh} disabled={paused || refreshing}>
               <RefreshCwIcon aria-hidden="true" className={cn(refreshing && "animate-spin")} />
               <span className="max-xs:sr-only">刷新状态</span>
             </Button>
@@ -281,15 +276,17 @@ export function SessionsPage({
           title={known ? exactBytes(totals.tx) : undefined} tone="text-primary" />
       </section>
 
-      <Card className="mt-5 overflow-hidden nav:mt-8">
+      <Card ref={listRef} tabIndex={-1} aria-label="会话列表" className="mt-5 scroll-mt-2 overflow-hidden outline-none nav:mt-8 nav:scroll-mt-4">
         <ListFilters
           label="搜索编号、系统、架构或版本"
+          placeholder="搜索会话"
           options={options}
           highlight="需关注"
           selected={selected}
-          onSelect={setSelected}
+          onSelect={(value) => { setSelected(value); setPage(1) }}
           query={filter}
-          onQuery={setFilter}
+          onQuery={(value) => { setFilter(value); setPage(1) }}
+          tools={<SessionSort value={order} onChange={(value) => { setOrder(value); setPage(1) }} />}
         />
         {failed ? (
           <EmptyState icon={MonitorOffIcon} title="状态不可用">
@@ -303,64 +300,32 @@ export function SessionsPage({
               {state.status === "live" ? "所有会话都在线，通道数已更新。" : "当前显示上次更新的结果。"}
             </EmptyState>
           ) : rows.length || needle || selected !== "全部" ? (
-            <NoMatches title="没找到匹配的会话" onReset={() => { setFilter(""); setSelected("全部") }} />
+            <NoMatches title="没找到匹配的会话" onReset={() => { setFilter(""); setSelected("全部"); setPage(1) }} />
           ) : (
             <EmptyState icon={MonitorOffIcon} title="当前没有协助会话">
               {paused ? "继续更新后查看新会话。" : "有人开始共享终端时，列表会自动更新。"}
             </EmptyState>
           )
         ) : (
-          <Table className="session-table" aria-label="协助会话状态表格">
-            <TableHeader>
-              <TableRow className="hover:bg-transparent">
-                <TableHead>编号与系统</TableHead>
-                <TableHead>状态</TableHead>
-                <TableHead className="text-right">通道数</TableHead>
-                <TableHead className="text-right">中继流</TableHead>
-                <TableHead className="text-right">累计流量</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {visible.map((row) => {
-                const exact = `RX ${row.rx_bytes} B / TX ${row.tx_bytes} B`
-                return (
-                  <TableRow key={row.display_id}>
-                    <TableCell label="编号与系统" span className="wrap-anywhere">
-                      <span className="block font-mono text-[13px] font-medium tracking-tight">{row.display_id}</span>
-                      <span className="mt-1 block text-[13px] text-muted-foreground">
-                        {`${systemName(row.os)} · ${row.arch || "未知架构"} · ${row.version || "未知版本"}`}
-                      </span>
-                    </TableCell>
-                    <TableCell label="状态">
-                      {row.state === "active" ? <Badge tone="success" dot>在线</Badge> : <Badge tone="danger" dot>断开</Badge>}
-                    </TableCell>
-                    <TableCell label="通道数" className="text-right max-xs:text-left">
-                      {state.status !== "live" || channelsUnknown(row) ? (
-                        <span className={matches(row, "通道未知") ? "font-medium text-waiting" : "text-muted-foreground"}>未知</span>
-                      ) : (
-                        <span className="font-mono text-sm tnum">{row.target_channels}</span>
-                      )}
-                    </TableCell>
-                    <TableCell label="中继流" className="text-right font-mono text-sm tnum max-xs:text-left">
-                      {row.relay_streams}
-                    </TableCell>
-                    <TableCell label="累计流量" span className="text-right max-xs:text-left">
-                      <span className="inline-flex flex-col gap-1 max-xs:w-full max-xs:flex-row max-xs:justify-between" title={exact} aria-label={exact}>
-                        <Traffic direction="RX" bytes={parseBytes(row.rx_bytes)} total={totals.rx} />
-                        <Traffic direction="TX" bytes={parseBytes(row.tx_bytes)} total={totals.tx} />
-                      </span>
-                    </TableCell>
-                  </TableRow>
-                )
-              })}
-            </TableBody>
-          </Table>
+          <SessionList rows={visible.slice(start, start + pageSize)} status={state.status} totals={totals} />
         )}
         <div className="flex flex-wrap items-center justify-between gap-x-4 border-t px-4 text-[13px] text-muted-foreground min-[1120px]:px-6">
-          <span className="py-3 tnum">
+          <span role="status" aria-atomic="true" className="py-3 tnum">
             {known && (visible.length === rows.length ? `共 ${rows.length} 个会话` : `显示 ${visible.length} 个，共 ${rows.length} 个`)}
             {known && state.status !== "live" && "（上次更新）"}
+            {pages > 1 && <span className="sr-only">，第 {currentPage} 页，共 {pages} 页</span>}
           </span>
+          {pages > 1 && (
+            <div className="flex items-center gap-2 max-xs:order-last max-xs:w-full max-xs:justify-center max-xs:border-t max-xs:py-1">
+              <Button variant="ghost" size="icon-sm" aria-label="上一页" disabled={currentPage <= 1} onClick={() => goToPage(currentPage - 1)}>
+                <ChevronLeftIcon aria-hidden="true" />
+              </Button>
+              <span className="text-foreground tnum">第 {currentPage} / {pages} 页</span>
+              <Button variant="ghost" size="icon-sm" aria-label="下一页" disabled={currentPage >= pages} onClick={() => goToPage(currentPage + 1)}>
+                <ChevronRightIcon aria-hidden="true" />
+              </Button>
+            </div>
+          )}
           <button type="button" aria-expanded={explained} onClick={() => setExplained(!explained)}
             className="focus-ring flex cursor-pointer items-center gap-1.5 py-3 hover:text-primary">
             指标说明
@@ -368,6 +333,7 @@ export function SessionsPage({
           </button>
           {explained && (
             <div className="w-full space-y-2 border-t py-4 leading-relaxed">
+              <p>点开系统名称旁的箭头，可查看通道状态和准确的收发字节数。</p>
               <p>“需关注”包括已断开的会话，以及在线但通道数未知的会话。暂停更新时，按上一次收到的状态筛选。</p>
               <p>系统、架构、版本和通道数由被协助的电脑上报。超过 4 秒没收到更新、暂停更新或连接断开时，通道数显示为“未知”。</p>
               <p>下载（RX）和上传（TX）以被协助的电脑为准。中继只统计本次协助传输的加密数据，不包括电脑上的其他流量。顶部数字始终统计全部会话。<span className="hidden min-[1100px]:inline">色条表示这条会话占总下载量或总上传量的比例。</span></p>
@@ -376,9 +342,9 @@ export function SessionsPage({
         </div>
       </Card>
 
-      <section className="mt-5 flex flex-wrap items-start justify-between gap-x-5 gap-y-3 text-[13px] text-muted-foreground">
+      <section className="mt-3 flex flex-wrap items-start justify-between gap-x-5 gap-y-0 text-[13px] text-muted-foreground">
         <details className="group min-w-0 flex-1 basis-64">
-          <summary className="focus-ring flex w-fit cursor-pointer list-none items-center gap-2 rounded-sm py-1 hover:text-primary [&::-webkit-details-marker]:hidden">
+          <summary className="focus-ring flex min-h-11 w-fit cursor-pointer list-none items-center gap-2 rounded-sm py-1 hover:text-primary [&::-webkit-details-marker]:hidden">
             <ShieldCheckIcon aria-hidden="true" className="size-4" />
             会话与隐私
             <ChevronDownIcon aria-hidden="true" className="size-3.5 transition-transform group-open:rotate-180" />
@@ -389,7 +355,7 @@ export function SessionsPage({
             <p>连接信息由用户私下发送，后台无法查看。</p>
           </div>
         </details>
-        <dl className="flex flex-wrap items-center gap-x-2 py-1">
+        <dl className="flex min-h-11 flex-wrap items-center gap-x-2 py-1">
           <dt className="flex items-center gap-2"><KeyRoundIcon aria-hidden="true" className="size-4" />协助方密钥上次变更</dt>
           <dd className="text-foreground tnum">{lastChange}</dd>
         </dl>

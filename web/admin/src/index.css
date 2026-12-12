@@ -203,6 +203,9 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 10px 8px;
   }
+  .session-table tr:has(td[colspan]) {
+    padding-top: 0;
+  }
   .stack-table td {
     min-width: 0;
     padding: 0;
@@ -230,5 +233,32 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* Leave room for the sticky header when keyboard focus moves on small screens. */
+@media (max-width: 850px) {
+  html {
+    scroll-padding-top: 64px;
+  }
+  [data-slot="button"],
+  [data-slot="select-trigger"],
+  [data-slot="select-item"],
+  [data-slot="input"] {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  [data-slot="input"],
+  [data-slot="textarea"] {
+    font-size: 16px;
+  }
+  [data-slot="input"]::placeholder,
+  [data-slot="textarea"]::placeholder {
+    font-size: 14px;
+  }
+  [data-slot="switch"]::before {
+    content: "";
+    position: absolute;
+    inset: -13px -5px;
   }
 }

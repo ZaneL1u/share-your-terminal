@@ -8,6 +8,8 @@ Versions are recorded by the release candidate tooling (`syt version`, `syt-serv
 
 ### Added
 
+- Expand admin session rows to inspect channel status and exact byte totals. Lists now support attention-first and traffic sorting, with 20 sessions per page. Login and password errors appear by the input, and authorization text fields show character counts.
+
 - The admin dashboard now groups disconnected sessions and online sessions with unknown channel counts under 需关注. Search sessions or helper keys alongside status filters, compare traffic shares on wide screens and see unsaved platform settings.
 
 - CodeQL code scanning for Go, TypeScript and the GitHub Actions workflows on every pull request, on `main` and weekly; `main` is protected by required checks. Dependabot security updates and secret scanning with push protection are enabled.

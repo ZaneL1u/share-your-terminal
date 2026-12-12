@@ -1,5 +1,3 @@
-import { TerminalIcon } from "lucide-react"
-
 import { cn } from "@/lib/utils"
 
 export function BrandMark({ className }: { className?: string }) {
@@ -8,7 +6,10 @@ export function BrandMark({ className }: { className?: string }) {
       aria-hidden="true"
       className={cn("inline-flex size-[30px] shrink-0 items-center justify-center rounded-[7px] bg-primary text-primary-foreground", className)}
     >
-      <TerminalIcon className="size-5" strokeWidth={2.4} />
+      <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round">
+        <path d="m4 6 6 6-6 6" />
+        <path d="M12 18h8" className="stroke-selection" />
+      </svg>
     </span>
   )
 }

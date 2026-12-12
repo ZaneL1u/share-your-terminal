@@ -17,10 +17,12 @@ export function PasswordPage() {
   const [current, setCurrent] = useState("")
   const [password, setPassword] = useState("")
   const [confirmation, setConfirmation] = useState("")
+  const [mismatch, setMismatch] = useState(false)
   const [pending, run] = usePending()
   const currentRef = useRef<HTMLInputElement>(null)
 
   function clear() {
+    setMismatch(false)
     setCurrent("")
     setPassword("")
     setConfirmation("")
@@ -31,7 +33,11 @@ export function PasswordPage() {
     const values = { current, password, confirmation }
     clear()
     void run(async () => {
-      if (values.password !== values.confirmation) throw new Error("两次密码不一致，请重新输入。")
+      if (values.password !== values.confirmation) {
+        setMismatch(true)
+        currentRef.current?.focus()
+        return
+      }
       if (!config) throw new Error("配置未加载，请重新打开此页面。")
       try {
         await client.request("/api/password", "POST", { current_password: values.current, password: values.password, expected_revision: config.revision })
@@ -69,17 +75,19 @@ export function PasswordPage() {
                 maxLength={1024}
                 required
                 value={password}
-                onChange={(event) => setPassword(event.target.value)}
+                onChange={(event) => { setMismatch(false); setPassword(event.target.value) }}
               />
             </Field>
-            <Field id="confirm-password" label="确认新密码">
+            <Field id="confirm-password" label="确认新密码" error={mismatch ? "两次密码不一致，请重新输入。" : undefined}>
               <PasswordInput
                 id="confirm-password"
+                aria-invalid={mismatch}
+                aria-describedby={mismatch ? "confirm-password-error" : undefined}
                 autoComplete="new-password"
                 required
                 maxLength={1024}
                 value={confirmation}
-                onChange={(event) => setConfirmation(event.target.value)}
+                onChange={(event) => { setMismatch(false); setConfirmation(event.target.value) }}
               />
             </Field>
           </CardContent>

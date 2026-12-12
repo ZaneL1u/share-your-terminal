@@ -182,8 +182,9 @@ try {
  // A wrong password is rejected and the field is empty right after submit.
  const loginPassword=raw.getByLabel('管理员密码',{exact:true});
  await loginPassword.fill('synthetic-wrong-password-012345');await loginPassword.press('Enter');
- await waitNotice('密码不正确，请重新输入。');
- expect(await loginPassword.inputValue()==='','login password not cleared after submit');checks.login_cleared=true;
+ await raw.getByRole('alert').filter({hasText:'密码不正确，请重新输入。'}).waitFor({state:'visible'});
+ expect(await loginPassword.inputValue()==='','login password not cleared after submit');
+ expect(await loginPassword.getAttribute('aria-invalid')==='true'&&await loginPassword.evaluate(el=>document.activeElement===el),'login error not linked or focused');checks.login_cleared=true;
  await shot('login-error');
  await loginPassword.fill(setup.password);await loginPassword.press('Enter');
  await waitHeading('在线协助');
@@ -237,6 +238,17 @@ try {
  await until(async()=>{const value=await bytes().getAttribute('aria-label');return value&&!value.includes('RX 0 B')&&!value.includes('TX 0 B')},'traffic counters',12000);cases.traffic=true;
  stage="stale-status";
  await until(async()=>await text(sessionCell(2))==='未知','stale channels',10000);cases.stale=true;
+ stage="session-detail";
+ const toggle=sessionCell(0).getByRole('button',{name:/详情$/});
+ await toggle.focus();await raw.keyboard.press('Enter');
+ expect(await toggle.getAttribute('aria-expanded')==='true','detail did not open');
+ const detail=sessionsTable().getByRole('cell').filter({hasText:'未收到通道数'});
+ await detail.waitFor({state:'visible'});
+ expect(/下载.*B.*上传.*B/.test(await text(detail)),'exact download and upload missing');
+ await raw.keyboard.press('Enter');
+ expect(await toggle.getAttribute('aria-expanded')==='false','detail did not close');
+ await raw.getByRole('combobox',{name:'会话排序'}).click();
+ await raw.getByRole('option',{name:'需关注优先'}).click();
  stage="session-filters";
  const search=raw.getByLabel('搜索编号、系统、架构或版本');
  await statusFilter('通道未知').click();
@@ -394,6 +406,12 @@ try {
  const loginLimit=raw.getByLabel('登录次数',{exact:true});
  await until(async()=>await loginLimit.inputValue()!=='','settings loaded');
  await shot('settings');
+ const noticeZh=raw.getByLabel('中文',{exact:true});
+ const savedZh=await noticeZh.inputValue();
+ await noticeZh.fill('字'.repeat(201));
+ await button('保存设置').click();
+ expect(await noticeZh.getAttribute('aria-invalid')==='true'&&await noticeZh.evaluate(el=>document.activeElement===el),'long notice error was not focused');
+ await noticeZh.fill(savedZh);
  await raw.getByRole('combobox',{name:'界面语言'}).click();
  await raw.getByRole('option',{name:'English',exact:true}).click();
  expect((await text(raw.getByRole('combobox',{name:'界面语言'}))).includes('English'),'select value not applied');
@@ -447,7 +465,7 @@ try {
  await shot('password');
  const fields=['当前密码','新密码','确认新密码'].map(label=>raw.getByLabel(label,{exact:true}));
  await fields[0].fill(setup.password);await fields[1].fill('synthetic-replacement-password-012345');await fields[2].fill('synthetic-mismatch-password-012345');
- await button('保存密码').click();await waitNotice('两次密码不一致，请重新输入。');
+ await button('保存密码').click();await raw.getByRole('alert').filter({hasText:'两次密码不一致，请重新输入。'}).waitFor({state:'visible'});
  for(const field of fields) expect(await field.inputValue()==='','password field not cleared after submit');
  checks.password_cleared=true;
  await fields[0].fill(setup.password);await fields[1].fill('synthetic-replacement-password-012345');await fields[2].fill('synthetic-replacement-password-012345');

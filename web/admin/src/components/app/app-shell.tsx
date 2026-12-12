@@ -38,7 +38,7 @@ function NavList({ view, onNavigate }: { view: View; onNavigate: (view: View) =>
                 aria-current={current ? "page" : undefined}
                 onClick={() => onNavigate(item)}
                 className={cn(
-                  "focus-ring group flex h-10 w-full cursor-pointer items-center gap-3 rounded-[7px] px-3 text-left text-sm transition-colors duration-150",
+                  "focus-ring group flex h-11 w-full cursor-pointer items-center gap-3 rounded-[7px] px-3 text-left text-sm transition-colors duration-150",
                   current
                     ? "bg-sidebar-accent font-semibold text-sidebar-accent-foreground"
                     : "text-foreground/90 hover:bg-sidebar-accent/60 hover:text-foreground"
@@ -62,7 +62,7 @@ function NavList({ view, onNavigate }: { view: View; onNavigate: (view: View) =>
 function AccountFooter({ onLogout, loggingOut }: { onLogout: () => void; loggingOut: boolean }) {
   return (
     <div className="mx-1 border-t pt-3">
-      <Button type="button" variant="ghost" className="h-10 w-full justify-start gap-3 px-3 text-sm font-normal text-muted-foreground" onClick={onLogout} disabled={loggingOut}>
+      <Button type="button" variant="ghost" className="h-11 w-full justify-start gap-3 px-3 text-sm font-normal text-muted-foreground" onClick={onLogout} disabled={loggingOut}>
         <LogOutIcon aria-hidden="true" className="text-muted-foreground" />
         退出登录
       </Button>
@@ -97,7 +97,7 @@ export function AppShell({
       </a>
 
       <aside className="hidden border-r border-border bg-sidebar nav:block">
-        <div className="sticky top-0 flex h-svh flex-col gap-9 px-3 pt-8 pb-4">
+        <div className="sticky top-0 flex h-svh flex-col gap-8 px-3 pt-8 pb-4">
           <Brand className="px-1.5" />
           <div className="min-h-0 flex-1 overflow-y-auto">
             <NavList view={view} onNavigate={onNavigate} />

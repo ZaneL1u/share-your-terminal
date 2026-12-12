@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
+import { Textarea } from "@/components/ui/textarea"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Switch } from "@/components/ui/switch"
 import { errorMessage, isAbort } from "@/lib/api"
@@ -36,6 +37,37 @@ const describe = {
 
 // Mirrors internal/notice: one sentence, at most 200 characters, no line breaks.
 const NOTICE_MAX = 200
+
+function NoticeField({ id, label, placeholder, value, onChange }: {
+  id: string
+  label: string
+  placeholder: string
+  value: string
+  onChange: (value: string) => void
+}) {
+  // The server limits Unicode code points, not UTF-16 code units. Keep a
+  // pasted sentence intact so the administrator can revise it before saving.
+  const length = Array.from(value).length
+  const over = length > NOTICE_MAX
+  return (
+    <Field id={id} label={label} className="relative" error={over ? `请删减 ${length - NOTICE_MAX} 个字符。` : undefined}>
+      <span id={`${id}-count`} className={cn("absolute top-0 right-0 text-xs tnum", over ? "text-destructive" : "text-muted-foreground")}>
+        {length} / {NOTICE_MAX}
+      </span>
+      <Textarea
+        rows={2}
+        className="min-h-16 resize-y leading-relaxed"
+        aria-describedby={over ? `${id}-count ${id}-error` : `${id}-count`}
+        aria-invalid={over}
+        id={id}
+        maxLength={NOTICE_MAX * 2}
+        placeholder={placeholder}
+        value={value}
+        onChange={(event) => onChange(event.target.value.replace(/[\r\n]+/g, " "))}
+      />
+    </Field>
+  )
+}
 
 const summary = (v: LaunchSettings) => `${describe.consent(v)} / ${v.language} / TUI ${v.show_tui ? "显示" : "关闭"}`
 
@@ -100,6 +132,11 @@ export function SettingsPage() {
 
   function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    const invalid = event.currentTarget.querySelector<HTMLTextAreaElement>('textarea[aria-invalid="true"]')
+    if (invalid) {
+      invalid.focus()
+      return
+    }
     void runSave(async () => {
       if (!config || config.degraded) throw new Error("配置不可写，请先核验。")
       const next = await client.request<ConfigView>("/api/config", "PATCH", {
@@ -193,26 +230,10 @@ export function SettingsPage() {
               <fieldset className="grid gap-4">
                 <legend className="mb-3 text-sm font-semibold text-primary">授权说明</legend>
                 <p className="-mt-1 text-xs text-muted-foreground">
-                  用一句话说明谁来协助、要做什么。每种语言最多 {NOTICE_MAX} 字，留空则显示默认说明。
+                  用一句话说明谁来协助、要做什么。留空则显示默认说明。
                 </p>
-                <Field id="notice-zh" label="中文">
-                  <Input
-                    id="notice-zh"
-                    maxLength={NOTICE_MAX}
-                    placeholder="授权技术支持团队检查网络连接。"
-                    value={noticeZh}
-                    onChange={(event) => setNoticeZh(event.target.value.replace(/[\r\n]+/g, " "))}
-                  />
-                </Field>
-                <Field id="notice-en" label="英文">
-                  <Input
-                    id="notice-en"
-                    maxLength={NOTICE_MAX}
-                    placeholder="Allow support to check the network connection."
-                    value={noticeEn}
-                    onChange={(event) => setNoticeEn(event.target.value.replace(/[\r\n]+/g, " "))}
-                  />
-                </Field>
+                <NoticeField id="notice-zh" label="中文" placeholder="授权技术支持团队检查网络连接。" value={noticeZh} onChange={setNoticeZh} />
+                <NoticeField id="notice-en" label="英文" placeholder="Allow support to check the network connection." value={noticeEn} onChange={setNoticeEn} />
               </fieldset>
               </div>
               <div className="border-t border-border pt-5">
@@ -273,7 +294,7 @@ export function SettingsPage() {
           </form>
         </Card>
 
-        <Card>
+        <Card className="min-[1120px]:sticky min-[1120px]:top-6 min-[1120px]:max-h-[calc(100svh-3rem)] min-[1120px]:overflow-y-auto">
           <CardHeader>
             <div>
               <CardTitle>生效情况</CardTitle>

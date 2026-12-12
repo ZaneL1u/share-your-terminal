@@ -3,7 +3,7 @@
   "source": {
     "algorithm": "sha256",
     "rule": "package.json, package-lock.json and every regular file under web/admin/ except names starting with '.' and node_modules directories; digest = sha256 of sorted lines '<sha256>  <path>\\n'",
-    "digest": "0032c594ed1b4f2e1ef70583c5d2a56644ef05838aa0ab40a9e174d2a5996f22",
+    "digest": "ffe50359b69d8022a29c6406b71fdec97ffcb4ddbe1de15d07e4ce1aa125ab31",
     "files": [
       {
         "path": "package-lock.json",
@@ -35,11 +35,11 @@
       },
       {
         "path": "web/admin/src/components/app/app-shell.tsx",
-        "sha256": "da6774704b276b61ebfc54e019a956107fc2e5b419614870731ff20c952a347d"
+        "sha256": "9993a7b34ebd4b47c10520ccd715f76954a8e70f27c7d86833b9a6350c3b2700"
       },
       {
         "path": "web/admin/src/components/app/brand.tsx",
-        "sha256": "60e462f87b495593a0f80072a53d735c4a3c10293fd7b8eaa6793d916fd42f55"
+        "sha256": "ff356da39b6bf80967b475edf78c6d56747213829d96efeb9473c15a958ee64c"
       },
       {
         "path": "web/admin/src/components/app/confirm-dialog.tsx",
@@ -51,15 +51,15 @@
       },
       {
         "path": "web/admin/src/components/app/field.tsx",
-        "sha256": "6c59c39f050be17681ef1212dc3d0a83998fdee27d7c71e5e7ecae6397a7eb91"
+        "sha256": "88dcc18362b09ca16f7940c76421dcb32f8e37395a5b0f002a92dadeb241725c"
       },
       {
         "path": "web/admin/src/components/app/list-filters.tsx",
-        "sha256": "92012c41cd4b7012b63cd8939664b1eeef501e6d5c4ad1f1e1fc409fb78f43a3"
+        "sha256": "53bfec1344205582ab7051f0ba9f6109ffac4ab99237317b157b2e4c5ffd9459"
       },
       {
         "path": "web/admin/src/components/app/notice-region.tsx",
-        "sha256": "9a1cc359e3c2964893637b1a64f3a56c1d1e7a58da21f9a9293c0a7d7ba08298"
+        "sha256": "89d391158e8388fa651f6b66ca24275b688ae55de612a64b7239c4d754690317"
       },
       {
         "path": "web/admin/src/components/app/page-header.tsx",
@@ -67,7 +67,7 @@
       },
       {
         "path": "web/admin/src/components/app/password-input.tsx",
-        "sha256": "591fa10170dd08678cd07357cd9ed687abba65bcf172d8bc74bdf02d272e1bd9"
+        "sha256": "d23ba13e29d3a317e0ab05495ce68893752d3c2b521c02e223b9a40f7ea14c69"
       },
       {
         "path": "web/admin/src/components/ui/badge.tsx",
@@ -103,7 +103,7 @@
       },
       {
         "path": "web/admin/src/components/ui/switch.tsx",
-        "sha256": "379a69603b3163f5b3e9e9ed48b46a83ecef16b1d53ade57d5623341fb317364"
+        "sha256": "d97a3e4d9f65cc71e6d99054e2e9da18d4e7c79f49fbe786455096c4753798e1"
       },
       {
         "path": "web/admin/src/components/ui/table.tsx",
@@ -115,7 +115,7 @@
       },
       {
         "path": "web/admin/src/index.css",
-        "sha256": "fce030b9edb29dd7721c4596565d05968673949090de3a9e8f0234ecad0704c1"
+        "sha256": "65a53f5e8d1df35ddab31561d9e9cd39e60fff558e1129eebb84334fb25b4951"
       },
       {
         "path": "web/admin/src/lib/api.ts",
@@ -143,19 +143,23 @@
       },
       {
         "path": "web/admin/src/views/login.tsx",
-        "sha256": "3709d3895db8d6b4930ed6837dbfa6fd547e450d379dcb729b42c33d9203e8fc"
+        "sha256": "4b7467d75f09b54d2fb8299f8595041bea6943aa2037fa6479c7c1240df70a02"
       },
       {
         "path": "web/admin/src/views/password.tsx",
-        "sha256": "8d5cef9b86c97097ac2153d890e0a233765794fed671ff79c7cce8bb7a33339a"
+        "sha256": "e2f77a4bc22d357c2b195c157f730470625ad8d24010b1fe3f1dfe4a938a0c75"
+      },
+      {
+        "path": "web/admin/src/views/session-list.tsx",
+        "sha256": "d32a02cef5c1fa5e1e7f8004eada4d02c3beb3097103ed611f35f05bc6d8fb42"
       },
       {
         "path": "web/admin/src/views/sessions.tsx",
-        "sha256": "0dd03ec373c31861d8c5b0a679a7f275aa6306a31c027f2c5a53d814af6c5106"
+        "sha256": "f5b274620aa92435c9d61b848648dd8360f69bed812faf38e1d1ba319aa6cdbf"
       },
       {
         "path": "web/admin/src/views/settings.tsx",
-        "sha256": "2ff3ce6b6608e0c0d164dd4d3917ecb5b7a302f73fd2429fe78716304daf0f34"
+        "sha256": "de707fa3e28b1127e798a931d1909a53416c7b6ee41120b41414f6d9fbd75fc5"
       },
       {
         "path": "web/admin/src/views/totp.tsx",
@@ -201,18 +205,18 @@
   },
   "artifacts": [
     {
-      "path": "assets/index-L9okPA4-.js",
-      "sha256": "59c5ea7dc916d4b8752d9ed8d04ff440b5c95546904b105b6cf2538375e15eed",
-      "size": 458733
+      "path": "assets/index-DPl36kjv.js",
+      "sha256": "8be5405865d1e55cdef6c59b98c460b5095d5342120f91516835a2e69d88dd4d",
+      "size": 465230
     },
     {
-      "path": "assets/style-CaHd9L-1.css",
-      "sha256": "9c8e77b42991e6f86a7ea50977271652465ac91a8a822b6cb1ea1045842a6946",
-      "size": 42649
+      "path": "assets/style-D0AtziRl.css",
+      "sha256": "087f7054d6c8b937825f2a08120284d3fb1be50125ca0e10f692a77885142e77",
+      "size": 46043
     },
     {
       "path": "index.html",
-      "sha256": "a8e3d1b6c9f5e9064a901e24f5ea5b1d0b0657b2da2ec49e0966f8cdb895323a",
+      "sha256": "e1866c819c016c03284bd6012b00421ab040783a0ec1c2a9ea7f506a49325c73",
       "size": 416
     },
     {

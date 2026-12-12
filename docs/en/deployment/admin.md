@@ -18,9 +18,15 @@ The login page asks for the admin password; with two-step verification enabled i
 
 In 在线协助, select **需关注** to see disconnected sessions and online sessions with unknown channel counts. Select **断开** or **通道未知** to check each group separately. The latter includes only online sessions. Disconnected sessions also show an unknown channel count but are counted only once in the combined view. A count of zero means the target reported zero channels.
 
+Expand the arrow beside the operating system to see why a channel count is unknown and read exact byte totals. Pausing updates does not imply the computer disconnected.
+
+Sessions are ordered by display ID by default, with 20 rows per page. Choose 需关注优先 to bring disconnected sessions and those with unknown channel counts to the top while keeping other sessions visible. Other options put the largest download or upload totals first. Changing the search, filter or sort returns to the first page.
+
 Combine a search term with a state filter. Both macOS and darwin match the same system. Filter counts reflect the search term, while the summary always covers all sessions. On wide screens, the bars show each session’s share of cumulative downloads (RX) and uploads (TX) separately. Select 指标说明 for details.
 
 The page shows the last successful update in local time. When updates pause or stall, channel counts appear as unknown and filters use the last reported state. Manual refresh is disabled while paused. Select 继续更新 to fetch fresh data.
+
+Each authorization sentence in 平台设置 is limited to 200 characters. If a sentence is too long, saving moves focus to that field.
 
 Any request that returns 401 goes back to the login page; logging out clears the page state. Password fields are cleared immediately after submission, the password in a dialog is cleared when the dialog closes, and the secret is cleared when leaving the two-step verification page. The password, CSRF token and TOTP secret live only in page memory and are never written to the URL, `localStorage` or `sessionStorage`. Status messages are announced in an `aria-live` region on the page. The visual design and layout of each page are described in "P10 管理后台实现" (P10 admin UI implementation) in [DESIGN.md](../../../DESIGN.md); the API is unchanged, see [Admin DTO (Chinese)](../../protocol/admin-dto.md).
 
