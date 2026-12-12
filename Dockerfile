@@ -1,5 +1,5 @@
-# Registry index digests inspected 2026-10-15 (Go builder re-inspected 2026-12-07); supports linux/amd64 and linux/arm64.
-FROM golang:1.26.11-alpine@sha256:ecb67f987aa1a57794c91d19ade7ae0209f2f0f5496aaef9e6ae85ddf92d02ab AS build
+# Registry index digests inspected 2026-10-15 (Go builder re-inspected 2026-12-13); supports linux/amd64 and linux/arm64.
+FROM golang:1.26.12-alpine@sha256:d8fb4fff81351d1107e8cf6e1e542e556dcb78bb55e70631c65813e4a4e685dd AS build
 WORKDIR /src
 COPY go.mod go.sum ./
 RUN --mount=type=cache,target=/go/pkg/mod go mod download && go mod verify

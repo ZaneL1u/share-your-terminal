@@ -24,6 +24,10 @@ Versions are recorded by the release candidate tooling (`syt version`, `syt-serv
 
 - On the hosted Intel macOS runner the 1 GiB two-way SFTP transfer runs in its own step with a 20-minute limit; inside the race suite it could push the integration package past its 10-minute budget.
 
+### Security
+
+- Build with Go 1.26.12 for the net/http fixes in GO-2026-7049, GO-2026-7051 and GO-2026-7052. Update github.com/pkg/sftp to v1.13.13 for GO-2026-7077.
+
 ## 0.1.6 - 2026-12-09
 
 Frozen with the production publisher identity (`candidate verify --production` passed; optional OS code signing not applied). First release published on GitHub Releases and `ghcr.io/zanel1u/share-your-terminal`, with the one-command Docker deployment.
