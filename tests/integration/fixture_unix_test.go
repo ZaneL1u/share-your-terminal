@@ -9,6 +9,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"sync"
 	"syscall"
@@ -247,4 +248,23 @@ func agentCanary(t *testing.T) (string, <-chan struct{}, func()) {
 
 func startOwnedSSH(cmd *exec.Cmd) (func() error, func() error, error) {
 	return controller.StartOpenSSH(cmd)
+}
+
+func watchDescendant(t *testing.T, pid int) func() {
+	t.Helper()
+	return func() {
+		t.Helper()
+		ctx, cancel := context.WithTimeout(t.Context(), time.Second)
+		defer cancel()
+		out, err := exec.CommandContext(ctx, "ps", "-p", strconv.Itoa(pid), "-o", "stat=").Output()
+		if err != nil {
+			if exit, ok := err.(*exec.ExitError); ok && exit.ExitCode() == 1 && ctx.Err() == nil {
+				return // No process matched.
+			}
+			t.Fatalf("query controlled group descendant: %v", err)
+		}
+		if status := strings.TrimSpace(string(out)); status != "" && !strings.HasPrefix(status, "Z") {
+			t.Fatal("controlled group descendant alive")
+		}
+	}
 }

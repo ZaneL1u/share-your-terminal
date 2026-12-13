@@ -5,7 +5,6 @@ import (
 	"errors"
 	"io"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"runtime"
 	"strconv"
@@ -339,6 +338,7 @@ func p03Descendant(t *testing.T) {
 	if e != nil || pid <= 0 {
 		t.Fatal("invalid synthetic pid")
 	}
+	checkStopped := watchDescendant(t, pid)
 	var wg sync.WaitGroup
 	for range 4 {
 		wg.Add(1)
@@ -357,22 +357,7 @@ func p03Descendant(t *testing.T) {
 	case <-time.After(time.Second):
 		t.Fatal("controller worker not joined")
 	}
-	args := []string{"-p", strconv.Itoa(pid), "-o", "stat="}
-	tool := "ps"
-	if runtime.GOOS == "windows" {
-		tool = "powershell.exe"
-		args = []string{"-NoProfile", "-NonInteractive", "-Command", "if (Get-Process -Id " + strconv.Itoa(pid) + " -ErrorAction SilentlyContinue) {exit 1}"}
-	}
-	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
-	defer cancel()
-	out, e := exec.CommandContext(ctx, tool, args...).Output()
-	if runtime.GOOS == "windows" {
-		if e != nil {
-			t.Fatal("controlled Job descendant alive")
-		}
-	} else if e == nil && len(strings.TrimSpace(string(out))) > 0 && !strings.HasPrefix(strings.TrimSpace(string(out)), "Z") {
-		t.Fatal("controlled group descendant alive")
-	}
+	checkStopped()
 }
 
 func TestP03NoReplay(t *testing.T) {

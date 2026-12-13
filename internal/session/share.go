@@ -47,6 +47,8 @@ type HelperDisplay struct {
 type Share struct {
 	SessionID string
 	Gateway   Gateway
+	// GatewayFailed reports a completed lookup failure without exposing its cause.
+	GatewayFailed bool
 	// Helpers is non-empty only while the platform shows helper names.
 	Helpers []HelperDisplay
 }

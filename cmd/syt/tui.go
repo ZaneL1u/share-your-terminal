@@ -30,7 +30,11 @@ type shareView struct{ target *session.Target }
 
 func (s shareView) Share() tui.Share {
 	share := s.target.Share()
-	out := tui.Share{Command: share.Command()}
+	out := tui.Share{
+		Command:       share.Command(),
+		HasSessionID:  share.SessionID != "",
+		GatewayFailed: share.GatewayFailed,
+	}
 	for _, h := range share.Helpers {
 		out.Helpers = append(out.Helpers, tui.Helper{Name: h.Name, Fingerprint: h.Fingerprint})
 	}

@@ -168,3 +168,27 @@ func startOwnedSSH(cmd *exec.Cmd) (func() error, func() error, error) {
 	stop, err := startOwnedSSHNative(cmd)
 	return stop, cmd.Wait, err
 }
+
+// Keep a handle to the exact child across Stop. Starting another PowerShell
+// process to query the PID can exhaust the probe budget or observe a reused PID.
+func watchDescendant(t *testing.T, pid int) func() {
+	t.Helper()
+	h, err := windows.OpenProcess(windows.SYNCHRONIZE, false, uint32(pid))
+	if err != nil {
+		t.Fatalf("open controlled Job descendant: %v", err)
+	}
+	t.Cleanup(func() { windows.CloseHandle(h) })
+	if status, err := windows.WaitForSingleObject(h, 0); err != nil || status != uint32(windows.WAIT_TIMEOUT) {
+		t.Fatalf("expected live descendant before stop: status=%d err=%v", status, err)
+	}
+	return func() {
+		t.Helper()
+		status, err := windows.WaitForSingleObject(h, 1000)
+		if err != nil {
+			t.Fatalf("wait for controlled Job descendant: %v", err)
+		}
+		if status != windows.WAIT_OBJECT_0 {
+			t.Fatalf("controlled Job descendant did not exit: status=%d", status)
+		}
+	}
+}

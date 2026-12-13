@@ -184,7 +184,6 @@ func Run(ctx context.Context, c Config) (result error) {
 	// render rewrites only the rows that changed, inside one synchronized
 	// update (DEC 2026, ignored where unsupported); a resize repaints all.
 	render := func() error {
-		model.Tick(time.Now())
 		if c.Share != nil {
 			model.SetShare(c.Share.Share())
 		}
@@ -201,6 +200,7 @@ func Run(ctx context.Context, c Config) (result error) {
 			}
 			model.SetMetrics(s, r, sampler.Samples())
 		}
+		model.Tick(time.Now())
 		lines := model.Lines()
 		stop := model.geometry().stop
 		stopAt.Store(&stop)

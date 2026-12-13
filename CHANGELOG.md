@@ -2,9 +2,13 @@
 
 All notable changes to Share Your Terminal are documented here. The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/) and versions follow [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html); while the major version is 0, minor versions may change behaviour.
 
-Versions are recorded by the release candidate tooling (`syt version`, `syt-server --version`) and are not yet Git tags or GitHub Releases.
+Use `syt version` or `syt-server --version` to check the installed version.
 
 ## [Unreleased]
+
+## 0.1.7 - 2026-12-13
+
+The target now shows when it is still preparing the SSH command. This release also includes admin dashboard improvements and security updates. Client manifests use publisher signatures. Optional OS code signing and notarization are not included.
 
 ### Added
 
@@ -19,6 +23,8 @@ Versions are recorded by the release candidate tooling (`syt version`, `syt-serv
 - Simplified the Chinese admin navigation, session summary and forms. The sidebar now shows just the sign-out action at the bottom. Session and privacy details are available under 会话与隐私 below the session list. Search accepts both macOS and darwin.
 
 ### Fixed
+
+- The target terminal now waits for the full SSH command before announcing “Waiting for helper” and starting the timer. It distinguishes a pending session ID from a pending or failed gateway lookup and hides copy hints until a command is available.
 
 - The admin dashboard shows when data last arrived and disables manual refresh while paused. Pausing keeps the last reported classification without flagging every session for attention.
 

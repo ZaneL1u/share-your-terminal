@@ -318,15 +318,15 @@ func resultScene(lang string, allowed bool) (rawScene, error) {
 }
 
 // frameAt renders the model at t the way the runtime does on every refresh:
-// tick, share, metrics, then the styled rows it writes.
+// share, metrics, tick, then the styled rows it writes.
 func frameAt(m *tui.Model, mt meter, t time.Duration, copied bool) []string {
-	m.Tick(clockBase.Add(t))
 	if t >= connectAt {
 		m.SetShare(share)
 	} else {
 		m.SetShare(tui.Share{})
 	}
 	mt.apply(m, t)
+	m.Tick(clockBase.Add(t))
 	if copied && m.Share.Command != "" {
 		m.SetCopyResult(tui.Copied)
 	}

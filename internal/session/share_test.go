@@ -213,9 +213,8 @@ func TestP09TargetShareWithoutKnownHosts(t *testing.T) {
 	server := httptest.NewTLSServer(service)
 	t.Cleanup(func() { service.Close(); server.Close() })
 	target := startShareTarget(t, server)
-	share := waitShare(t, target, func(s Share) bool { return s.SessionID != "" })
-	time.Sleep(200 * time.Millisecond)
-	if share = target.Share(); share.Gateway != (Gateway{}) || share.Command() != "" {
+	share := waitShare(t, target, func(s Share) bool { return s.GatewayFailed })
+	if share.SessionID == "" || share.Gateway != (Gateway{}) || share.Command() != "" {
 		t.Fatalf("gateway invented: %+v", share)
 	}
 }
