@@ -39,7 +39,7 @@ func validateP06Fixture(p p06FixtureProof, r nativeResult) error {
 	if e := validateP06Stop(p.Stop); e != nil {
 		return e
 	}
-	if p.OpenSSHVersion != r.OpenSSH || p.SchemaVersion != 1 || p.OS != r.OS || p.Arch != r.Arch || p.AutomatedTerminal != expectedTerminal || p.AutomatedSettings != "TERM=xterm;120x24;owned-console;redirected-stdio;default-No;explicit-y;dark-TUI" || p.DesktopStatus != "UNVERIFIED" || p.DesktopProduct != "unknown" || p.DesktopVersion != "unknown" || p.ClipboardSettings != "unknown" || p.TitleSettings != "unknown" || p.IntegrationSettings != "unknown" || p.Publisher != "test-p05-native" || len(p.Bindings) != 7 || !equalArgv(p.Cases, []string{"redirected-bootstrap-Chinese-consent-to-TUI", "B-exact-raw-SSH", "C-standard-SSH-native-PTY-fixture", "F10-stop-restoration-owned-cleanup"}) {
+	if p.OpenSSHVersion != r.OpenSSH || p.SchemaVersion != 1 || p.OS != r.OS || p.Arch != r.Arch || p.AutomatedTerminal != expectedTerminal || p.AutomatedSettings != "TERM=xterm;120x24;owned-console;redirected-stdio;default-Yes;Enter;dark-TUI" || p.DesktopStatus != "UNVERIFIED" || p.DesktopProduct != "unknown" || p.DesktopVersion != "unknown" || p.ClipboardSettings != "unknown" || p.TitleSettings != "unknown" || p.IntegrationSettings != "unknown" || p.Publisher != "test-p05-native" || len(p.Bindings) != 7 || !equalArgv(p.Cases, []string{"redirected-bootstrap-Chinese-consent-to-TUI", "B-exact-raw-SSH", "C-standard-SSH-native-PTY-fixture", "F10-stop-restoration-owned-cleanup"}) {
 		return rejectEvidence("p06-fixture")
 	}
 	names := []string{"syt", "syt-server", "bootstrap", "manifest", "signature", "archive", "publisher-certificate"}
