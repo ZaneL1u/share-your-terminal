@@ -2,9 +2,13 @@
 
 All notable changes to Share Your Terminal are documented here. The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/) and versions follow [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html); while the major version is 0, minor versions may change behaviour.
 
-Versions are recorded by the release candidate tooling (`syt version`, `syt-server --version`) and are not yet Git tags or GitHub Releases.
+Use `syt version` or `syt-server --version` to check the installed version.
 
 ## [Unreleased]
+
+## 0.1.7 - 2026-12-13
+
+The target now shows when it is still preparing the SSH command. This release also includes admin dashboard improvements and security updates. Client manifests use publisher signatures. Optional OS code signing and notarization are not included.
 
 ### Added
 
