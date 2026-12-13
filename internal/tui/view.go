@@ -235,7 +235,9 @@ type uiText struct {
 	read, write, stat, pending, failed, cancelled, begun          string
 	statsValue                                                    string
 	domoConnecting, domoWaiting, domoWaiting2, waited, autoSwitch string
-	waitFooter                                                    string
+	preparing, gatewayPending, gatewayFailed, gatewayHelp         string
+	domoPreparing, domoFailed                                     string
+	waitFooter, stopFooter                                        string
 	cmdKeys, fileKeys, singleKeys                                 [][2]string
 }
 
@@ -254,8 +256,9 @@ func textFor(language string) uiText {
 			gaps: "漏记 %d 条", evicted: "较早的 %d 条已清理", anchor: "阅读位置已被清理", exhausted: "记录编号已用尽", truncated: " [已截断]", displayTruncated: "[显示行数已截断]",
 			read: "读取", write: "写入", stat: "查看", pending: "进行中", failed: "失败", cancelled: "已取消", begun: "已开始",
 			statsValue:     "%d 条命令 · %d 次文件操作",
-			domoConnecting: "正在连接平台，马上就好。", domoWaiting: "准备好啦，就等协助方连进来。", domoWaiting2: "把下面这行命令发给他；他做的每一步我都会记下来。",
-			waited: " · 已等待 %s", autoSwitch: "协助方连上后，会自动切换到活动记录", waitFooter: "按 C 复制命令 · Ctrl-C / F10 停止共享",
+			domoConnecting: "正在连接平台，马上就好。", domoWaiting: "准备好啦，就等协助方连进来。", domoWaiting2: "请把下方的连接命令私发给协助方。",
+			preparing: "正在准备连接命令", gatewayPending: "正在获取 SSH 网关地址…", gatewayFailed: "无法获取 SSH 网关地址", domoPreparing: "连接命令准备好后会显示在下方。", domoFailed: "已有会话编号，但无法生成连接命令。", gatewayHelp: "请联系管理员检查 SSH 网关配置。",
+			stopFooter: "Ctrl-C / F10 停止共享", waited: " · 已等待 %s", autoSwitch: "协助方连上后，会自动切换到活动记录", waitFooter: "按 C 复制命令 · Ctrl-C / F10 停止共享",
 			cmdKeys:    [][2]string{{"↑↓", "翻阅"}, {"Enter", "展开"}, {"E", "全部展开"}, {"/", "搜索"}, {"End", "最新"}},
 			fileKeys:   [][2]string{{"Tab", "切换"}, {"C", "复制命令"}},
 			singleKeys: [][2]string{{"↑↓", "翻阅"}, {"Enter", "展开"}, {"/", "搜索"}, {"End", "最新"}, {"C", "复制"}},
@@ -274,8 +277,9 @@ func textFor(language string) uiText {
 		gaps: "%d missed", evicted: "%d older trimmed", anchor: "reading position trimmed", exhausted: "sequence exhausted", truncated: " [truncated]", displayTruncated: "[display lines truncated]",
 		read: "Read", write: "Write", stat: "Stat", pending: "in progress", failed: "failed", cancelled: "cancelled", begun: "started",
 		statsValue:     "%d commands · %d file operations",
-		domoConnecting: "Connecting to the platform, almost there.", domoWaiting: "All set, waiting for your helper.", domoWaiting2: "Send them the command below; I'll record every step they take.",
-		waited: " · waiting %s", autoSwitch: "The activity view opens once your helper connects", waitFooter: "C copy command · Ctrl-C / F10 stop sharing",
+		domoConnecting: "Connecting to the platform, almost there.", domoWaiting: "All set, waiting for your helper.", domoWaiting2: "Send the command below to your helper privately.",
+		preparing: "Preparing command", gatewayPending: "Getting the SSH gateway address…", gatewayFailed: "SSH gateway unavailable", domoPreparing: "The command will appear below when ready.", domoFailed: "Session assigned, but no command is available.", gatewayHelp: "Ask your admin to check the SSH gateway.",
+		stopFooter: "Ctrl-C / F10 stop sharing", waited: " · waiting %s", autoSwitch: "The activity view opens once your helper connects", waitFooter: "C copy command · Ctrl-C / F10 stop sharing",
 		cmdKeys:    [][2]string{{"↑↓", "scroll"}, {"Enter", "expand"}, {"E", "all"}, {"/", "search"}, {"End", "latest"}},
 		fileKeys:   [][2]string{{"Tab", "switch"}, {"C", "copy command"}},
 		singleKeys: [][2]string{{"↑↓", "scroll"}, {"Enter", "expand"}, {"/", "search"}, {"End", "latest"}, {"C", "copy"}},
@@ -291,8 +295,10 @@ func (m *Model) Tick(now time.Time) {
 		m.started = now
 	}
 	m.now = now
-	if m.metrics.state() == stateHelper && m.helperSince.IsZero() {
-		m.helperSince = now
+	if m.state() != stateWaiting {
+		m.waitingSince = time.Time{}
+	} else if m.waitingSince.IsZero() {
+		m.waitingSince = now
 	}
 }
 
@@ -492,8 +498,8 @@ func (c connGeom) buttonRow() int {
 }
 
 func (m *Model) showWaiting() bool {
-	s := m.metrics.state()
-	return m.ShowShare && (s == stateConnecting || s == stateWaiting) && m.cursor == 0 && len(m.Rows) == 0
+	s := m.state()
+	return m.ShowShare && (s == stateConnecting || s == statePreparing || s == stateWaiting) && m.cursor == 0 && len(m.Rows) == 0
 }
 
 // geometry lays out the current page. Render and mouse use the same result.
@@ -672,13 +678,25 @@ func (m *Model) activityGeometry() (geom, bool) {
 	return g, true
 }
 
+func (m *Model) commandPlaceholder() string {
+	t := textFor(m.Language)
+	switch {
+	case m.Share.GatewayFailed:
+		return t.gatewayFailed
+	case m.Share.HasSessionID:
+		return t.gatewayPending
+	default:
+		return t.connWaiting
+	}
+}
+
 func (m *Model) compactCommandRows() []string {
 	if !m.ShowShare {
 		return nil
 	}
 	room := max(0, m.height()-4)
 	if m.Share.Command == "" {
-		return []string{textFor(m.Language).connWaiting}[:min(1, room)]
+		return []string{m.commandPlaceholder()}[:min(1, room)]
 	}
 	rows := wrapCells(m.Share.Command, max(m.Width-1, 1))
 	return rows[:min(len(rows), room)]
@@ -711,8 +729,11 @@ func tab(bc string, l line) line {
 
 func (m *Model) keyTabs(keys [][2]string) line {
 	var l line
-	for i, k := range keys {
-		if i > 0 {
+	for _, k := range keys {
+		if k[0] == "C" && m.Share.Command == "" {
+			continue
+		}
+		if len(l) > 0 {
 			l = append(l, span{"  ·  ", stFaint})
 		}
 		l = append(l, span{k[0], stTitle}, span{" " + k[1], stDim})
@@ -748,9 +769,14 @@ func panel(r rect, bc string, title, right, foot, footRight line, body []line) [
 }
 
 func (m *Model) stateText(t uiText) (string, string) {
-	switch m.metrics.state() {
+	switch m.state() {
 	case stateConnecting:
 		return m.spinner() + " " + t.connecting, stBadgeC
+	case statePreparing:
+		if m.Share.GatewayFailed {
+			return t.gatewayFailed, stBadgeBad
+		}
+		return m.spinner() + " " + t.preparing, stBadgeC
 	case stateWaiting:
 		return m.spinner() + " " + t.waiting, stBadgeW
 	case stateHelper:
@@ -996,7 +1022,7 @@ func (m *Model) slab(c connGeom, w int) []line {
 	for _, l := range c.lines {
 		l = strings.TrimRight(l, " ")
 		if m.Share.Command == "" {
-			l = textFor(m.Language).connWaiting
+			l = m.commandPlaceholder()
 			text = sgr(false, cDim, bg)
 		}
 		lw := cells(l)
@@ -1027,7 +1053,11 @@ func (m *Model) copyButton(t uiText, w int) line {
 func (m *Model) connBody(t uiText, c connGeom, w int) []line {
 	var body []line
 	if c.full {
-		body = append(body, line{}, line{{t.connHint, stTitle}}, line{})
+		var hint line
+		if m.Share.Command != "" {
+			hint = line{{t.connHint, stTitle}}
+		}
+		body = append(body, line{}, hint, line{})
 	}
 	body = append(body, m.slab(c, w)...)
 	if c.full {
@@ -1344,9 +1374,18 @@ func (m *Model) renderWaiting(t uiText, g geom) []line {
 	x := g.conn.frame.x
 	if g.domo {
 		art := m.domo(true)
-		say := []line{{{"Domo", stAccent}, {":", stDim}}, {{t.domoConnecting, stBase}}}
-		if m.metrics.state() == stateWaiting {
-			say = []line{{{"Domo", stAccent}, {":", stDim}}, {{t.domoWaiting, stBase}}, {{t.domoWaiting2, stDim}}}
+		say := []line{{{"Domo", stAccent}, {":", stDim}}}
+		switch m.state() {
+		case stateConnecting:
+			say = append(say, line{{t.domoConnecting, stBase}})
+		case statePreparing:
+			if m.Share.GatewayFailed {
+				say = append(say, line{{t.domoFailed, stWarn}})
+			} else {
+				say = append(say, line{{t.domoPreparing, stBase}})
+			}
+		case stateWaiting:
+			say = append(say, line{{t.domoWaiting, stBase}}, line{{t.domoWaiting2, stDim}})
 		}
 		var block []line
 		for i, a := range art {
@@ -1366,13 +1405,25 @@ func (m *Model) renderWaiting(t uiText, g geom) []line {
 	body := append([]line{{}}, m.slab(g.conn, inner.w)...)
 	body = append(body, line{}, m.copyButton(t, inner.w), line{})
 	c.put(x, g.conn.frame.y, panel(g.conn.frame, bdConn, line{{t.conn, stCyanBold}}, line{{t.connLocal, stDim}}, nil, nil, body))
-	status := line{{m.spinner() + " ", stWarn}, {t.waiting, stBase}, {fmt.Sprintf(t.waited, clock(m.elapsed())), stDim}}
-	if m.metrics.state() == stateConnecting {
-		status = line{{m.spinner() + " ", stWarn}, {t.connecting, stBase}}
+	status := line{{s, stBase}}
+	var hint line
+	if m.state() == statePreparing && m.Share.GatewayFailed {
+		status = line{{t.gatewayHelp, stWarn}}
+	} else if m.state() == stateWaiting {
+		var waited time.Duration
+		if !m.waitingSince.IsZero() {
+			waited = m.now.Sub(m.waitingSince)
+		}
+		status = line{{m.spinner() + " ", stWarn}, {t.waiting, stBase}, {fmt.Sprintf(t.waited, clock(waited)), stDim}}
+		hint = line{{t.autoSwitch, stFaint}}
 	}
 	y := g.conn.frame.y + g.conn.frame.h + 1
-	c.put(x, y, []line{centered(bw, status), centered(bw, line{{t.autoSwitch, stFaint}})})
-	c.put(0, m.height()-1, []line{centered(m.Width, line{{t.waitFooter, stFaint}})})
+	c.put(x, y, []line{centered(bw, status), centered(bw, hint)})
+	footer := t.stopFooter
+	if m.Share.Command != "" {
+		footer = t.waitFooter
+	}
+	c.put(0, m.height()-1, []line{centered(m.Width, line{{footer, stFaint}})})
 	return c.rows
 }
 

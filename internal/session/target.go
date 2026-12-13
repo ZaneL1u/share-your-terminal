@@ -412,12 +412,16 @@ func (t *Target) fetchGatewayLocked() {
 		t.mu.Lock()
 		defer t.mu.Unlock()
 		t.gatewayFetching = false
-		if e == nil && t.ctx.Err() == nil {
-			t.share.Gateway = g
+		if t.ctx.Err() == nil {
+			t.share.GatewayFailed = e != nil
+			if e == nil {
+				t.share.Gateway = g
+			}
 			t.signal()
 		}
 	}) == nil {
 		t.gatewayFetching = true
+		t.share.GatewayFailed = false
 	}
 }
 

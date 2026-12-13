@@ -107,7 +107,7 @@ type Model struct {
 	Account string
 	streams map[streamKey]*streamState
 	// The view clock (see Tick) and the local copy request and feedback.
-	now, started, helperSince    time.Time
+	now, started, waitingSince   time.Time
 	copyRequested, repoRequested bool
 	copyResult                   CopyResult
 	copyAt                       time.Time

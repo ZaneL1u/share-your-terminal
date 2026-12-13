@@ -202,6 +202,59 @@ func waitingModel(language string, w, h int, snap metrics.Snapshot) *Model {
 	return m
 }
 
+func TestWaitingStartsWhenCommandIsReady(t *testing.T) {
+	for _, lang := range []string{"zh-CN", "en"} {
+		m := shareModel(t, lang, Share{}, 120, 30)
+		txt := textFor(lang)
+		start := time.Unix(1000, 0)
+		m.SetMetrics(metrics.Snapshot{}, metrics.Rate{}, nil)
+		m.Tick(start)
+		checkPending := func(want string) {
+			t.Helper()
+			out := strings.Join(checkGeometry(t, m), "\n")
+			if !strings.Contains(out, want) {
+				t.Fatalf("%s missing %q", lang, want)
+			}
+			for _, bad := range []string{txt.waiting, txt.domoWaiting, txt.domoWaiting2, txt.autoSwitch, strings.TrimSpace(txt.copy), txt.waitFooter, txt.connHint, "00:08"} {
+				if strings.Contains(out, bad) {
+					t.Fatalf("%s premature %q", lang, bad)
+				}
+			}
+			m.Apply(Input{Text: "c"})
+			if _, ok := m.TakeCopy(); ok || len(m.geometry().copies) != 0 {
+				t.Fatal("copy enabled before command")
+			}
+		}
+		checkPending(txt.connecting)
+		m.SetMetrics(metrics.Snapshot{Connected: true}, metrics.Rate{}, nil)
+		m.Tick(start.Add(8 * time.Second))
+		checkPending(txt.connWaiting)
+		if !strings.Contains(m.Render(), txt.preparing) {
+			t.Fatal("missing preparation status")
+		}
+		m.SetShare(Share{HasSessionID: true})
+		checkPending(txt.gatewayPending)
+		m.Resize(100, 10)
+		checkPending(txt.gatewayPending)
+		m.SetShare(Share{HasSessionID: true, GatewayFailed: true})
+		checkPending(txt.gatewayFailed)
+		m.Resize(120, 30)
+		checkPending(txt.gatewayFailed)
+		if strings.Contains(m.Render(), txt.connWaiting) || !strings.Contains(m.Render(), txt.domoFailed) {
+			t.Fatal("gateway failure misreported as a pending session")
+		}
+		m.SetShare(Share{HasSessionID: true, Command: testCommand})
+		for _, elapsed := range []time.Duration{0, 2 * time.Second} {
+			m.Tick(start.Add(9*time.Second + elapsed))
+			out := m.Render()
+			want := txt.waiting + fmt.Sprintf(txt.waited, clock(elapsed))
+			if !strings.Contains(out, want) || !strings.Contains(out, txt.waitFooter) {
+				t.Fatalf("%s incorrect wait time or missing copy hint", lang)
+			}
+		}
+	}
+}
+
 // TestWaitingPage: until a helper connects and before any activity, the
 // view is the centered waiting page with Domo and the command; clicking the
 // command or its button, or pressing C, asks to copy it.

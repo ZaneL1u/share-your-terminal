@@ -14,8 +14,10 @@ import (
 // secret. The view never writes it to the clipboard or anywhere but the
 // local screen.
 type Share struct {
-	Command string
-	Helpers []Helper
+	Command       string
+	HasSessionID  bool
+	GatewayFailed bool
+	Helpers       []Helper
 }
 
 // Helper is one displayed helper. Both fields are sanitized before display.
@@ -56,7 +58,7 @@ func displayText(s string) string {
 // SetShare installs a sanitized share. A changed header height re-follows
 // panes so their anchors fit the new body.
 func (m *Model) SetShare(s Share) {
-	next := Share{Command: displayText(s.Command)}
+	next := Share{Command: displayText(s.Command), HasSessionID: s.HasSessionID, GatewayFailed: s.GatewayFailed}
 	for _, h := range s.Helpers {
 		name, fingerprint := displayText(h.Name), displayText(h.Fingerprint)
 		if name == "" || fingerprint == "" {
@@ -64,7 +66,9 @@ func (m *Model) SetShare(s Share) {
 		}
 		next.Helpers = append(next.Helpers, Helper{Name: name, Fingerprint: fingerprint})
 	}
-	if m.ShowShare && next.Command == m.Share.Command && equalHelpers(next.Helpers, m.Share.Helpers) {
+	if m.ShowShare && next.Command == m.Share.Command &&
+		next.HasSessionID == m.Share.HasSessionID && next.GatewayFailed == m.Share.GatewayFailed &&
+		equalHelpers(next.Helpers, m.Share.Helpers) {
 		return
 	}
 	m.Share = next

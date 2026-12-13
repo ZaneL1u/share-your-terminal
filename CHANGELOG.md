@@ -20,6 +20,8 @@ Versions are recorded by the release candidate tooling (`syt version`, `syt-serv
 
 ### Fixed
 
+- The target terminal now waits for the full SSH command before announcing “Waiting for helper” and starting the timer. It distinguishes a pending session ID from a pending or failed gateway lookup and hides copy hints until a command is available.
+
 - The admin dashboard shows when data last arrived and disables manual refresh while paused. Pausing keeps the last reported classification without flagging every session for attention.
 
 - On the hosted Intel macOS runner the 1 GiB two-way SFTP transfer runs in its own step with a 20-minute limit; inside the race suite it could push the integration package past its 10-minute budget.

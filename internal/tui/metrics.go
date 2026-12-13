@@ -32,12 +32,14 @@ type connState uint8
 const (
 	stateNone connState = iota
 	stateConnecting
+	statePreparing
 	stateWaiting
 	stateHelper
 	stateInvalid
 )
 
-func (v metricsView) state() connState {
+func (m *Model) state() connState {
+	v := m.metrics
 	switch {
 	case !v.present:
 		return stateNone
@@ -45,10 +47,13 @@ func (v metricsView) state() connState {
 		return stateInvalid
 	case !v.snap.Connected:
 		return stateConnecting
-	case v.snap.Channels == 0:
-		return stateWaiting
-	default:
+	case v.snap.Channels > 0:
 		return stateHelper
+	// Registration can finish before the local SSH command is available.
+	case m.ShowShare && m.Share.Command == "":
+		return statePreparing
+	default:
+		return stateWaiting
 	}
 }
 
