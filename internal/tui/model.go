@@ -44,9 +44,10 @@ type PaneState struct {
 }
 
 // Row retains a bounded sanitized display, never an Event or raw payload.
-// Text is what filters match; the unexported fields only choose styling.
+// Text is what filters match. Source sequence and display order are distinct.
 type Row struct {
-	Seq       uint64
+	Seq       uint64 // stable display order, including multiple PTY lines per event
+	source    uint64 // first contributing store event
 	Pane      Pane
 	Text      string
 	Truncated bool
@@ -78,6 +79,8 @@ type streamKey struct{ execution, connection, channel, stream string }
 type streamState struct {
 	parser controller.Sanitizer
 	last   uint64
+	line   uint64 // open PTY row, zero after a newline
+	column int
 }
 
 // Model is single-owner. Refresh reads one bounded page so input has priority
@@ -94,6 +97,7 @@ type Model struct {
 	AnchorEvicted [2]bool
 	Searching     bool
 	cursor        uint64
+	serial        uint64
 	bytes         int
 	// ViewEvicted counts projection rows retired by its own memory budget.
 	ViewEvicted uint64
@@ -154,6 +158,17 @@ func (m *Model) newStream(key streamKey, seq uint64) *streamState {
 	m.streams[key] = st
 	return st
 }
+func (m *Model) outputStream(e activity.Event) *streamState {
+	key := streamKey{keyPart(e.ExecutionID), keyPart(e.ConnectionID), keyPart(e.ChannelID), keyPart(e.Stream)}
+	st := m.streams[key]
+	if st == nil {
+		st = m.newStream(key, e.Seq)
+		st.parser.SuppressUntilBoundary()
+	}
+	st.last = e.Seq
+	return st
+}
+
 func (m *Model) display(e activity.Event) Row {
 	pane := Commands
 	if fileKind(e.Kind) {
@@ -161,7 +176,7 @@ func (m *Model) display(e activity.Event) Row {
 	}
 	var text string
 	truncated := e.Truncated
-	row := Row{Seq: e.Seq, Pane: pane}
+	row := Row{source: e.Seq, Pane: pane}
 	if pane == Files {
 		parts := []string{e.Operation, e.Direction, e.Path}
 		if e.Bytes > 0 {
@@ -176,13 +191,7 @@ func (m *Model) display(e activity.Event) Row {
 			result: safeField(e.Result, 16), bytes: e.Bytes, progress: e.Kind == activity.FileProgress || e.Result == "pending",
 			opID: keyPart(safeField(e.OperationID, 160))}
 	} else if e.Kind == activity.Chunk {
-		key := streamKey{keyPart(e.ExecutionID), keyPart(e.ConnectionID), keyPart(e.ChannelID), keyPart(e.Stream)}
-		st := m.streams[key]
-		if st == nil {
-			st = m.newStream(key, e.Seq)
-			st.parser.SuppressUntilBoundary()
-		}
-		st.last = e.Seq
+		st := m.outputStream(e)
 		var b strings.Builder
 		st.parser.Feed([]byte(e.Data), func(r rune) {
 			if b.Len()+utf8.RuneLen(r) <= MaxRowText-48 {
@@ -287,26 +296,20 @@ func (m *Model) Refresh() bool {
 	m.Gap = w.Dropped
 	m.Evicted = w.Evicted
 	m.Exhausted = w.Exhausted
-	for len(m.Rows) > 0 && m.Rows[0].Seq < w.First {
+	for len(m.Rows) > 0 && m.Rows[0].source < w.First {
 		m.removeFirst()
 	}
 	for _, e := range w.Events {
-		row := m.display(e)
-		m.Rows = append(m.Rows, row)
-		m.bytes += rowBytes(row)
 		m.cursor = e.Seq
-		p := &m.Panes[row.Pane]
-		if !p.AtBottom && row.Seq > p.seen && matches(row, p) && p.Unread != ^uint64(0) {
-			p.Unread++
-		}
-		for len(m.Rows) > MaxRows || m.bytes > MaxViewBytes {
-			m.ViewEvicted++
-			m.removeFirst()
+		if e.Kind == activity.Chunk && e.PTY {
+			m.displayPTY(e)
+		} else {
+			m.addRow(m.display(e))
 		}
 	}
 	first := w.First
 	if len(m.Rows) > 0 {
-		first = m.Rows[0].Seq
+		first = m.Rows[0].source
 	}
 	for k, v := range m.streams {
 		if v.last < first {
@@ -340,11 +343,30 @@ func (m *Model) Refresh() bool {
 	}
 	return w.More
 }
+func (m *Model) addRow(row Row) uint64 {
+	m.serial++
+	row.Seq = m.serial
+	m.Rows = append(m.Rows, row)
+	m.bytes += rowBytes(row)
+	p := &m.Panes[row.Pane]
+	if !p.AtBottom && matches(row, p) && p.Unread != ^uint64(0) {
+		p.Unread++
+	}
+	m.trimRows()
+	return row.Seq
+}
+
+func (m *Model) trimRows() {
+	for len(m.Rows) > MaxRows || m.bytes > MaxViewBytes {
+		m.ViewEvicted++
+		m.removeFirst()
+	}
+}
+
 func (m *Model) removeFirst() {
 	m.bytes -= rowBytes(m.Rows[0])
 	m.Rows[0] = Row{}
 	m.Rows = m.Rows[1:]
-
 }
 func (m *Model) paneRows(pane Pane) []Row {
 	rows := make([]Row, 0, len(m.Rows)/2)
@@ -368,7 +390,7 @@ func (m *Model) follow(pane Pane) {
 	p := &m.Panes[pane]
 	rows := m.paneRows(pane)
 	p.Unread = 0
-	p.seen = m.cursor
+	p.seen = m.serial
 	if len(rows) == 0 {
 		p.AnchorSeq = 0
 		p.SelectedSeq = 0
@@ -413,7 +435,7 @@ func (m *Model) Scroll(pane Pane, delta int) {
 	}
 	pos = max(0, min(len(rows)-1, pos+delta))
 	if p.AtBottom {
-		p.seen = m.cursor
+		p.seen = m.serial
 	}
 	p.AtBottom = false
 	p.AnchorSeq = rows[pos].Seq
