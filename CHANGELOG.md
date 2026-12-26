@@ -6,6 +6,13 @@ Use `syt version` or `syt-server --version` to check the installed version.
 
 ## [Unreleased]
 
+## 0.1.8 - 2026-12-26
+
+### Fixed
+
+- The Commands panel now keeps interactive shell echoes together across reads, including split UTF-8 characters and CRLF. It shows prompts immediately and handles common single-line redraws and backspaces without changing SSH traffic.
+- Each terminal keeps its own unfinished line. Scrolling, search and expansion follow displayed lines even when multiple sessions produce output at once.
+
 ## 0.1.7 - 2026-12-13
 
 The target now shows when it is still preparing the SSH command. This release also includes admin dashboard improvements and security updates. Client manifests use publisher signatures. Optional OS code signing and notarization are not included.

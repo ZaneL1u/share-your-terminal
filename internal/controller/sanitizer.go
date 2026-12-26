@@ -5,14 +5,15 @@ import (
 	"unicode/utf8"
 )
 
-// Sanitizer is a single-owner incremental display parser. It never interprets
-// controls and never accumulates control payloads. Its zero value is ready.
+// Sanitizer is a single-owner incremental display parser. It never emits raw
+// terminal controls or accumulates control payloads. Its zero value is ready.
 // Feed consumes every byte even when its caller discards the returned text.
 type Sanitizer struct {
 	state     uint8
 	pending   [utf8.UTFMax]byte
 	n         int
 	discarded uint64
+	param     int // bounded single CSI parameter, -1 for unsupported forms
 }
 
 const (
@@ -38,7 +39,21 @@ func (s *Sanitizer) drop() {
 // SuppressUntilBoundary is used after a missing stream prefix. It deliberately
 // hides an ambiguous tail until BEL/ST or a new independently identified stream.
 func (s *Sanitizer) SuppressUntilBoundary() { s.state = stringState; s.n = 0 }
-func (s *Sanitizer) rune(r rune, emit func(rune)) {
+
+// LineEdit describes a local edit to a single display line.
+type LineEdit uint8
+
+const (
+	// LineHome returns to the start of the line.
+	LineHome LineEdit = iota
+	// LineLeft and LineRight move within the bounded line.
+	LineLeft
+	LineRight
+	// LineErase clears from the cursor (0) or the entire line (2).
+	LineErase
+)
+
+func (s *Sanitizer) rune(r rune, emit func(rune), edit func(LineEdit, int)) {
 	// C1 controls are recognized both as raw bytes and decoded UTF-8.
 	switch r {
 	case 0x1b:
@@ -59,7 +74,7 @@ func (s *Sanitizer) rune(r rune, emit func(rune)) {
 		return
 	case 0x9b:
 		if s.state != stringState && s.state != stringEscapeState {
-			s.state = csiState
+			s.state, s.param = csiState, 0
 		}
 		s.drop()
 		return
@@ -86,7 +101,7 @@ func (s *Sanitizer) rune(r rune, emit func(rune)) {
 		s.drop()
 		switch r {
 		case '[':
-			s.state = csiState
+			s.state, s.param = csiState, 0
 		case ']', 'P', 'X', '^', '_':
 			s.state = stringState
 		default:
@@ -107,8 +122,35 @@ func (s *Sanitizer) rune(r rune, emit func(rune)) {
 		s.drop()
 		if r >= 0x40 && r <= 0x7e {
 			s.state = textState
+			if edit != nil && s.param >= 0 {
+				switch r {
+				case 'K':
+					if s.param == 0 || s.param == 2 {
+						edit(LineErase, s.param)
+					}
+				case 'C':
+					edit(LineRight, max(1, s.param))
+				case 'D':
+					edit(LineLeft, max(1, s.param))
+				case 'G':
+					edit(LineHome, 0)
+					edit(LineRight, max(0, s.param-1))
+				}
+			}
+		} else if r >= '0' && r <= '9' && s.param >= 0 && s.param < 1000 {
+			s.param = s.param*10 + int(r-'0')
+		} else {
+			s.param = -1
 		}
 		return
+	}
+	if edit != nil {
+		switch r {
+		case '\r':
+			edit(LineHome, 0)
+		case '\b':
+			edit(LineLeft, 1)
+		}
 	}
 	if r == '\n' || r == '\t' {
 		emit(r)
@@ -124,6 +166,12 @@ func (s *Sanitizer) rune(r rune, emit func(rune)) {
 // Feed emits safe UTF-8 incrementally without modifying p. Invalid encodings
 // become ASCII question marks; raw C1 bytes are consumed as controls.
 func (s *Sanitizer) Feed(p []byte, emit func(rune)) {
+	s.FeedLine(p, emit, nil)
+}
+
+// FeedLine also reports a small allowlist of horizontal line edits. String
+// payloads (including OSC and DCS) are discarded before either callback.
+func (s *Sanitizer) FeedLine(p []byte, emit func(rune), edit func(LineEdit, int)) {
 	for len(p) > 0 || s.n > 0 {
 		if s.n > 0 {
 			for !utf8.FullRune(s.pending[:s.n]) && len(p) > 0 {
@@ -144,13 +192,13 @@ func (s *Sanitizer) Feed(p []byte, emit func(rune)) {
 					r = rune(raw)
 				}
 			}
-			s.rune(r, emit)
+			s.rune(r, emit, edit)
 			continue
 		}
 		b := p[0]
 		if b >= 0x80 && b <= 0x9f {
 			p = p[1:]
-			s.rune(rune(b), emit)
+			s.rune(rune(b), emit, edit)
 			continue
 		}
 		if !utf8.FullRune(p) {
@@ -162,7 +210,7 @@ func (s *Sanitizer) Feed(p []byte, emit func(rune)) {
 		if r == utf8.RuneError && n == 1 {
 			r = '?'
 		}
-		s.rune(r, emit)
+		s.rune(r, emit, edit)
 	}
 }
 
@@ -171,7 +219,7 @@ func (s *Sanitizer) Feed(p []byte, emit func(rune)) {
 func (s *Sanitizer) Finish(emit func(rune)) {
 	for s.n > 0 {
 		s.n--
-		s.rune('?', emit)
+		s.rune('?', emit, nil)
 	}
 	s.state = textState
 }

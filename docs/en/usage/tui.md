@@ -36,6 +36,8 @@ With `--show-tui=false` there is no interface: stdout outputs only this line (on
 
 The "Commands" panel on the left shows the helper's executions from oldest to newest: `$ command` lines, output lines and exit lines. The vertical bar at the left of each row is colored by the state of that execution: amber while running, green on success, red on failure, cancellation or termination by a signal; on the right are the first 4 characters of the execution ID (`#a1b2`), used to tell parallel executions apart. stderr output is red. Each row of the "Files" panel shows the direction (↓ download, ↑ upload), the action ("Read", "Write", "Stat"), the path, the size and the result; operations in progress show a spinner, and start rows that already have a final result show "started". SFTP paths are based on the session's starting directory and shown as absolute paths; overly long paths keep the beginning and the file name and elide the middle. File activity covers observable actions in SSH/SFTP and cannot prove a complete system file audit.
 
+Interactive terminal (PTY) output starts a new row on a line feed. Prompts and partial lines appear immediately, and later reads continue the same line. Each terminal handles carriage returns, backspaces and common single-line redraws independently. Full-screen programs, complex cursor movements and edits involving wide characters may look different on the helper’s screen. This affects only the local display and leaves SSH output unchanged.
+
 | Action | Keyboard | Mouse |
 |---|---|---|
 | Switch panel | Tab | Click the panel |
