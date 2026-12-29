@@ -1,6 +1,6 @@
 # 文件传输
 
-已同意的 `syt host` 在配置允许时提供 SFTP v3 与基于 SFTP 的现代 SCP。协助方用自己的标准 `scp`、`sftp`，加上与 `ssh` 相同的 `-J` 选项；前提（登记公钥、一次性 known_hosts、直连网关端口）见 [协助方 SSH 接入](ssh.md)。平台管理接口不提供路径、内容、命令、历史或连接模板。Legacy `scp -O` 未列为支持入口。
+已同意的 `share-your-terminal host` 在配置允许时提供 SFTP v3 与基于 SFTP 的现代 SCP。协助方用自己的标准 `scp`、`sftp`，加上与 `ssh` 相同的 `-J` 选项；前提（登记公钥、一次性 known_hosts、直连网关端口）见 [协助方 SSH 接入](ssh.md)。平台管理接口不提供路径、内容、命令、历史或连接模板。Legacy `scp -O` 未列为支持入口。
 
 ## 用法
 
@@ -8,18 +8,18 @@
 
 ```sh
 # 上传到被控端
-scp -J relay.example:2222 ./report.txt syt-k7m2p9x4qa:'报告 space.txt'
+scp -J relay.example:2222 ./report.txt share-your-terminal-k7m2p9x4qa:'报告 space.txt'
 # 从被控端下载
-scp -J relay.example:2222 syt-k7m2p9x4qa:'/home/target/报告 space.txt' ./
+scp -J relay.example:2222 share-your-terminal-k7m2p9x4qa:'/home/target/报告 space.txt' ./
 # 交互式 SFTP
-sftp -J relay.example:2222 syt-k7m2p9x4qa
+sftp -J relay.example:2222 share-your-terminal-k7m2p9x4qa
 ```
 
 网关端口为 22 时写 `-J relay.example`。远端路径按被控系统解释，权限是被控当前账号的权限。
 
 ## 下载由协助方决定落盘位置
 
-P09 删除了本项目自带的下载器（`syt connect --action download`）。下载到协助方本机的保存位置、文件名检查和覆盖行为由 OpenSSH 的 `scp`/`sftp` 自己负责，不再由本项目保证。被控端仍不能向协助方发起任何通道：网关和内层都拒绝服务端发起的通道、agent、X11 与反向转发。测试另用系统 `scp` 验证远端恶意文件名不会写出目标目录，这是 OpenSSH 自身的检查。
+P09 删除了本项目自带的下载器（`share-your-terminal connect --action download`）。下载到协助方本机的保存位置、文件名检查和覆盖行为由 OpenSSH 的 `scp`/`sftp` 自己负责，不再由本项目保证。被控端仍不能向协助方发起任何通道：网关和内层都拒绝服务端发起的通道、agent、X11 与反向转发。测试另用系统 `scp` 验证远端恶意文件名不会写出目标目录，这是 OpenSSH 自身的检查。
 
 ## 被控端行为与覆盖范围
 

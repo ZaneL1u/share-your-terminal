@@ -363,7 +363,7 @@ func richFrame(c richCopy, m colorMode, selected Decision, width, height int, el
 	yes := selected == Yes
 	dim := m.style(false, cDim, nil)
 	cardRows := richCard(c, m, yes, bw)
-	header := row{{" syt ", m.style(true, cInk, &cGreen)}, {"  ", ""}, {c.productName, m.style(true, cWhite, nil)}}
+	header := row{{" " + c.productName + " ", m.style(true, cInk, &cGreen)}}
 	say := c.sayYes
 	if !yes {
 		say = c.sayNo
@@ -511,12 +511,16 @@ func richCard(c richCopy, m colorMode, yes bool, bw int) []row {
 func richResult(c richCopy, m colorMode, allowed bool, width int) string {
 	avail := width - 1
 	margin := strings.Repeat(" ", max((avail-min(avail, cardMax))/2, 0))
-	r := row{{" syt ", m.style(true, cInk, &cGreen)}, {"  ", ""}, {"✗ ", m.style(false, cRed, nil)}, {c.refused, ""}}
+	r := row{{"✗ ", m.style(false, cRed, nil)}, {c.refused, ""}}
 	if allowed {
-		r = row{{" syt ", m.style(true, cInk, &cGreen)}, {"  ", ""}, {"✓ ", m.style(false, cGreen, nil)}, {c.allowed, ""}}
+		r = row{{"✓ ", m.style(false, cGreen, nil)}, {c.allowed, ""}}
 	}
-	if r.width() > avail {
-		r = fit(r, avail)
+	badge := row{{" " + c.productName + " ", m.style(true, cInk, &cGreen)}, {"  ", ""}}
+	if badge.width()+r.width() <= avail-len(margin) {
+		r = append(badge, r...)
+	}
+	if r.width() > avail-len(margin) {
+		r = fit(r, avail-len(margin))
 	}
 	return margin + r.String()
 }

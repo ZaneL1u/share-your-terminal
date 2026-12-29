@@ -1,7 +1,7 @@
 #!/bin/sh
 # Share Your Terminal: install or upgrade a self-hosted platform with Docker.
 #
-#   curl -fsSL https://raw.githubusercontent.com/ZaneL1u/share-your-terminal/main/deploy/docker/install.sh | sh -s -- --domain syt.example.com
+#   curl -fsSL https://raw.githubusercontent.com/ZaneL1u/share-your-terminal/main/deploy/docker/install.sh | sh -s -- --domain relay.example.com
 #
 # Options:
 #   --domain NAME     domain whose DNS points at this server (required on first install)
@@ -65,7 +65,9 @@ dir=$(pwd)
 # Keep earlier answers on upgrade.
 if [ -f .env ]; then
 	old() { sed -n "s/^$1=//p" .env | tail -n 1; }
+	[ -n "$domain" ] || domain=$(old SHARE_YOUR_TERMINAL_DOMAIN)
 	[ -n "$domain" ] || domain=$(old SYT_DOMAIN)
+	[ -n "$ssh_port" ] || ssh_port=$(old SHARE_YOUR_TERMINAL_SSH_PORT)
 	[ -n "$ssh_port" ] || ssh_port=$(old SYT_SSH_PORT)
 fi
 [ -n "$ssh_port" ] || ssh_port=2222
@@ -105,7 +107,11 @@ fetch "$assets/SHA256SUMS" "$work/SHA256SUMS"
 fetch "$assets/publisher.pem" "$work/releases/publisher.pem"
 [ "$(sha256 "$work/releases/publisher.pem")" = "$publisher_sha256" ] || fail "publisher.pem does not match the pinned publisher key"
 for t in $targets; do
-	for f in "syt-$t.zip" "$t.manifest" "$t.manifest.sig"; do
+	archive="share-your-terminal-$t.zip"
+	if ! awk -v f="$archive" '$2 == f || $2 == "*" f { found=1 } END { exit !found }' "$work/SHA256SUMS"; then
+		archive="syt-$t.zip"
+	fi
+	for f in "$archive" "$t.manifest" "$t.manifest.sig"; do
 		fetch "$assets/$f" "$work/releases/$f"
 		want=$(awk -v f="$f" '$2 == f || $2 == "*" f { print $1 }' "$work/SHA256SUMS")
 		[ -n "$want" ] && [ "$(sha256 "$work/releases/$f")" = "$want" ] || fail "checksum mismatch: $f"
@@ -113,6 +119,7 @@ for t in $targets; do
 	openssl dgst -sha256 -verify "$work/releases/publisher.pem" -signature "$work/releases/$t.manifest.sig" "$work/releases/$t.manifest" >/dev/null 2>&1 ||
 		fail "manifest signature rejected: $t"
 	grep -qx "version=$version" "$work/releases/$t.manifest" || fail "manifest version mismatch: $t"
+	grep -Fqx "asset=$archive" "$work/releases/$t.manifest" || fail "manifest asset mismatch: $t"
 done
 say "Verified the signed client release for $version."
 
@@ -126,10 +133,17 @@ chmod -R a+rX releases
 mv "$work/compose.yaml" compose.yaml
 mv "$work/Caddyfile" Caddyfile
 umask 077
+# Explicitly selected older tags ship a Compose file using the legacy names.
+prefix=SHARE_YOUR_TERMINAL
+server=share-your-terminal-server
+if ! grep -q SHARE_YOUR_TERMINAL_DOMAIN compose.yaml; then
+	prefix=SYT
+	server=syt-server
+fi
 cat >.env <<EOF
-SYT_DOMAIN=$domain
-SYT_VERSION=$version
-SYT_SSH_PORT=$ssh_port
+${prefix}_DOMAIN=$domain
+${prefix}_VERSION=$version
+${prefix}_SSH_PORT=$ssh_port
 EOF
 rm -rf releases.old
 
@@ -145,7 +159,7 @@ say "Share Your Terminal $version is running at https://$domain"
 say ""
 say "Next steps (in $dir):"
 say "  1. Claim the admin password (shown once, only in this terminal):"
-say "       docker compose exec server syt-server admin claim --bootstrap /tmp/syt/admin.sock --tty"
+say "       docker compose exec server $server admin claim --bootstrap /tmp/syt/admin.sock --tty"
 say "  2. Sign in at https://$domain and add your helpers' SSH public keys."
 say "  3. Each helper adds the platform host keys once:"
 say "       curl -fsSL https://$domain/ssh/known_hosts >> ~/.ssh/known_hosts"

@@ -15,14 +15,14 @@ import (
 	"time"
 )
 
-const rootHelp = `Usage: syt <command> [options]
+const rootHelp = `Usage: share-your-terminal <command> [options]
 
 Commands:
   version      Print version
   host         Consent-gated target registration
   cache clean  Clean unused verified cache assets
 
-Use syt help <command> for command help.
+Use share-your-terminal help <command> for command help.
 Options: -h, --help; --version
 `
 
@@ -54,7 +54,7 @@ func TestP01CompiledCLI(t *testing.T) {
 		}
 	}
 	secret := "synthetic-cli-secret-must-not-appear"
-	invalid := "syt: INVALID_ARGUMENTS: invalid arguments; use --help\n"
+	invalid := "share-your-terminal: INVALID_ARGUMENTS: invalid arguments; use --help\n"
 	// The child runs with LC_ALL=C, which names no language, so its wording
 	// follows the remaining variables and this host's UI language.
 	childLocale := consent.ResolveLocale("auto", func(k string) string {
@@ -63,8 +63,8 @@ func TestP01CompiledCLI(t *testing.T) {
 		}
 		return os.Getenv(k)
 	})
-	unsupported := "syt: UNSUPPORTED: command is not implemented in this build\n"
-	registration := "syt: " + registrationRequired + "\n"
+	unsupported := "share-your-terminal: UNSUPPORTED: command is not implemented in this build\n"
+	registration := "share-your-terminal: " + registrationRequired + "\n"
 	cases := []struct {
 		name           string
 		args           []string
@@ -78,23 +78,23 @@ func TestP01CompiledCLI(t *testing.T) {
 		{"unexpected-tail", []string{"host", secret}, "", invalid, 2},
 		{"empty-tail", []string{"host", ""}, "", invalid, 2},
 		// Without a terminal the selector refuses and suggests --yes (FR-005).
-		{"no-console-default", []string{"host"}, "", consent.NoTerminalHint(childLocale) + "syt: CONSENT_REQUIRED: local authorization was not granted\n", 3},
-		{"no-console-false", []string{"host", "--yes=false"}, "", consent.NoTerminalHint(childLocale) + "syt: CONSENT_REQUIRED: local authorization was not granted\n", 3},
+		{"no-console-default", []string{"host"}, "", consent.NoTerminalHint(childLocale) + "share-your-terminal: CONSENT_REQUIRED: local authorization was not granted\n", 3},
+		{"no-console-false", []string{"host", "--yes=false"}, "", consent.NoTerminalHint(childLocale) + "share-your-terminal: CONSENT_REQUIRED: local authorization was not granted\n", 3},
 		// Operator notices are launch inputs, not configuration: a valid one
 		// reaches the consent step, a malformed one refuses the arguments.
-		{"no-console-notice", []string{"host", "--notice-zh", notice.Encode("本次仅授权 Example Assist 进行远程协助"), "--notice-en", notice.Encode("Authorize Example Assist")}, "", consent.NoTerminalHint(childLocale) + "syt: CONSENT_REQUIRED: local authorization was not granted\n", 3},
+		{"no-console-notice", []string{"host", "--notice-zh", notice.Encode("本次仅授权 Example Assist 进行远程协助"), "--notice-en", notice.Encode("Authorize Example Assist")}, "", consent.NoTerminalHint(childLocale) + "share-your-terminal: CONSENT_REQUIRED: local authorization was not granted\n", 3},
 		{"no-console-invalid-notice", []string{"host", "--notice-zh", "!!!", "--notice-en", "!!!"}, "", invalid, 2},
-		{"version", []string{"version"}, "syt dev\n", "", 0},
-		{"version-alias", []string{"--version"}, "syt dev\n", "", 0},
+		{"version", []string{"version"}, "share-your-terminal dev\n", "", 0},
+		{"version-alias", []string{"--version"}, "share-your-terminal dev\n", "", 0},
 		{"version-extra", []string{"version", secret}, "", invalid, 2},
 		{"help", []string{"help"}, rootHelp, "", 0},
 		{"help-long", []string{"--help"}, rootHelp, "", 0},
 		{"help-short", []string{"-h"}, rootHelp, "", 0},
 		{"help-extra", []string{"--help", secret}, "", invalid, 2},
 		{"help-cannot-hide-error", []string{"host", "--help", secret}, "", invalid, 2},
-		{"version-help", []string{"version", "--help"}, "Usage: syt version\n\nPrint version. Options: -h, --help\n", "", 0},
+		{"version-help", []string{"version", "--help"}, "Usage: share-your-terminal version\n\nPrint version. Options: -h, --help\n", "", 0},
 		{"oversized", []string{strings.Repeat("x", 4097)}, "", invalid, 2},
-		// `syt connect` is removed: helpers use standard OpenSSH, so it is an
+		// `share-your-terminal connect` is removed: helpers use standard OpenSSH, so it is an
 		// unknown command with the fixed diagnostic, before or after help.
 		{"connect-removed", []string{"connect"}, "", invalid, 2},
 		{"connect-removed-flags", []string{"connect", "--bundle-file", secret, "--action", "exec"}, "", invalid, 2},
@@ -200,9 +200,9 @@ func TestP01EntryPoint(t *testing.T) {
 		stdout, stderr string
 		code           int
 	}{
-		{[]string{"version"}, "syt dev\n", "", 0},
+		{[]string{"version"}, "share-your-terminal dev\n", "", 0},
 		{[]string{"host"}, "", consentRefusedLine, 3},
-		{[]string{"unexpected"}, "", "syt: INVALID_ARGUMENTS: invalid arguments; use --help\n", 2},
+		{[]string{"unexpected"}, "", "share-your-terminal: INVALID_ARGUMENTS: invalid arguments; use --help\n", 2},
 	} {
 		var stdout, stderr bytes.Buffer
 		ctx := context.Background()

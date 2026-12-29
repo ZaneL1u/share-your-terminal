@@ -96,7 +96,7 @@ func TestP09AdminHelpersDTO(t *testing.T) {
 			t.Fatalf("helper DTO leaked %q", secret)
 		}
 	}
-	if strings.Contains(string(raw), "syt-") {
+	if strings.Contains(string(raw), "syt-") || strings.Contains(string(raw), "share-your-terminal-") {
 		t.Fatal("helper DTO contains a session ID")
 	}
 	// An empty configuration projects empty arrays and a null last change.

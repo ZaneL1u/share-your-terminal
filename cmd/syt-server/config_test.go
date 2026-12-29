@@ -22,7 +22,7 @@ func TestP01ConfigurationValidation(t *testing.T) {
 	}
 	for _, args := range [][]string{{"serve", "--config", p}, {"serve", "--ssh-advertise-port", "65536"}, {"serve", "--public-url", "http://example.com"}} {
 		var out, err bytes.Buffer
-		if code := run(args, &out, &err); code != 2 || out.Len() != 0 || err.String() != "syt-server: INVALID_CONFIG: invalid configuration\n" {
+		if code := run(args, &out, &err); code != 2 || out.Len() != 0 || err.String() != "share-your-terminal-server: INVALID_CONFIG: invalid configuration\n" {
 			t.Fatalf("invalid config accepted %d", code)
 		}
 	}
@@ -93,10 +93,10 @@ func checkConfigurationCLI(t *testing.T, binary string, args, env []string, vali
 		t.Fatal("CLI did not terminate promptly")
 	}
 	wantExit := 2
-	wantErr := "syt-server: INVALID_CONFIG: invalid configuration\n"
+	wantErr := "share-your-terminal-server: INVALID_CONFIG: invalid configuration\n"
 	if valid {
 		wantExit = 1
-		wantErr = "syt-server: PROVISIONING_REQUIRED: protected infrastructure, transport trust and local issuer must be configured\n"
+		wantErr = "share-your-terminal-server: PROVISIONING_REQUIRED: protected infrastructure, transport trust and local issuer must be configured\n"
 	}
 	if exit != wantExit || stdout.Len() != 0 || stderr.String() != wantErr {
 		t.Fatalf("exit/stdout/stderr = %d / %q / %q; want %d / empty / %q", exit, stdout.String(), stderr.String(), wantExit, wantErr)

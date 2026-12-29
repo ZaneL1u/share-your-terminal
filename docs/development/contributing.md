@@ -26,7 +26,7 @@ Go 使用 1.26.12。Node 按 `package.json` 的 `engines`（`>=22.12.0 <27`）�
 
 ## 管理后台前端
 
-`syt-server` 内置的管理后台源码在 `web/admin/`，用 React、shadcn（Base UI 版本）、Tailwind CSS v4 和 Vite 构建，产物提交在 `internal/admin/assets/dist/`，由 `go:embed` 内置。Node 只在开发机上修改这个前端时需要；`go build`、Dockerfile、发行候选工具链和 `make verify` 都不需要 Node，发行二进制和产品容器里也没有 Node。依据见 [ADR-0002](../decisions/0002-admin-web-ui-react.md) 与宪章 2.1.0。
+`share-your-terminal-server` 内置的管理后台源码在 `web/admin/`，用 React、shadcn（Base UI 版本）、Tailwind CSS v4 和 Vite 构建，产物提交在 `internal/admin/assets/dist/`，由 `go:embed` 内置。Node 只在开发机上修改这个前端时需要；`go build`、Dockerfile、发行候选工具链和 `make verify` 都不需要 Node，发行二进制和产品容器里也没有 Node。依据见 [ADR-0002](../decisions/0002-admin-web-ui-react.md) 与宪章 2.1.0。
 
 ```sh
 npm ci

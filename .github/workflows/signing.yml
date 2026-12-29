@@ -95,10 +95,10 @@ jobs:
           mkdir -m 700 "$attempt"
           case "$RELEASE_OPERATION:$RELEASE_TARGET" in
             sign-windows:windows-*)
-              go run ./scripts/release candidate sign-windows --signing-policy "$OS_POLICY" --build-record "$STAGING/build-record.json" --artifact-id "$RELEASE_TARGET" --binary "$STAGING/syt-$RELEASE_TARGET.exe" --signed-binary "$attempt/syt.exe" --output "$attempt/signing.json"
+              go run ./scripts/release candidate sign-windows --signing-policy "$OS_POLICY" --build-record "$STAGING/build-record.json" --artifact-id "$RELEASE_TARGET" --binary "$STAGING/share-your-terminal-$RELEASE_TARGET.exe" --signed-binary "$attempt/share-your-terminal.exe" --output "$attempt/signing.json"
               ;;
             submit-macos:darwin-*)
-              go run ./scripts/release candidate sign-macos --signing-policy "$OS_POLICY" --build-record "$STAGING/build-record.json" --artifact-id "$RELEASE_TARGET" --binary "$STAGING/syt-$RELEASE_TARGET" --signed-binary "$attempt/syt" --notary-container "$attempt/submission.zip" --request-ledger "$attempt/request.json" --output "$attempt/submission.json"
+              go run ./scripts/release candidate sign-macos --signing-policy "$OS_POLICY" --build-record "$STAGING/build-record.json" --artifact-id "$RELEASE_TARGET" --binary "$STAGING/share-your-terminal-$RELEASE_TARGET" --signed-binary "$attempt/share-your-terminal" --notary-container "$attempt/submission.zip" --request-ledger "$attempt/request.json" --output "$attempt/submission.json"
               ;;
             verify-macos:darwin-*)
               test -n "$NOTARY_ID" && test -n "$MAC_SUBMISSION_PROOF" && test -n "$MAC_SIGNED_BINARY"

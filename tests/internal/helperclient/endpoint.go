@@ -28,9 +28,9 @@ import (
 // have the documented shape.
 var ErrFormat = errors.New("helperclient: unexpected format")
 
-// sessionID is the documented session ID shape: "syt-" and ten lowercase
+// sessionID is the documented session ID shape: either prefix and ten lowercase
 // base32 symbols without i, l, o and u.
-var sessionID = regexp.MustCompile(`^syt-[0-9a-hjkmnp-tv-z]{10}$`)
+var sessionID = regexp.MustCompile(`^(share-your-terminal|syt)-[0-9a-hjkmnp-tv-z]{10}$`)
 
 // ValidSessionID reports whether s has the documented session ID shape.
 func ValidSessionID(s string) bool { return sessionID.MatchString(s) }
@@ -119,16 +119,16 @@ func ParseKnownHosts(b []byte) (KnownHosts, error) {
 		return k, ErrFormat
 	}
 	marker, hosts, key, comment, rest, e := ssh.ParseKnownHosts(b)
-	if e != nil || marker != "cert-authority" || len(hosts) != 1 || comment != "" {
+	if e != nil || marker != "cert-authority" || (len(hosts) != 1 && strings.Join(hosts, ",") != "share-your-terminal-*,syt-*") || comment != "" {
 		return k, ErrFormat
 	}
-	k.Pattern, k.HostCA = hosts[0], key
+	k.Pattern, k.HostCA = strings.Join(hosts, ","), key
 	marker, hosts, key, comment, rest, e = ssh.ParseKnownHosts(rest)
 	if e != nil || marker != "" || len(hosts) != 1 || comment != "" || len(bytes.TrimSpace(rest)) != 0 {
 		return KnownHosts{}, ErrFormat
 	}
 	k.GatewayHost, k.GatewayKey = hosts[0], key
-	if strings.ContainsAny(k.Pattern, "!,") || strings.HasPrefix(k.GatewayHost, "|") {
+	if strings.Contains(k.Pattern, "!") || strings.HasPrefix(k.GatewayHost, "|") {
 		return KnownHosts{}, ErrFormat
 	}
 	return k, nil
@@ -141,8 +141,12 @@ func (k KnownHosts) Covers(gateway string) bool {
 }
 
 // MatchesCA reports whether the CA line applies to host, using OpenSSH's
-// wildcard semantics for the single pattern the platform publishes.
+// wildcard semantics for the platform's current and legacy patterns.
 func (k KnownHosts) MatchesCA(host string) bool {
-	ok, e := path.Match(k.Pattern, host)
-	return e == nil && ok && !strings.Contains(host, "/")
+	for _, pattern := range strings.Split(k.Pattern, ",") {
+		if ok, e := path.Match(pattern, host); e == nil && ok && !strings.Contains(host, "/") {
+			return true
+		}
+	}
+	return false
 }

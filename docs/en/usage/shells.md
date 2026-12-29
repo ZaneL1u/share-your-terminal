@@ -1,6 +1,6 @@
 # Shells and Execution Semantics
 
-After local consent, `syt host` provides exec and a PTY shell. The executor is bound to the local consent of this launch; once sharing stops, no further processes can be created, and connection recovery does not replay commands.
+After local consent, `share-your-terminal host` provides exec and a PTY shell. The executor is bound to the local consent of this launch; once sharing stops, no further processes can be created, and connection recovery does not replay commands.
 
 ## Non-interactive exec
 

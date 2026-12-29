@@ -46,9 +46,9 @@
 ## 工作方式
 
 ```text
-被协助的人                        平台 syt-server                        协助方
+被协助的人                        平台                                   协助方
 ┌──────────────┐  WSS 注册 + 转发  ┌───────────────────────┐   SSH 网关   ┌──────────────┐
-│ syt host     │ ────────────────▶ │ 只转发加密载荷         │ ◀────────── │ ssh -J …     │
+│ 被控端       │ ────────────────▶ │ 只转发加密载荷         │ ◀────────── │ ssh -J …     │
 │ 本机同意 + TUI│ ◀──────────────── │ 保存协助方公钥         │             │ scp / sftp   │
 └──────────────┘     内层 SSH 端到端加密，平台无法解密                 └──────────────┘
 ```
@@ -57,7 +57,7 @@
 
 | 角色 | 频率 | 要做的事 |
 |---|---|---|
-| 部署者 | 一次 | 用 Docker 部署 `syt-server`，在管理后台登记团队成员的 SSH 公钥 |
+| 部署者 | 一次 | 用 Docker 部署 `share-your-terminal-server`，在管理后台登记团队成员的 SSH 公钥 |
 | 协助方 | 一次 | 把平台的两行 `known_hosts` 加入本机；需要能直接访问平台的 SSH 网关端口 |
 | 被协助的人 | 每次 | 粘贴一行启动命令，确认安全提示，把屏幕上的一行命令发给协助方 |
 
@@ -69,11 +69,11 @@
 - **协助过程看得见。** 深色全屏界面实时列出连接、命令、输出和文件传输，每 2 秒刷新本次会话的流量。点击连接命令或按 `C` 即可复制。
 - **中英双语。** 终端语言或系统界面语言任一为中文就显示中文，否则显示英文。
 - **不留后门。** 没有会话期限、空闲到期、开机自启或系统服务，停止进程即收回授权。每个用户的缓存只保留验证过的发行程序。
-- **小而自托管的平台。** `syt-server` 自带浅色单管理员后台，每次修改密钥都要重新输入密码，可选 TOTP；在 Docker 中以只读根文件系统运行，不写容器日志。
+- **小而自托管的平台。** `share-your-terminal-server` 自带浅色单管理员后台，每次修改密钥都要重新输入密码，可选 TOTP；在 Docker 中以只读根文件系统运行，不写容器日志。
 
 ## 快速开始
 
-> 没有公共的托管平台，需要部署自己的 `syt-server`（用 Docker 一条命令即可，见下文）。下面的域名都是占位符。
+> 没有公共的托管平台，需要部署自己的 `share-your-terminal-server`（用 Docker 一条命令即可，见下文）。下面的域名都是占位符。
 
 **被协助的人**：粘贴一行命令。
 
@@ -88,7 +88,7 @@ curl -fsSL https://relay.example/mac | sh    # macOS / Linux
 确认安全提示后，把屏幕上显示的那一行发给协助方，例如：
 
 ```text
-ssh -J relay.example:2222 syt-k7m2p9x4qa
+ssh -J relay.example:2222 share-your-terminal-k7m2p9x4qa
 ```
 
 这一行不含秘密，只有在平台登记过的公钥才能用它连接。按 Ctrl-C 或关闭窗口即可结束。
@@ -97,15 +97,15 @@ ssh -J relay.example:2222 syt-k7m2p9x4qa
 
 ```sh
 curl -fsSL https://relay.example/ssh/known_hosts >> ~/.ssh/known_hosts
-ssh -J relay.example:2222 syt-k7m2p9x4qa                 # 交互终端，或在末尾加要执行的命令
-scp -J relay.example:2222 ./fix.patch syt-k7m2p9x4qa:    # 传文件
-sftp -J relay.example:2222 syt-k7m2p9x4qa
+ssh -J relay.example:2222 share-your-terminal-k7m2p9x4qa                 # 交互终端，或在末尾加要执行的命令
+scp -J relay.example:2222 ./fix.patch share-your-terminal-k7m2p9x4qa:    # 传文件
+sftp -J relay.example:2222 share-your-terminal-k7m2p9x4qa
 ```
 
 **部署者**：在一台装好 Docker、域名已解析过来的 Linux 服务器上，一条命令部署好平台并自动配置 HTTPS（[说明](deploy/docker/README.md)）：
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/ZaneL1u/share-your-terminal/main/deploy/docker/install.sh | sh -s -- --domain syt.example.com
+curl -fsSL https://raw.githubusercontent.com/ZaneL1u/share-your-terminal/main/deploy/docker/install.sh | sh -s -- --domain relay.example.com
 ```
 
 服务端镜像是 `ghcr.io/zanel1u/share-your-terminal`；二进制、签名的客户端清单、SBOM 和来源证明在 [GitHub Releases](https://github.com/ZaneL1u/share-your-terminal/releases)。手工部署见[部署指南](docs/guide/deployment.md)。
@@ -148,9 +148,8 @@ curl -fsSL https://raw.githubusercontent.com/ZaneL1u/share-your-terminal/main/de
 产品只需要 Go 1.26.12（固定在 [go.mod](go.mod)）：
 
 ```sh
-go build -o bin/syt ./cmd/syt
-go build -o bin/syt-server ./cmd/syt-server
-./bin/syt host --help
+make build
+./bin/share-your-terminal host --help
 ```
 
 最终用户不需要 Go、Node 或系统 sshd。Node（22.12–26，建议 24 LTS）只用于文档站、浏览器测试和管理后台前端源码；后台产物已提交，`go build` 与 `make verify` 不需要 Node。

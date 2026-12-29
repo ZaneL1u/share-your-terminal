@@ -115,7 +115,7 @@ func (i *Identity) dial(ctx context.Context, d config.Document, invite [32]byte,
 	}()
 	handshake, stop := lifecycle.WithTimeout(life, clock, d.Session.UnauthenticatedHandshakeTimeout.Duration())
 	defer stop()
-	c, resp, e := websocket.Dial(handshake, "wss"+strings.TrimSuffix(strings.TrimPrefix(origin, "https"), "/")+"/v1/target", &websocket.DialOptions{HTTPClient: client, Subprotocols: []string{protocol.Subprotocol}, CompressionMode: websocket.CompressionDisabled})
+	c, resp, e := websocket.Dial(handshake, "wss"+strings.TrimSuffix(strings.TrimPrefix(origin, "https"), "/")+"/v1/target", &websocket.DialOptions{HTTPClient: client, HTTPHeader: http.Header{protocol.HelperNameHeader: {"1"}}, Subprotocols: []string{protocol.Subprotocol}, CompressionMode: websocket.CompressionDisabled})
 	if resp != nil && e != nil && resp.Body != nil {
 		resp.Body.Close()
 	}

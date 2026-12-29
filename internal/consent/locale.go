@@ -135,7 +135,7 @@ func selectorTextWith(locale, notice string) selectorText {
 // because no interactive terminal was available.
 func NoTerminalHint(locale string) string {
 	if locale == "zh-CN" {
-		return "syt: 没有可交互的终端，无法确认，已拒绝；如确定允许，请加 --yes 重新启动\n"
+		return "share-your-terminal: 没有可交互的终端，无法确认，已拒绝；如确定允许，请加 --yes 重新启动\n"
 	}
-	return "syt: no interactive terminal for consent, so access was refused; to consent at launch, rerun with --yes\n"
+	return "share-your-terminal: no interactive terminal for consent, so access was refused; to consent at launch, rerun with --yes\n"
 }

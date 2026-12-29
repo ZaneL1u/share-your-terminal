@@ -71,7 +71,7 @@ func TestHostLanguageExplicitYesAndFalse(t *testing.T) {
 				t.Fatal("unexpected output")
 			}
 			if yes != "--yes=false" {
-				if code != 1 || errout.String() != "syt: "+registrationRequired+"\n" {
+				if code != 1 || errout.String() != "share-your-terminal: "+registrationRequired+"\n" {
 					t.Fatal("explicit consent failed", code, errout.String())
 				}
 			} else if code != 3 || !consentRefusal(lang, errout.String()) {
@@ -81,7 +81,7 @@ func TestHostLanguageExplicitYesAndFalse(t *testing.T) {
 	}
 }
 
-const consentRefusedLine = "syt: CONSENT_REQUIRED: local authorization was not granted\n"
+const consentRefusedLine = "share-your-terminal: CONSENT_REQUIRED: local authorization was not granted\n"
 
 // consentRefusal accepts the exact refusal for an in-process run: a runner with
 // a terminal is refused by cancellation; one without a terminal is refused

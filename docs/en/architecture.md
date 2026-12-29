@@ -4,35 +4,35 @@ Revised 2026-10-04. This document is an implementation design; whether a capabil
 
 ## 2026-11-05 P09 revision (current)
 
-Helpers now use fixed public keys registered on the platform and connect with one standard line, `ssh -J HOST[:PORT] SESSION-ID`. `syt connect`, connection bundles and helpers connecting over HTTPS/WSS are removed. The platform is the root of trust for "who can connect" and issues a non-expiring host certificate for each session. The `curl | sh` / `irm | iex` one-line launch is accepted under that root-of-trust decision, and a launch file with a pinned digest is kept as a stricter optional method (see the 010 spec; where older designs below conflict with this, this section takes precedence).
+Helpers now use fixed public keys registered on the platform and connect with one standard line, `ssh -J HOST[:PORT] SESSION-ID`. `share-your-terminal connect`, connection bundles and helpers connecting over HTTPS/WSS are removed. The platform is the root of trust for "who can connect" and issues a non-expiring host certificate for each session. The `curl | sh` / `irm | iex` one-line launch is accepted under that root-of-trust decision, and a launch file with a pinned digest is kept as a stricter optional method (see the 010 spec; where older designs below conflict with this, this section takes precedence).
 
 ## Components and trust boundaries
 
 ```text
-被控端 syt host                         协助方标准 OpenSSH
+被控端 share-your-terminal host          协助方标准 OpenSSH
   本机授权 + TUI                          内层 SSH 客户端
   内嵌 SSH 服务                           平台登记的固定公钥
   本地命令/文件操作事件                    用平台主机证书校验被控端
           │                                      │
           │ WSS / 443 主动连接                    │ 标准 SSH ProxyJump
           ▼                                      ▼
-                 平台 syt-server
+                 平台
        HTTPS 后台 / 启动脚本 / 内存会话路由
        固定 SSH 网关端口，仅允许路由到在线被控会话
        持久化 config.toml；不终止内层 SSH、不记录日志
 ```
 
-English reading of the diagram: on the left, the target `syt host` (local authorization + TUI, embedded SSH server, local command/file operation events) connects out to the platform over WSS on port 443. On the right, the helper's standard OpenSSH (inner SSH client, fixed public key registered on the platform, verifies the target with the platform host certificate) connects through standard SSH ProxyJump. In the middle, the platform `syt-server` provides the HTTPS admin UI, launch scripts and in-memory session routing, and a fixed SSH gateway port that only routes to online target sessions; it persists `config.toml`, does not terminate the inner SSH and keeps no logs.
+English reading of the diagram: on the left, the target `share-your-terminal host` (local authorization + TUI, embedded SSH server, local command/file operation events) connects out to the platform over WSS on port 443. On the right, the helper's standard OpenSSH (inner SSH client, fixed public key registered on the platform, verifies the target with the platform host certificate) connects through standard SSH ProxyJump. In the middle, the platform `share-your-terminal-server` provides the HTTPS admin UI, launch scripts and in-memory session routing, and a fixed SSH gateway port that only routes to online target sessions; it persists `config.toml`, does not terminate the inner SSH and keeps no logs.
 
 The platform terminates the outer WSS and the jump-host SSH so that it can forward the inner byte stream. The two endpoints of the inner SSH must be the helper and the target; the platform has no target host private key, no helper private key and no inner session decryption key. "Two separately encrypted connections to the platform" must not be mislabeled as end-to-end encryption.
 
 ProxyJump in the helper's standard OpenSSH can reuse a single gateway port, avoiding a public TCP port per session:
 
 ```sh
-ssh -J relay.example:2222 syt-k7m2p9x4qa
+ssh -J relay.example:2222 share-your-terminal-k7m2p9x4qa
 ```
 
-This line is shown only locally on the target, and the user sends it to the helper; the platform admin UI and admin API do not even provide a command template. After the helper adds the platform's two known_hosts lines once (`@cert-authority syt-*` and the gateway host public key), each session is verified with the host certificate issued by the platform, without confirming a fingerprint every time.
+This line is shown only locally on the target, and the user sends it to the helper; the platform admin UI and admin API do not even provide a command template. After the helper adds the platform's two known_hosts lines once (`@cert-authority share-your-terminal-*,syt-*` and the gateway host public key), each session is verified with the host certificate issued by the platform, without confirming a fingerprint every time.
 
 The gateway's direct-tcpip accepts only valid session identifiers and a fixed inner logical port; it never performs arbitrary DNS resolution or `Dial(userHost,userPort)` and does not act as a general-purpose proxy. The gateway rejects shell, exec, SFTP, agent, X11, reverse forwarding and other extra capabilities. The inner layer opens only shell, exec, SFTP, window resizing and defined signal requests, and rejects extra forwarding by default.
 

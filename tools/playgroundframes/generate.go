@@ -49,7 +49,7 @@ const (
 // ID, account and helpers whose fingerprints are visibly not real keys.
 const (
 	relayHost = "relay.example.com"
-	sessionID = "syt-k7m2p9x4qa"
+	sessionID = "share-your-terminal-k7m2p9x4qa"
 	account   = "demo"
 )
 
@@ -64,7 +64,7 @@ var (
 			{Name: "bob", Fingerprint: "SHA256:DEMO-ONLY-bob-not-a-real-key-0000000000000"},
 		},
 	}
-	// noticeFormat mirrors the default operator sentence syt host shows when
+	// noticeFormat mirrors the default operator sentence share-your-terminal host shows when
 	// the launch script passes no notice (cmd/syt).
 	noticeFormat = map[string]string{"zh-CN": "本次仅授权 %s 进行远程协助", "en": "This session only authorizes %s to assist remotely"}
 )

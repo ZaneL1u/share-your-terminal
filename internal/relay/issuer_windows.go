@@ -8,7 +8,12 @@ import (
 )
 
 func pipeName(path string) bool {
-	return strings.HasPrefix(path, `\\.\pipe\syt-`) && len(path) <= 200 && !strings.ContainsAny(strings.TrimPrefix(path, `\\.\pipe\syt-`), `\/:`)
+	for _, prefix := range []string{`\\.\pipe\share-your-terminal-`, `\\.\pipe\syt-`} {
+		if tail, ok := strings.CutPrefix(path, prefix); ok {
+			return len(tail) > 0 && len(path) <= 200 && !strings.ContainsAny(tail, `\/:`)
+		}
+	}
+	return false
 }
 func pipeSecurity() (*windows.SECURITY_DESCRIPTOR, error) {
 	u, e := windows.GetCurrentProcessToken().GetTokenUser()

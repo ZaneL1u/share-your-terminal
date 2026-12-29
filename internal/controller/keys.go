@@ -1,6 +1,6 @@
 // Package controller holds target-local private file, process ownership, TLS
 // trust and terminal-sanitizing primitives shared by syt, syt-server and their
-// tests. The retired `syt connect` controller client is gone: helpers use
+// tests. The retired `share-your-terminal connect` controller client is gone: helpers use
 // standard OpenSSH with platform-registered keys, so nothing here exports or
 // imports a connection credential.
 package controller

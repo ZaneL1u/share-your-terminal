@@ -22,7 +22,7 @@ func removeOwned(path string, identity os.FileInfo) error {
 	}
 	for _, entry := range entries {
 		switch entry.Name() {
-		case "owner", "syt", "syt.exe", "manifest", "signature", ".active.lock":
+		case "owner", "share-your-terminal", "share-your-terminal.exe", "syt", "syt.exe", "manifest", "signature", ".active.lock":
 		default:
 			return ErrCleanup
 		}
@@ -32,8 +32,12 @@ func removeOwned(path string, identity os.FileInfo) error {
 			return ErrCleanup
 		}
 	}
+	binary := func(name string) bool {
+		base := strings.TrimSuffix(name, ".exe")
+		return base == "share-your-terminal" || base == "syt"
+	}
 	sort.SliceStable(entries, func(i, j int) bool {
-		return (entries[i].Name() == "syt" || entries[i].Name() == "syt.exe") && entries[j].Name() != "syt" && entries[j].Name() != "syt.exe"
+		return binary(entries[i].Name()) && !binary(entries[j].Name())
 	})
 	for _, entry := range entries {
 		if os.Remove(filepath.Join(path, entry.Name())) != nil {

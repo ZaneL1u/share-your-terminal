@@ -26,7 +26,7 @@ For complex changes, update the native spec/plan/tasks and responsibilities firs
 
 ## Admin UI frontend
 
-The source of the admin UI embedded in `syt-server` is in `web/admin/`. It is built with React, shadcn (the Base UI variant), Tailwind CSS v4 and Vite; the build output is committed to `internal/admin/assets/dist/` and embedded with `go:embed`. Node is only needed on a development machine when changing this frontend; `go build`, the Dockerfile, the release candidate toolchain and `make verify` do not need Node, and neither release binaries nor product containers contain Node. The rationale is in [ADR-0002 (Chinese)](../../decisions/0002-admin-web-ui-react.md) and constitution 2.1.0.
+The source of the admin UI embedded in `share-your-terminal-server` is in `web/admin/`. It is built with React, shadcn (the Base UI variant), Tailwind CSS v4 and Vite; the build output is committed to `internal/admin/assets/dist/` and embedded with `go:embed`. Node is only needed on a development machine when changing this frontend; `go build`, the Dockerfile, the release candidate toolchain and `make verify` do not need Node, and neither release binaries nor product containers contain Node. The rationale is in [ADR-0002 (Chinese)](../../decisions/0002-admin-web-ui-react.md) and constitution 2.1.0.
 
 ```sh
 npm ci

@@ -1,7 +1,7 @@
 name: syt
 services:
   server:
-    image: ${SYT_IMAGE:?set an immutable locally built image tag or digest}
+    image: ${SHARE_YOUR_TERMINAL_IMAGE:-${SYT_IMAGE:?set an immutable locally built image tag or digest}}
     labels:
       dev.orbstack.add-ca-certificates: "false"
     user: "65532:65532"

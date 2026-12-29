@@ -50,18 +50,18 @@ reverse_proxy 只在配置的可信 immediate-peer CIDR 后提供 HTTP backend�
 
 `GET /live` 检查存活，`GET /health` 检查 readiness。成功 HTTP 200、Content-Type text/plain、精确 `ok` 加 LF；停止/degraded 为 503 与空 body。没有账号、配置、会话量、路径或日志。拒绝 query/body/Origin/forwarding identity。
 
-`syt-server health --config FILE [--tls-ca-file FILE]` 成功退出 0，stdout/stderr 均为空；失败非零并输出固定安全错误。预算四秒，进程五秒内退出；拒绝重定向、不完整/过长响应、错误 CA。direct 探测公示 HTTPS，验证系统或明确受保护 CA。reverse_proxy 仅探测配置 loopback backend 的 HTTP `/health`，通配监听映射同族 loopback；非 loopback 或反代模式 CA 被拒绝。独立 health 通道不使 admin/WSS 接受无 TLS 或无代理证明的请求。
+`share-your-terminal-server health --config FILE [--tls-ca-file FILE]` 成功退出 0，stdout/stderr 均为空；失败非零并输出固定安全错误。预算四秒，进程五秒内退出；拒绝重定向、不完整/过长响应、错误 CA。direct 探测公示 HTTPS，验证系统或明确受保护 CA。reverse_proxy 仅探测配置 loopback backend 的 HTTP `/health`，通配监听映射同族 loopback；非 loopback 或反代模式 CA 被拒绝。独立 health 通道不使 admin/WSS 接受无 TLS 或无代理证明的请求。
 
 ## 被控本机未来启动（固定摘要的启动文件）
 
-平台自己的 `/win`、`/mac` 更简单，但脚本完整性依赖平台。`syt-server launch` 是更严格的可选方式：明确调用的本机可信发行工具，永远不挂载到管理 API。它读取受保护配置的未来启动设置和独立 publisher 公钥、版本、平台、资产、已审阅渲染脚本 digest，将 launcher 写入显式私有本机文件。用户在被控电脑审阅后有意执行。仅读取公开 publisher 公钥，不读取用户 SSH 私钥。当前 Unix bootstrap 通过 argv 转交，PowerShell 通过 Arguments 数组与原生 quoting；脚本先校验固定 digest，再验证签名 manifest 和 binary。
+平台自己的 `/win`、`/mac` 更简单，但脚本完整性依赖平台。`share-your-terminal-server launch` 是更严格的可选方式：明确调用的本机可信发行工具，永远不挂载到管理 API。它读取受保护配置的未来启动设置和独立 publisher 公钥、版本、平台、资产、已审阅渲染脚本 digest，将 launcher 写入显式私有本机文件。用户在被控电脑审阅后有意执行。仅读取公开 publisher 公钥，不读取用户 SSH 私钥。当前 Unix bootstrap 通过 argv 转交，PowerShell 通过 Arguments 数组与原生 quoting；脚本先校验固定 digest，再验证签名 manifest 和 binary。
 
 ```sh
-syt-server launch --config /private/local/config.toml \
+share-your-terminal-server launch --config /private/local/config.toml \
   --publisher-key /private/local/publisher.pem --publisher trusted-publisher \
   --publisher-mode production --script /private/local/bootstrap.template \
   --script-sha256 REVIEWED_RENDERED_SCRIPT_SHA256 --version 1.2.3 \
-  --os darwin --arch arm64 --asset syt.tar.gz \
+  --os darwin --arch arm64 --asset share-your-terminal-darwin-arm64.tar.gz \
   --script-url https://release.example/1.2.3/bootstrap \
   --release-url https://release.example/1.2.3 \
   --relay https://relay.example \

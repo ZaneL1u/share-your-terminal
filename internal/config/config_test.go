@@ -150,3 +150,32 @@ func TestPublicURLOriginRestrictions(t *testing.T) {
 		})
 	}
 }
+
+func TestCommandEnvironmentAliases(t *testing.T) {
+	env := map[string]string{"SYT_CONFIG": "legacy.toml", "SYT_LANG": "en"}
+	lookup := func(k string) (string, bool) { v, ok := env[k]; return v, ok }
+	check := func(path, language string) {
+		t.Helper()
+		if got, ok := ConfigPath(lookup); !ok || got != path {
+			t.Fatalf("config lookup %q", got)
+		}
+		c, e := Command(false, nil, nil, lookup)
+		if e != nil || c.Values().Launch.Language != language {
+			t.Fatalf("language mismatch: %v", e)
+		}
+		for _, o := range []Overrides{CommandOverrides(nil, lookup), {Environment: env}} {
+			s, e := Load(nil, o)
+			if e != nil || s.Values().Launch.Language != language {
+				t.Fatalf("overrides mismatch: %v", e)
+			}
+		}
+	}
+	check("legacy.toml", "en")
+	env["SHARE_YOUR_TERMINAL_CONFIG"] = "current.toml"
+	env["SHARE_YOUR_TERMINAL_LANG"] = "zh-CN"
+	check("current.toml", "zh-CN")
+	env["SHARE_YOUR_TERMINAL_LANG"] = ""
+	if _, e := Command(false, nil, nil, lookup); e == nil {
+		t.Fatal("explicit empty value fell back to legacy override")
+	}
+}

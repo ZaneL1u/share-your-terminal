@@ -51,7 +51,7 @@ func readCompleteTar(raw []byte) (map[string]decodedMember, error) {
 		if err != nil {
 			return nil, err
 		}
-		if len(members) >= 2048 || h.Size < 0 || h.Size > archiveTestLimit || (h.Typeflag != tar.TypeReg && h.Typeflag != tar.TypeDir) {
+		if len(members) >= 2048 || h.Size < 0 || h.Size > archiveTestLimit || (h.Typeflag != tar.TypeReg && h.Typeflag != tar.TypeDir && !(h.Typeflag == tar.TypeSymlink && h.Name == "usr/local/bin/syt-server" && h.Linkname == "share-your-terminal-server")) {
 			return nil, errors.New("tar member bound or type")
 		}
 		if _, exists := members[h.Name]; exists {
@@ -121,7 +121,7 @@ func requireMembers(t *testing.T, raw []byte, want map[string]decodedMember) {
 			t.Fatalf("member %q differs from original payload", name)
 		}
 		h := member.header
-		if h.Mode != expected.header.Mode || h.Typeflag != expected.header.Typeflag || h.Uid != expected.header.Uid || h.Gid != expected.header.Gid || !h.ModTime.Equal(time.Unix(0, 0)) {
+		if h.Linkname != expected.header.Linkname || h.Mode != expected.header.Mode || h.Typeflag != expected.header.Typeflag || h.Uid != expected.header.Uid || h.Gid != expected.header.Gid || !h.ModTime.Equal(time.Unix(0, 0)) {
 			t.Fatalf("member %q metadata: %+v", name, h)
 		}
 	}
@@ -359,14 +359,15 @@ func TestOCIImageIndependentArchiveContents(t *testing.T) {
 			if config.Architecture != arch || config.OS != "linux" || config.RootFS.Type != "layers" || !reflect.DeepEqual(config.RootFS.DiffIDs, []string{"sha256:" + archiveSHA256(layer)}) {
 				t.Fatal("architecture or complete layer diffID")
 			}
-			if config.Config.User != "65532:65532" || config.Config.WorkingDir != "/var/lib/syt" || !reflect.DeepEqual(config.Config.Entrypoint, []string{"/usr/local/bin/syt-server"}) || !reflect.DeepEqual(config.Config.Cmd, []string{"serve", "--config", "/var/lib/syt/config.toml", "--issuer", "/tmp/syt/issuer.sock", "--bootstrap", "/tmp/syt/admin.sock"}) || !reflect.DeepEqual(config.Config.Env, []string{"SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt"}) || !reflect.DeepEqual(config.Config.Labels, map[string]string{"org.opencontainers.image.version": "0.1.0-development", "org.opencontainers.image.revision": strings.Repeat("a", 40)}) {
+			if config.Config.User != "65532:65532" || config.Config.WorkingDir != "/var/lib/syt" || !reflect.DeepEqual(config.Config.Entrypoint, []string{"/usr/local/bin/share-your-terminal-server"}) || !reflect.DeepEqual(config.Config.Cmd, []string{"serve", "--config", "/var/lib/syt/config.toml", "--issuer", "/tmp/syt/issuer.sock", "--bootstrap", "/tmp/syt/admin.sock"}) || !reflect.DeepEqual(config.Config.Env, []string{"SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt"}) || !reflect.DeepEqual(config.Config.Labels, map[string]string{"org.opencontainers.image.version": "0.1.0-development", "org.opencontainers.image.revision": strings.Repeat("a", 40)}) {
 				t.Fatal("nonroot runtime configuration")
 			}
 			want := map[string]decodedMember{
-				"usr/local/bin/syt-server":          regularMember(server, 0755),
-				"etc/ssl/certs/ca-certificates.crt": regularMember(roots, 0644),
-				"etc/passwd":                        regularMember([]byte("nonroot:x:65532:65532:nonroot:/var/lib/syt:/sbin/nologin\n"), 0644),
-				"etc/group":                         regularMember([]byte("nonroot:x:65532:\n"), 0644),
+				"usr/local/bin/share-your-terminal-server": regularMember(server, 0755),
+				"usr/local/bin/syt-server":                 {header: tar.Header{Typeflag: tar.TypeSymlink, Mode: 0777, Linkname: "share-your-terminal-server"}},
+				"etc/ssl/certs/ca-certificates.crt":        regularMember(roots, 0644),
+				"etc/passwd":                               regularMember([]byte("nonroot:x:65532:65532:nonroot:/var/lib/syt:/sbin/nologin\n"), 0644),
+				"etc/group":                                regularMember([]byte("nonroot:x:65532:\n"), 0644),
 			}
 			for _, name := range []string{"var/lib/syt/", "tmp/syt/"} {
 				want[name] = decodedMember{header: tar.Header{Typeflag: tar.TypeDir, Mode: 0700, Uid: 65532, Gid: 65532}}
@@ -443,9 +444,9 @@ func TestDocumentationArchiveIndependentContentsAndBounds(t *testing.T) {
 func TestClientZIPIndependentSixTargetCompatibility(t *testing.T) {
 	for _, target := range []string{"darwin-amd64", "darwin-arm64", "windows-amd64", "windows-arm64", "linux-amd64", "linux-arm64"} {
 		t.Run(target, func(t *testing.T) {
-			name := "syt"
+			name := "share-your-terminal"
 			if strings.HasPrefix(target, "windows-") {
-				name = "syt.exe"
+				name = "share-your-terminal.exe"
 			}
 			original := append([]byte("synthetic development client "+target+"\n"), testPayload(65537)...)
 			path := filepath.Join(t.TempDir(), target+".zip")
@@ -519,7 +520,7 @@ type archiveHealthcheck struct {
 
 func expectedArchiveHealthcheck() archiveHealthcheck {
 	return archiveHealthcheck{
-		Test:     []string{"CMD", "/usr/local/bin/syt-server", "health", "--config", "/var/lib/syt/config.toml", "--tls-ca-file", "/var/lib/syt/ca.pem"},
+		Test:     []string{"CMD", "/usr/local/bin/share-your-terminal-server", "health", "--config", "/var/lib/syt/config.toml", "--tls-ca-file", "/var/lib/syt/ca.pem"},
 		Interval: 2000000000, Timeout: 5000000000, StartPeriod: 5000000000, Retries: 2,
 	}
 }
@@ -652,8 +653,8 @@ func TestOCIHealthcheckDockerfileContract(t *testing.T) {
 	// failures attributable to the changed command, option or required argv.
 	mutations := map[string][2]string{
 		"disabled":         {"HEALTHCHECK --interval", "HEALTHCHECK NONE --interval"},
-		"shell":            {`CMD ["/usr/local/bin/syt-server", "health"`, `CMD-SHELL ["/usr/local/bin/syt-server", "health"`},
-		"binary":           {`["/usr/local/bin/syt-server", "health"`, `["/bin/curl", "health"`},
+		"shell":            {`CMD ["/usr/local/bin/share-your-terminal-server", "health"`, `CMD-SHELL ["/usr/local/bin/share-your-terminal-server", "health"`},
+		"binary":           {`["/usr/local/bin/share-your-terminal-server", "health"`, `["/bin/curl", "health"`},
 		"subcommand":       {`"health"`, `"serve"`},
 		"config-flag":      {`"--config", "/var/lib/syt/config.toml", "--tls-ca-file"`, `"--configuration", "/var/lib/syt/config.toml", "--tls-ca-file"`},
 		"config-path":      {`"/var/lib/syt/config.toml", "--tls-ca-file"`, `"/tmp/config.toml", "--tls-ca-file"`},

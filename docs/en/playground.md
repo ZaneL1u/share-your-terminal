@@ -4,12 +4,12 @@ aside: false
 
 # Playground
 
-Try, right in the browser, what the person being helped sees after running `syt host`: first the local consent card, then, once they allow it, the dark full-screen view that waits for the helper and then shows the helper's commands and file transfers one by one. Nothing to install.
+Try, right in the browser, what the person being helped sees after running `share-your-terminal host`: first the local consent card, then, once they allow it, the dark full-screen view that waits for the helper and then shows the helper's commands and file transfers one by one. Nothing to install.
 
 This is a demo, not a remote session. The page connects to no machine or platform and runs no command; everything you see is a pre-generated frame.
 
 - The frames come from the product's real rendering code: the consent card from `internal/consent` and the full-screen view from the `Model` in `internal/tui`, at a fixed terminal size of 132 columns × 40 rows (so the activity page is the two-column btop-style grid).
-- The input is synthetic: the domain `relay.example.com`, session ID `syt-k7m2p9x4qa`, account `demo`, helpers `alice` / `bob` with obviously fake fingerprints, and commands and files under `/home/demo/...`. The clock is fixed, so every regeneration produces identical bytes.
+- The input is synthetic: the domain `relay.example.com`, session ID `share-your-terminal-k7m2p9x4qa`, account `demo`, helpers `alice` / `bob` with obviously fake fingerprints, and commands and files under `/home/demo/...`. The clock is fixed, so every regeneration produces identical bytes.
 - Keys the demo supports: ←/→, Enter and Esc/Q/Ctrl-C on the consent card; Tab, E, C and Q/Ctrl-C/F10 in the full-screen view. Scrolling, Enter to expand one item, `/` search, End and the other keys are not simulated; see [Local consent](usage/consent.md) and [Target terminal UI](usage/tui.md) for the real behavior.
 - "Copy command" writes the example command to the browser clipboard (when the browser allows it). The command is only an example and connects nowhere.
 

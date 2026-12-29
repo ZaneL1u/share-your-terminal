@@ -8,7 +8,7 @@ import (
 func TestP01ConfigurationValidation(t *testing.T) {
 	for _, args := range [][]string{{"host", "--lang", "invalid"}, {"host", "--download-mode", "unsafe"}} {
 		var out, err bytes.Buffer
-		if code := run(args, &out, &err); code != 2 || out.Len() != 0 || err.String() != "syt: INVALID_CONFIG: invalid configuration\n" {
+		if code := run(args, &out, &err); code != 2 || out.Len() != 0 || err.String() != "share-your-terminal: INVALID_CONFIG: invalid configuration\n" {
 			t.Fatal("invalid config accepted")
 		}
 	}

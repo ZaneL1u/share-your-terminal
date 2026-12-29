@@ -35,7 +35,7 @@ func preparedInventoryPaths(dir string) map[string]string {
 	for _, osName := range []string{"darwin", "windows", "linux"} {
 		for _, arch := range []string{"amd64", "arm64"} {
 			id := osName + "-" + arch
-			name := "syt-" + id
+			name := "share-your-terminal-" + id
 			if osName == "windows" {
 				name += ".exe"
 			}
@@ -43,7 +43,7 @@ func preparedInventoryPaths(dir string) map[string]string {
 		}
 	}
 	for _, arch := range []string{"amd64", "arm64"} {
-		paths["server-linux-"+arch] = filepath.Join(dir, "syt-server-linux-"+arch)
+		paths["server-linux-"+arch] = filepath.Join(dir, "share-your-terminal-server-linux-"+arch)
 	}
 	return paths
 }

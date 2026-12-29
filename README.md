@@ -46,9 +46,9 @@ The platform in the middle never sees inside the session: the inner SSH connecti
 ## How it works
 
 ```text
-Person being helped              Platform (syt-server)                  Helper
+Person being helped              Platform                               Helper
 ┌──────────────┐  WSS register  ┌───────────────────────────┐ SSH gateway ┌──────────────┐
-│ syt host     │ ─────────────▶ │ forwards encrypted bytes  │ ◀────────── │ ssh -J …     │
+│ Target       │ ─────────────▶ │ forwards encrypted bytes  │ ◀────────── │ ssh -J …     │
 │ consent + TUI│ ◀───────────── │ stores helper public keys │             │ scp / sftp   │
 └──────────────┘    inner SSH is end-to-end encrypted, opaque to the platform  └──────────────┘
 ```
@@ -57,7 +57,7 @@ There are three roles:
 
 | Role | How often | What they do |
 |---|---|---|
-| Operator | once | Deploys `syt-server` (Docker) and registers the team's SSH public keys in the admin web UI. |
+| Operator | once | Deploys `share-your-terminal-server` (Docker) and registers the team's SSH public keys in the admin web UI. |
 | Helper | once | Adds the platform's two `known_hosts` lines; needs direct access to the platform's SSH gateway port. |
 | Person being helped | every time | Pastes a one-line launcher, accepts the security notice, and sends the helper the line shown on screen. |
 
@@ -69,11 +69,11 @@ There are three roles:
 - **Visible assistance.** A dark full-screen view lists connections, commands, output and transfers as they happen, plus this session's traffic every 2 seconds. Click the command or press `C` to copy it.
 - **Bilingual.** Chinese is shown when either the terminal locale or the OS UI language is Chinese; English otherwise.
 - **Nothing left behind.** No session lifetime, idle expiry, autostart entry or installed service; stopping the process revokes access. A per-user cache keeps verified release binaries only.
-- **Self-hosted, small platform.** `syt-server` ships a light single-admin web UI with password re-entry for every key change and optional TOTP, and runs read-only in Docker without container logs.
+- **Self-hosted, small platform.** `share-your-terminal-server` ships a light single-admin web UI with password re-entry for every key change and optional TOTP, and runs read-only in Docker without container logs.
 
 ## Quick start
 
-> There is no shared hosted platform: you run your own `syt-server` (one command with Docker, below). Domains below are placeholders.
+> There is no shared hosted platform: you run your own `share-your-terminal-server` (one command with Docker, below). Domains below are placeholders.
 
 **Person being helped** — paste one line:
 
@@ -88,7 +88,7 @@ curl -fsSL https://relay.example/mac | sh    # macOS / Linux
 Accept the security notice, then send the helper the line the screen shows, for example:
 
 ```text
-ssh -J relay.example:2222 syt-k7m2p9x4qa
+ssh -J relay.example:2222 share-your-terminal-k7m2p9x4qa
 ```
 
 The line contains no secret: only keys registered on the platform can use it. Press Ctrl-C or close the window to stop.
@@ -97,15 +97,15 @@ The line contains no secret: only keys registered on the platform can use it. Pr
 
 ```sh
 curl -fsSL https://relay.example/ssh/known_hosts >> ~/.ssh/known_hosts
-ssh -J relay.example:2222 syt-k7m2p9x4qa                 # interactive shell, or append a command
-scp -J relay.example:2222 ./fix.patch syt-k7m2p9x4qa:    # copy files
-sftp -J relay.example:2222 syt-k7m2p9x4qa
+ssh -J relay.example:2222 share-your-terminal-k7m2p9x4qa                 # interactive shell, or append a command
+scp -J relay.example:2222 ./fix.patch share-your-terminal-k7m2p9x4qa:    # copy files
+sftp -J relay.example:2222 share-your-terminal-k7m2p9x4qa
 ```
 
 **Operator** — on a Linux server with Docker and a domain pointing at it, one command sets up the platform with automatic HTTPS ([details](deploy/docker/README.md)):
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/ZaneL1u/share-your-terminal/main/deploy/docker/install.sh | sh -s -- --domain syt.example.com
+curl -fsSL https://raw.githubusercontent.com/ZaneL1u/share-your-terminal/main/deploy/docker/install.sh | sh -s -- --domain relay.example.com
 ```
 
 The server image is `ghcr.io/zanel1u/share-your-terminal`; binaries, signed client manifests, SBOM and provenance are on [GitHub Releases](https://github.com/ZaneL1u/share-your-terminal/releases). Manual setup is in the [deployment guide](docs/en/guide/deployment.md).
@@ -150,9 +150,8 @@ Protocol specifications, engineering standards and test evidence are written in 
 Go 1.26.12 (pinned in [go.mod](go.mod)) is the only product toolchain:
 
 ```sh
-go build -o bin/syt ./cmd/syt
-go build -o bin/syt-server ./cmd/syt-server
-./bin/syt host --help
+make build
+./bin/share-your-terminal host --help
 ```
 
 End users never need Go, Node or a system sshd. Node (22.12–26, 24 LTS recommended) is used only for the documentation site, browser tests and the admin web UI sources; the admin build is committed, so `go build` and `make verify` do not need Node.

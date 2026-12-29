@@ -1,6 +1,6 @@
 # Shell 与执行语义
 
-`syt host` 在本机同意后提供 exec 与 PTY shell。执行器绑定这次启动的本机同意，停止共享后不能再创建进程；连接恢复不会重放命令。
+`share-your-terminal host` 在本机同意后提供 exec 与 PTY shell。执行器绑定这次启动的本机同意，停止共享后不能再创建进程；连接恢复不会重放命令。
 
 ## 非交互 exec
 

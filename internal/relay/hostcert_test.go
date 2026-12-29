@@ -263,7 +263,7 @@ func TestP09KnownHostsFormat(t *testing.T) {
 		if e != nil {
 			t.Fatal(c.host, e)
 		}
-		want := "@cert-authority syt-* ssh-ed25519 " + caText + "\n" + c.want + " ssh-ed25519 " + gwText + "\n"
+		want := "@cert-authority share-your-terminal-*,syt-* ssh-ed25519 " + caText + "\n" + c.want + " ssh-ed25519 " + gwText + "\n"
 		if string(b) != want {
 			t.Fatalf("known_hosts for %s:%d:\n%s\nwant:\n%s", c.host, c.port, b, want)
 		}
@@ -278,7 +278,7 @@ func TestP09KnownHostsFormat(t *testing.T) {
 			markers = append(markers, marker+":"+strings.Join(hosts, ","))
 			rest = next
 		}
-		if len(markers) != 2 || markers[0] != "cert-authority:syt-*" || markers[1] != ":"+c.want {
+		if len(markers) != 2 || markers[0] != "cert-authority:share-your-terminal-*,syt-*" || markers[1] != ":"+c.want {
 			t.Fatalf("parsed %q", markers)
 		}
 	}

@@ -333,7 +333,7 @@ func (s *Service) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		safeClose(c, websocket.StatusProtocolError)
 		return
 	}
-	accepted, owner, e := attempt.Authenticate(f.Payload)
+	accepted, owner, e := attempt.authenticate(f.Payload, r.Header.Get(protocol.HelperNameHeader) == "1")
 	if e != nil {
 		if errors.Is(e, ErrOwnerBusy) {
 			safeClose(c, websocket.StatusTryAgainLater)

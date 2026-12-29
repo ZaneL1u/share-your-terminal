@@ -13,7 +13,7 @@ import (
 	"time"
 )
 
-const rootHelp = `Usage: syt-server <command> [options]
+const rootHelp = `Usage: share-your-terminal-server <command> [options]
 
 Commands:
   version  Print version
@@ -23,7 +23,7 @@ Commands:
   admin    Local administration (invite)
   helper   Helper setup (known-hosts)
 
-Use syt-server help <command> for command help.
+Use share-your-terminal-server help <command> for command help.
 Options: -h, --help; --version
 `
 
@@ -40,8 +40,8 @@ func TestP01CompiledCLI(t *testing.T) {
 		t.Fatalf("build: %v\n%s", err, output)
 	}
 	secret := "synthetic-cli-secret-must-not-appear"
-	invalid := "syt-server: INVALID_ARGUMENTS: invalid arguments; use --help\n"
-	provisioning := "syt-server: PROVISIONING_REQUIRED: protected infrastructure, transport trust and local issuer must be configured\n"
+	invalid := "share-your-terminal-server: INVALID_ARGUMENTS: invalid arguments; use --help\n"
+	provisioning := "share-your-terminal-server: PROVISIONING_REQUIRED: protected infrastructure, transport trust and local issuer must be configured\n"
 	cases := []struct {
 		name           string
 		args           []string
@@ -54,15 +54,15 @@ func TestP01CompiledCLI(t *testing.T) {
 		{"unknown-flag", []string{"serve", "--" + secret}, "", invalid, 2},
 		{"unexpected-tail", []string{"serve", secret}, "", invalid, 2},
 		{"empty-tail", []string{"serve", ""}, "", invalid, 2},
-		{"version", []string{"version"}, "syt-server dev\n", "", 0},
-		{"version-alias", []string{"--version"}, "syt-server dev\n", "", 0},
+		{"version", []string{"version"}, "share-your-terminal-server dev\n", "", 0},
+		{"version-alias", []string{"--version"}, "share-your-terminal-server dev\n", "", 0},
 		{"version-extra", []string{"version", secret}, "", invalid, 2},
 		{"help", []string{"help"}, rootHelp, "", 0},
 		{"help-long", []string{"--help"}, rootHelp, "", 0},
 		{"help-short", []string{"-h"}, rootHelp, "", 0},
 		{"help-extra", []string{"--help", secret}, "", invalid, 2},
 		{"help-cannot-hide-error", []string{"serve", "--help", secret}, "", invalid, 2},
-		{"version-help", []string{"version", "--help"}, "Usage: syt-server version\n\nPrint version. Options: -h, --help\n", "", 0},
+		{"version-help", []string{"version", "--help"}, "Usage: share-your-terminal-server version\n\nPrint version. Options: -h, --help\n", "", 0},
 		{"oversized", []string{strings.Repeat("x", 4097)}, "", invalid, 2},
 	}
 	for _, command := range []string{"serve", "health", "admin"} {
@@ -82,7 +82,7 @@ func TestP01CompiledCLI(t *testing.T) {
 		args           []string
 		stdout, stderr string
 		exit           int
-	}{"parsed-private-value", []string{"serve", "--config=" + secret}, "", "syt-server: INVALID_CONFIG: invalid configuration\n", 2},
+	}{"parsed-private-value", []string{"serve", "--config=" + secret}, "", "share-your-terminal-server: INVALID_CONFIG: invalid configuration\n", 2},
 		struct {
 			name           string
 			args           []string
@@ -141,9 +141,9 @@ func TestP01EntryPoint(t *testing.T) {
 		stdout, stderr string
 		code           int
 	}{
-		{[]string{"version"}, "syt-server dev\n", "", 0},
-		{[]string{"serve"}, "", "syt-server: PROVISIONING_REQUIRED: protected infrastructure, transport trust and local issuer must be configured\n", 1},
-		{[]string{"unexpected"}, "", "syt-server: INVALID_ARGUMENTS: invalid arguments; use --help\n", 2},
+		{[]string{"version"}, "share-your-terminal-server dev\n", "", 0},
+		{[]string{"serve"}, "", "share-your-terminal-server: PROVISIONING_REQUIRED: protected infrastructure, transport trust and local issuer must be configured\n", 1},
+		{[]string{"unexpected"}, "", "share-your-terminal-server: INVALID_ARGUMENTS: invalid arguments; use --help\n", 2},
 	} {
 		var stdout, stderr bytes.Buffer
 		code := run(tc.args, &stdout, &stderr)

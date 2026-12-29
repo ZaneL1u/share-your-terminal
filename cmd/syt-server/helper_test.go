@@ -56,7 +56,7 @@ func TestP09HelperKnownHostsCommand(t *testing.T) {
 		code := localHelper(args, noEnvironment, &stdout, &stderr)
 		return stdout.String(), stderr.String(), code
 	}
-	caLine := "@cert-authority syt-* ssh-ed25519 " + base64.StdEncoding.EncodeToString(caPublic.Marshal()) + "\n"
+	caLine := "@cert-authority share-your-terminal-*,syt-* ssh-ed25519 " + base64.StdEncoding.EncodeToString(caPublic.Marshal()) + "\n"
 	gatewayText := " ssh-ed25519 " + base64.StdEncoding.EncodeToString(gatewayPublic.Marshal()) + "\n"
 	for _, c := range []struct {
 		host string
@@ -98,11 +98,11 @@ func TestP09HelperKnownHostsCommand(t *testing.T) {
 	// Missing keys or file are configuration errors, never partial output.
 	keyless, _ := write("keyless.toml", func(d *config.Document) { d.Server.GatewayHostPrivateKey = "" })
 	for _, args := range [][]string{{"known-hosts", "--config", keyless}, {"known-hosts", "--config", filepath.Join(dir, "absent.toml")}, {"known-hosts"}} {
-		if stdout, stderr, code := run(args...); code != 2 || stdout != "" || stderr != "syt-server: INVALID_CONFIG: invalid configuration\n" {
+		if stdout, stderr, code := run(args...); code != 2 || stdout != "" || stderr != "share-your-terminal-server: INVALID_CONFIG: invalid configuration\n" {
 			t.Fatalf("%q: %d %q %q", args, code, stdout, stderr)
 		}
 	}
-	invalid := "syt-server: INVALID_ARGUMENTS: invalid arguments; use --help\n"
+	invalid := "share-your-terminal-server: INVALID_ARGUMENTS: invalid arguments; use --help\n"
 	for _, args := range [][]string{{}, {"unknown"}, {"known-hosts", "extra"}, {"known-hosts", "--bogus"}, {"known-hosts", "--help", "--config", path}, {"--help", "known-hosts"}} {
 		if stdout, stderr, code := run(args...); code != 2 || stdout != "" || stderr != invalid {
 			t.Fatalf("%q: %d %q %q", args, code, stdout, stderr)

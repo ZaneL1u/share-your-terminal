@@ -50,7 +50,7 @@ Node 是可选的。管理后台的构建产物已提交在 `internal/admin/asse
 
 | 路径 | 内容 |
 |---|---|
-| `cmd/syt` | 被控端客户端（`syt host`、`syt cache clean`、`syt version`） |
+| `cmd/syt` | 被控端客户端（`share-your-terminal host`、`share-your-terminal cache clean`、`share-your-terminal version`） |
 | `cmd/syt-server` | 平台：中继、SSH 网关、管理后台、启动脚本 |
 | `cmd/design-preview` | 仅开发用的设计预览 |
 | `internal/` | 全部产品代码，按真实边界分包（`consent`、`tui`、`relay`、`sshserver`、`transfer`、`admin`、`bootstrap` 等） |
@@ -67,7 +67,7 @@ Node 是可选的。管理后台的构建产物已提交在 `internal/admin/asse
 |---|---|
 | `make verify` | 仓库合同、后台产物新鲜度、gofmt、本地 Markdown 链接、`go vet`、全部 Go 测试、P01 合同门禁、`git diff --check` |
 | `make race` | 带竞态检测的 Go 测试 |
-| `make cross` | 为六个目标交叉构建 `syt` 与 `syt-server`，输出到 Git 忽略的 `dist/` |
+| `make cross` | 为六个目标交叉构建 `share-your-terminal` 与 `share-your-terminal-server`，输出到 Git 忽略的 `dist/` |
 | `make vuln` | 固定版本的 `govulncheck` |
 | `make docs` | 构建文档站并检查所有生成的链接 |
 | `make browser-install`、`make browser` | 安装固定版本的 Playwright 浏览器，运行真实的管理后台浏览器测试 |

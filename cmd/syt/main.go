@@ -1,4 +1,4 @@
-// Command syt assembles consent-gated targets. Helpers use standard OpenSSH.
+// Command share-your-terminal assembles consent-gated targets. Helpers use standard OpenSSH.
 package main
 
 import (
@@ -124,11 +124,11 @@ func runContext(ctx context.Context, args []string, stdout, stderr io.Writer) in
 const registrationRequired = "REGISTRATION_REQUIRED: supply a verified relay HTTPS origin with --relay; an invitation, when the platform requires one, comes from a protected --invitation-file or the local terminal"
 
 func reportLocal(out io.Writer, message string) int {
-	_, _ = io.WriteString(out, "syt: "+message+"\n")
+	_, _ = io.WriteString(out, "share-your-terminal: "+message+"\n")
 	return 1
 }
 
-// hostFlags are the syt host options beyond the shared configuration flags
+// hostFlags are the share-your-terminal host options beyond the shared configuration flags
 // (--lang, --download-mode, --cache-dir). --tls-ca-file is the only trust
 // input: the target reaches the platform over verified TLS only and never
 // dials the SSH gateway, so it needs no gateway pin.
@@ -209,7 +209,7 @@ func hostWithOutput(ctx context.Context, o cli.Options, d config.Document, stdou
 		status, _ := target.Snapshot()
 		if status.CleanupFailed {
 			if !cleanupReported {
-				_, _ = io.WriteString(diagnostics, "syt: CLEANUP_FAILED: target process cleanup failed\n")
+				_, _ = io.WriteString(diagnostics, "share-your-terminal: CLEANUP_FAILED: target process cleanup failed\n")
 			}
 			result = cli.ErrInternal
 		}
@@ -398,7 +398,7 @@ func hostWithOutput(ctx context.Context, o cli.Options, d config.Document, stdou
 			return nil
 		case <-cleanupChanged:
 			cleanupChanged = nil
-			if _, e = io.WriteString(diagnostics, "syt: CLEANUP_FAILED: target process cleanup failed\n"); e != nil {
+			if _, e = io.WriteString(diagnostics, "share-your-terminal: CLEANUP_FAILED: target process cleanup failed\n"); e != nil {
 				return diagnosticFailure(ctx)
 			}
 			cleanupReported = true
@@ -407,25 +407,25 @@ func hostWithOutput(ctx context.Context, o cli.Options, d config.Document, stdou
 	}
 }
 
-const unknownDiagnostic = "syt: OPERATION_UNKNOWN: interrupted operation result unknown; do not replay\n"
-const sharingDiagnostic = "syt: SHARING: this terminal accepts remote control until stopped; press Ctrl-C or end this process to stop\n"
-const connectedDiagnostic = "syt: CONNECTED: a controller is connected to this terminal\n"
-const reconnectDiagnostic = "syt: RECONNECTING: restoring transport with the existing local authorization\n"
+const unknownDiagnostic = "share-your-terminal: OPERATION_UNKNOWN: interrupted operation result unknown; do not replay\n"
+const sharingDiagnostic = "share-your-terminal: SHARING: this terminal accepts remote control until stopped; press Ctrl-C or end this process to stop\n"
+const connectedDiagnostic = "share-your-terminal: CONNECTED: a controller is connected to this terminal\n"
+const reconnectDiagnostic = "share-your-terminal: RECONNECTING: restoring transport with the existing local authorization\n"
 
 func pauseDiagnostic(e error) string {
 	if errors.Is(e, session.ErrInvitationRequired) {
-		return "syt: INVITATION_REQUIRED: this platform requires a registration invitation; enter it locally; this process retains local consent\n"
+		return "share-your-terminal: INVITATION_REQUIRED: this platform requires a registration invitation; enter it locally; this process retains local consent\n"
 	}
 	if errors.Is(e, session.ErrRegistrationIncomplete) {
-		return "syt: REGISTRATION_INCOMPLETE: request a new invitation; this process retains local consent\n"
+		return "share-your-terminal: REGISTRATION_INCOMPLETE: request a new invitation; this process retains local consent\n"
 	}
-	return "syt: RECOVERY_PAUSED: check relay identity, policy and protocol; explicit local retry required\n"
+	return "share-your-terminal: RECOVERY_PAUSED: check relay identity, policy and protocol; explicit local retry required\n"
 }
 
 func hostHelp(o cli.Options, out io.Writer) error {
 	text := hostUsage
 	if o.Command == "" {
-		text = "Usage: syt <command> [options]\n\nCommands:\n  version      Print version\n  host         Consent-gated target registration\n  cache clean  Clean unused verified cache assets\n\nUse syt help <command> for command help.\nOptions: -h, --help; --version\n"
+		text = "Usage: share-your-terminal <command> [options]\n\nCommands:\n  version      Print version\n  host         Consent-gated target registration\n  cache clean  Clean unused verified cache assets\n\nUse share-your-terminal help <command> for command help.\nOptions: -h, --help; --version\n"
 	}
 	if n, e := io.WriteString(out, strings.TrimSpace(text)+"\n"); e != nil || n != len(strings.TrimSpace(text))+1 {
 		return cli.ErrInternal
@@ -433,9 +433,9 @@ func hostHelp(o cli.Options, out io.Writer) error {
 	return nil
 }
 
-const hostUsage = "Usage: syt host --relay HTTPS_ORIGIN [--invitation-file FILE] [--tls-ca-file FILE] [--yes[=true|false]] [--show-tui[=true|false]] [--lang LANGUAGE] [--download-mode MODE] [--cache-dir PATH]\n\n" +
+const hostUsage = "Usage: share-your-terminal host --relay HTTPS_ORIGIN [--invitation-file FILE] [--tls-ca-file FILE] [--yes[=true|false]] [--show-tui[=true|false]] [--lang LANGUAGE] [--download-mode MODE] [--cache-dir PATH]\n\n" +
 	"Share this terminal with a helper whose SSH key is registered on the platform.\n" +
-	"1. Choose Yes with the arrow keys and press Enter; the selection starts on No, and Enter on No, Esc, Ctrl-C, EOF or no terminal deny. --yes[=true|false] is explicit launch consent.\n" +
+	"1. The selection starts on Yes. Press Enter to allow, or select No and press Enter to refuse. Esc, q, Ctrl-C, EOF and no terminal also refuse. --yes grants explicit consent at launch.\n" +
 	"2. The target registers with the platform and shows one line, ssh -J HOST[:PORT] SESSION-ID. Send that line to your helper; it holds no secret, and only helper keys registered and enabled on the platform can connect with it. scp and sftp take the same -J option.\n" +
 	"3. Press Ctrl-C or end this process to stop sharing; access ends immediately.\n" +
 	"With the TUI (--show-tui, default on) the line is shown in the dark header together with the activity view. Without it, stdout carries only that line, once; SHARING/CONNECTED status goes to stderr.\n" +

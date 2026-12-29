@@ -30,8 +30,8 @@ prepare 要求实际 HEAD、Git 状态和文件内容均属于该提交，使用
 ```sh
 go run ./scripts/release candidate sign-windows \
   --signing-policy "$OS_POLICY" --build-record "$NEW_CANDIDATE_DIR/build-record.json" \
-  --artifact-id windows-amd64 --binary "$NEW_CANDIDATE_DIR/syt-windows-amd64.exe" \
-  --signed-binary "$PRIVATE_SIGNING_DIR/syt-windows-amd64.exe" --output "$PRIVATE_SIGNING_DIR/windows-proof.json"
+  --artifact-id windows-amd64 --binary "$NEW_CANDIDATE_DIR/share-your-terminal-windows-amd64.exe" \
+  --signed-binary "$PRIVATE_SIGNING_DIR/share-your-terminal-windows-amd64.exe" --output "$PRIVATE_SIGNING_DIR/windows-proof.json"
 ```
 
 SignTool 结构化 argv 为 `sign /sha1 <public-thumbprint> /fd SHA256 /tr <HTTPS timestamp> /td SHA256 <file>`，随后 `verify /pa /all /v /tw <file>`，另用独立 PowerShell `Get-AuthenticodeSignature` 的 Authenticode/WinVerifyTrust 策略核对有效性、精确 subject/thumbprint 和时间戳存在，保存 policy、实际观察 UTC、leaf NotAfter 及工具版本。SignTool `/pa /all /v /tw` 成功提供带时间戳语义的原生链/撤销策略验证；不再用默认今天时间的 X509Chain.Build 覆盖其结果，也不设置 IgnoreNotTimeValid。原生策略返回 Valid 且可信时间戳存在时，签名 leaf 今天已过期本身不会错误拒绝；撤销、invalid、unknown、缺时间戳仍拒绝。fake-system 回归覆盖此分支，真实生产签名与过期证书本机验证仍待凭据/原生任务。`/sha1` 是证书定位符，不是产物摘要算法。provider 为 `certificate-store` 或 `hsm`；HSM 由证书关联的 Windows CSP/KSP 处理，不接收来自 PR 的任意 flags。工具路径须为发行者配置的本机绝对路径。失败或未知状态不自动重签。
@@ -43,7 +43,7 @@ go run ./scripts/release candidate query-notary --signing-policy "$OS_POLICY" \
   --notary-id "$EXISTING_ID" --output "$PRIVATE_SIGNING_DIR/notary-query.json"
 go run ./scripts/release candidate verify-macos --signing-policy "$OS_POLICY" \
   --build-record "$NEW_CANDIDATE_DIR/build-record.json" --artifact-id darwin-arm64 \
-  --binary "$PRIVATE_SIGNING_DIR/syt-darwin-arm64" --proof "$PRIVATE_SIGNING_DIR/mac-submission.json" \
+  --binary "$PRIVATE_SIGNING_DIR/share-your-terminal-darwin-arm64" --proof "$PRIVATE_SIGNING_DIR/mac-submission.json" \
   --notary-result "$PRIVATE_SIGNING_DIR/notary-query.json" --output "$PRIVATE_SIGNING_DIR/mac-proof.json"
 ```
 
@@ -65,14 +65,14 @@ go run ./scripts/release candidate verify --directory "$NEW_CANDIDATE_DIR"
 
 生产入口省略 closed-test-candidate，并增加 `--signing-import "$PROTECTED_IMPORT"`；独立 `verify --production --commit "$ACCEPTED_COMMIT"` 强制真实 production publisher/OS policy。P05 的严格 11 行 manifest 完全不变。owned candidate/build metadata 另有 2 MiB 严格 decoder，以容纳完整输入清单，仍拒绝缺失、未知、重复和 case alias；共享 P08Handoff 的 128 KiB 限制保持。原始系统工具输出/DER 只在独立、有界签名证据 wrapper，绝不向构建清单内联程序或私钥。每份目标分别生成 manifest、384 byte RSA signature、bootstrap 和可信 launcher；manifest-index 只是 schema1 证据的索引，不能替代个别下载清单签名。分发服务须将每个目标的 `manifest`、`signature` URL 映射到对应 `.manifest`/`.manifest.sig`，并按 P05 bootstrap 参数提供对应 BaseURL 与资产。可信 launcher 中的 script hash 固定，不能从下载站点自行获取信任根。
 
-六个 ZIP 分发包中只有相应 `syt` 或 `syt.exe`。两份 `.oci.tar` 是实际 OCI image-layout，含静态 server、明确 CA 和 nonroot 65532:65532 config；不推 registry。部署方仍按部署规范挂载私有配置目录及有界 tmpfs。image_digests 是实际 OCI manifest 摘要，tar 自身也有独立物理尺寸和摘要。`sbom.json`、`licenses.json`、`provenance.json`、文档归档和每份资产/脚本/清单均有实际尺寸/hash。`candidate.json` 最后排他创建；`freeze-started` 防止失败后悄悄续写。失败保留部分输出，另选新目录重建，不覆盖旧候选。
+六个 ZIP 分发包中只有相应 `share-your-terminal` 或 `share-your-terminal.exe`。两份 `.oci.tar` 是实际 OCI image-layout，含静态 server、明确 CA 和 nonroot 65532:65532 config；不推 registry。部署方仍按部署规范挂载私有配置目录及有界 tmpfs。image_digests 是实际 OCI manifest 摘要，tar 自身也有独立物理尺寸和摘要。`sbom.json`、`licenses.json`、`provenance.json`、文档归档和每份资产/脚本/清单均有实际尺寸/hash。`candidate.json` 最后排他创建；`freeze-started` 防止失败后悄悄续写。失败保留部分输出，另选新目录重建，不覆盖旧候选。
 
 ## OCI 容器健康检查
 
 两架构 Go OCI 配置均包含 Docker 识别的 `config.Healthcheck` 扩展，与当前 Dockerfile 的 exec-form 声明一致。`Test` 为以下结构化 argv，不依赖 shell 或 curl。
 
 ```text
-CMD /usr/local/bin/syt-server health --config /var/lib/syt/config.toml --tls-ca-file /var/lib/syt/ca.pem
+CMD /usr/local/bin/share-your-terminal-server health --config /var/lib/syt/config.toml --tls-ca-file /var/lib/syt/ca.pem
 ```
 
 `Interval=2000000000`、`Timeout=5000000000`、`StartPeriod=5000000000` 的单位为纳秒，`Retries=2`，分别对应 2s、5s、5s 和两次失败。2s 仅为容器健康探测间隔，不改变会话生命周期或目标同意。部署者按现有部署合同挂载真实配置和 CA 文件；直接 TLS 的 `public_url` hostname/端口必须能从同一容器访问其监听端口，health 使用该 origin 并验证 CA，不做 insecure 回退。

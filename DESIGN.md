@@ -219,7 +219,7 @@ components:
 
 ## P10 管理后台实现
 
-`syt-server` 内置的管理后台自 P10 起用 React、shadcn（Base UI 版本）和 Tailwind CSS v4 实现，源码在 `web/admin/`，Vite 构建到 `internal/admin/assets/dist/`，产物随源码提交并由 `go:embed` 内置；运行时和 `go build` 不需要 Node。技术栈、保留本文的浅色后台色板、只重写前端不改功能，是 2026-11-06 用户明确选择；构建与内置方式、下面的变量映射、断点和组件取舍都是实施默认，依据见 P10 规格、research 与 [ADR-0002](docs/decisions/0002-admin-web-ui-react.md)。界面只有浅色，只提供简体中文，只用系统字体栈，不加载网络字体。
+`share-your-terminal-server` 内置的管理后台自 P10 起用 React、shadcn（Base UI 版本）和 Tailwind CSS v4 实现，源码在 `web/admin/`，Vite 构建到 `internal/admin/assets/dist/`，产物随源码提交并由 `go:embed` 内置；运行时和 `go build` 不需要 Node。技术栈、保留本文的浅色后台色板、只重写前端不改功能，是 2026-11-06 用户明确选择；构建与内置方式、下面的变量映射、断点和组件取舍都是实施默认，依据见 P10 规格、research 与 [ADR-0002](docs/decisions/0002-admin-web-ui-react.md)。界面只有浅色，只提供简体中文，只用系统字体栈，不加载网络字体。
 
 ### Token 映射
 

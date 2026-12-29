@@ -1,12 +1,20 @@
 package protocol
 
-import "io"
+import (
+	"io"
+	"strings"
+)
 
 // Session IDs are the routable name a helper types after `ssh -J`. They are
 // routing identity: only the target displays them, and they never enter admin
 // DTOs, pages, diagnostics or logs. A session ID grants no authority by itself.
 const (
-	// SessionIDPrefix lets `@cert-authority syt-*` match only this product's sessions.
+	// HelperNameHeader advertises support for a second, equivalent host
+	// certificate principal. Older targets require a single principal.
+	HelperNameHeader = "Share-Your-Terminal-Helper-Name"
+	// HelperNamePrefix identifies the public OpenSSH destination.
+	HelperNamePrefix = "share-your-terminal-"
+	// SessionIDPrefix stays fixed in v1 frames, signed tickets and old commands.
 	SessionIDPrefix = "syt-"
 	// SessionIDSymbols is the number of random base32 symbols (5 bits each, 50 bits).
 	SessionIDSymbols = 10
@@ -72,4 +80,30 @@ func sessionSymbol(c byte) bool {
 		return c != 'i' && c != 'l' && c != 'o' && c != 'u'
 	}
 	return false
+}
+
+// HelperName returns the full OpenSSH name for a canonical v1 session ID.
+func HelperName(id string) string {
+	if !ValidSessionID(id) {
+		return ""
+	}
+	return HelperNamePrefix + id[len(SessionIDPrefix):]
+}
+
+// ResolveHelperName accepts either OpenSSH spelling. Only the short canonical
+// ID may be used in tickets and frames. Do not apply Unicode case folding.
+func ResolveHelperName(name string) (string, bool) {
+	if len(name) == len(HelperNamePrefix)+SessionIDSymbols {
+		for i := range name {
+			if name[i] >= 128 {
+				return "", false
+			}
+		}
+		suffix, ok := strings.CutPrefix(strings.ToLower(name), HelperNamePrefix)
+		if !ok {
+			return "", false
+		}
+		name = SessionIDPrefix + suffix
+	}
+	return NormalizeSessionID(name)
 }

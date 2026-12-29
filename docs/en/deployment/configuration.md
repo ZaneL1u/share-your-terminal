@@ -50,18 +50,18 @@ Multi-hop chains are not trusted. The backend rejects unknown forwarding headers
 
 `GET /live` checks liveness and `GET /health` checks readiness. Success is HTTP 200, Content-Type text/plain, exactly `ok` plus LF; stopped/degraded is 503 with an empty body. There is no account, configuration, session count, path or log. Query/body/Origin/forwarding identity are rejected.
 
-`syt-server health --config FILE [--tls-ca-file FILE]` exits 0 on success with empty stdout and stderr; on failure it exits non-zero and prints a fixed safe error. The budget is four seconds and the process exits within five seconds; redirects, incomplete/oversized responses and a wrong CA are rejected. Direct mode probes the advertised HTTPS and verifies with the system CA or an explicitly protected CA. reverse_proxy only probes HTTP `/health` on the configured loopback backend, mapping a wildcard listener to the loopback of the same family; a non-loopback address or a CA in reverse-proxy mode is rejected. The separate health channel does not make admin/WSS accept requests without TLS or without proxy proof.
+`share-your-terminal-server health --config FILE [--tls-ca-file FILE]` exits 0 on success with empty stdout and stderr; on failure it exits non-zero and prints a fixed safe error. The budget is four seconds and the process exits within five seconds; redirects, incomplete/oversized responses and a wrong CA are rejected. Direct mode probes the advertised HTTPS and verifies with the system CA or an explicitly protected CA. reverse_proxy only probes HTTP `/health` on the configured loopback backend, mapping a wildcard listener to the loopback of the same family; a non-loopback address or a CA in reverse-proxy mode is rejected. The separate health channel does not make admin/WSS accept requests without TLS or without proxy proof.
 
 ## Future local launch on the target (launch file with a pinned digest)
 
-The platform's own `/win` and `/mac` are simpler, but script integrity depends on the platform. `syt-server launch` is a stricter optional method: a local trusted release tool that is invoked explicitly and is never mounted on the admin API. It reads the future launch settings from the protected configuration and the separate publisher public key, version, platform, asset, and the digest of the reviewed rendered script, and writes the launcher to an explicit private local file. The user reviews it on the target computer and then runs it deliberately. It reads only the public publisher key, never a user SSH private key. The current Unix bootstrap passes arguments through argv, and PowerShell through an Arguments array with native quoting; the script first checks the pinned digest, then verifies the signed manifest and binary.
+The platform's own `/win` and `/mac` are simpler, but script integrity depends on the platform. `share-your-terminal-server launch` is a stricter optional method: a local trusted release tool that is invoked explicitly and is never mounted on the admin API. It reads the future launch settings from the protected configuration and the separate publisher public key, version, platform, asset, and the digest of the reviewed rendered script, and writes the launcher to an explicit private local file. The user reviews it on the target computer and then runs it deliberately. It reads only the public publisher key, never a user SSH private key. The current Unix bootstrap passes arguments through argv, and PowerShell through an Arguments array with native quoting; the script first checks the pinned digest, then verifies the signed manifest and binary.
 
 ```sh
-syt-server launch --config /private/local/config.toml \
+share-your-terminal-server launch --config /private/local/config.toml \
   --publisher-key /private/local/publisher.pem --publisher trusted-publisher \
   --publisher-mode production --script /private/local/bootstrap.template \
   --script-sha256 REVIEWED_RENDERED_SCRIPT_SHA256 --version 1.2.3 \
-  --os darwin --arch arm64 --asset syt.tar.gz \
+  --os darwin --arch arm64 --asset share-your-terminal-darwin-arm64.tar.gz \
   --script-url https://release.example/1.2.3/bootstrap \
   --release-url https://release.example/1.2.3 \
   --relay https://relay.example \

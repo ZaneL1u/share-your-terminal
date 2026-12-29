@@ -32,7 +32,7 @@ func localAdmin(ctx context.Context, args []string, stdout, stderr io.Writer) in
 	}
 	path := o.Values["config"]
 	if path == "" {
-		path, _ = os.LookupEnv("SYT_CONFIG")
+		path, _ = config.ConfigPath(os.LookupEnv)
 	}
 	// Reject irrelevant flags before consuming a claim or reading any password.
 	allowed := map[string]bool{"config": true}
@@ -158,7 +158,7 @@ func serveWithAccount(ctx context.Context, d config.Document, issuer, bootstrap,
 	// Preserve the legacy provisioning error and invite behavior when config was
 	// omitted. A bootstrap endpoint is never an alias for the invitation issuer.
 	if path == "" {
-		path, _ = os.LookupEnv("SYT_CONFIG")
+		path, _ = config.ConfigPath(os.LookupEnv)
 	}
 	if path == "" {
 		return serve(ctx, d, issuer)

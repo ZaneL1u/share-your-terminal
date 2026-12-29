@@ -1,6 +1,6 @@
 # File Transfer
 
-A consented `syt host` provides SFTP v3 and modern SFTP-based SCP when the configuration allows it. Helpers use their own standard `scp` and `sftp` with the same `-J` option as `ssh`; for the prerequisites (registered public key, one-time known_hosts, direct reach to the gateway port), see [Helper SSH access](ssh.md). The platform management interface does not provide paths, contents, commands, history or connection templates. Legacy `scp -O` is not listed as a supported entry point.
+A consented `share-your-terminal host` provides SFTP v3 and modern SFTP-based SCP when the configuration allows it. Helpers use their own standard `scp` and `sftp` with the same `-J` option as `ssh`; for the prerequisites (registered public key, one-time known_hosts, direct reach to the gateway port), see [Helper SSH access](ssh.md). The platform management interface does not provide paths, contents, commands, history or connection templates. Legacy `scp -O` is not listed as a supported entry point.
 
 ## Usage
 
@@ -8,11 +8,11 @@ The domain, port, session ID and paths below are all synthetic placeholders.
 
 ```sh
 # 上传到被控端
-scp -J relay.example:2222 ./report.txt syt-k7m2p9x4qa:'报告 space.txt'
+scp -J relay.example:2222 ./report.txt share-your-terminal-k7m2p9x4qa:'报告 space.txt'
 # 从被控端下载
-scp -J relay.example:2222 syt-k7m2p9x4qa:'/home/target/报告 space.txt' ./
+scp -J relay.example:2222 share-your-terminal-k7m2p9x4qa:'/home/target/报告 space.txt' ./
 # 交互式 SFTP
-sftp -J relay.example:2222 syt-k7m2p9x4qa
+sftp -J relay.example:2222 share-your-terminal-k7m2p9x4qa
 ```
 
 (The comments read: upload to the target; download from the target; interactive SFTP. The file name `报告 space.txt` deliberately contains non-ASCII characters and a space.)
@@ -21,7 +21,7 @@ When the gateway port is 22, write `-J relay.example`. Remote paths are interpre
 
 ## The helper decides where downloads are saved
 
-P09 removed this project's own downloader (`syt connect --action download`). Where a download is saved on the helper's machine, file name checks and overwrite behavior are now handled by OpenSSH's `scp`/`sftp` themselves and are no longer guaranteed by this project. The target still cannot open any channel toward the helper: both the gateway and the inner side reject server-initiated channels, agent, X11 and reverse forwarding. The tests additionally use the system `scp` to verify that a malicious remote file name is not written outside the destination directory; this is OpenSSH's own check.
+P09 removed this project's own downloader (`share-your-terminal connect --action download`). Where a download is saved on the helper's machine, file name checks and overwrite behavior are now handled by OpenSSH's `scp`/`sftp` themselves and are no longer guaranteed by this project. The target still cannot open any channel toward the helper: both the gateway and the inner side reject server-initiated channels, agent, X11 and reverse forwarding. The tests additionally use the system `scp` to verify that a malicious remote file name is not written outside the destination directory; this is OpenSSH's own check.
 
 ## Target behavior and coverage
 

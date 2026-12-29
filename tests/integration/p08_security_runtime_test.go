@@ -88,7 +88,7 @@ func p08FrozenDocker(t *testing.T) {
 	daemon := strings.TrimSpace(string(f.must(nil, "info", "--format", "{{.OSType}}/{{.Architecture}}")))
 	require(daemon == "linux/aarch64", "native-arm64-daemon")
 	report.DockerVersion = strings.TrimSpace(string(f.must(nil, "version", "--format", "{{.Server.Version}}/{{.Server.Os}}/{{.Server.Arch}}")))
-	archive := filepath.Join(dir, "syt-server-linux-arm64.oci.tar")
+	archive := filepath.Join(dir, "share-your-terminal-server-linux-arm64.oci.tar")
 	raw, e := candidate.ReadFile(archive, 128<<20)
 	if e != nil {
 		t.Fatal(e)
@@ -223,7 +223,7 @@ func p08FrozenDocker(t *testing.T) {
 	assets["config.toml"] = raw
 	f.document = d
 	f.install(name, assets)
-	require(candidate.Digest(p08DockerBinary(t, f, name)) == r.Build.BinaryFiles["syt-server-linux-arm64"].SHA256, "loaded-server-binary")
+	require(candidate.Digest(p08DockerBinary(t, f, name)) == r.Build.BinaryFiles["share-your-terminal-server-linux-arm64"].SHA256, "loaded-server-binary")
 	firstAttach := p08AttachServer(t, f, name, parent, 0)
 	deadline := time.Now().Add(25 * time.Second)
 	healthClient := f.client()
@@ -247,7 +247,7 @@ func p08FrozenDocker(t *testing.T) {
 	require(true, "actual-frozen-cli-health")
 	require(true, "actual-docker-healthy")
 	f.inspect(name)
-	passwordRaw, e := f.command(nil, "exec", "-t", name, "/usr/local/bin/syt-server", "admin", "claim", "--bootstrap", "/tmp/syt/admin.sock", "--tty")
+	passwordRaw, e := f.command(nil, "exec", "-t", name, "/usr/local/bin/share-your-terminal-server", "admin", "claim", "--bootstrap", "/tmp/syt/admin.sock", "--tty")
 	require(e == nil && len(bytes.TrimSpace(passwordRaw)) >= 20, "one-time-admin-claim")
 	password := string(bytes.TrimSpace(passwordRaw))
 	f.forbidden = append(f.forbidden, password)
@@ -270,7 +270,7 @@ func p08FrozenDocker(t *testing.T) {
 	}
 	ca := write("ca.pem", assets["ca.pem"])
 	inv := write("invitation", relay.InvitationText(f.invite(name)))
-	client := filepath.Join(dir, "syt-"+runtime.GOOS+"-"+runtime.GOARCH)
+	client := filepath.Join(dir, "share-your-terminal-"+runtime.GOOS+"-"+runtime.GOARCH)
 	clientRaw, e := candidate.ReadFile(client, 32<<20)
 	if e != nil {
 		t.Fatal(e)
@@ -313,8 +313,8 @@ func p08FrozenDocker(t *testing.T) {
 			n = platform + ".manifest"
 		case u.Path + "/signature":
 			n = platform + ".manifest.sig"
-		case u.Path + "/syt-" + platform + ".zip":
-			n = "syt-" + platform + ".zip"
+		case u.Path + "/share-your-terminal-" + platform + ".zip":
+			n = "share-your-terminal-" + platform + ".zip"
 			downloads.Add(1)
 		default:
 			http.NotFound(w, q)
@@ -679,7 +679,7 @@ func p08DockerCreate(t *testing.T, f *containerFixture, image, httpAddr, sshAddr
 func p08FrozenHealth(t *testing.T, f *containerFixture, name string) {
 	t.Helper()
 	f.ready(name)
-	output, e := f.command(nil, "exec", name, "/usr/local/bin/syt-server", "health", "--config", "/var/lib/syt/config.toml", "--tls-ca-file", "/var/lib/syt/ca.pem")
+	output, e := f.command(nil, "exec", name, "/usr/local/bin/share-your-terminal-server", "health", "--config", "/var/lib/syt/config.toml", "--tls-ca-file", "/var/lib/syt/ca.pem")
 	if e != nil || len(output) != 0 {
 		t.Fatal("actual frozen CLI health must return zero with empty streams")
 	}
@@ -751,10 +751,10 @@ func p08DockerBrowser(t *testing.T, f *containerFixture, root, local, state, pas
 
 func p08DockerBinary(t *testing.T, f *containerFixture, name string) []byte {
 	t.Helper()
-	raw := f.must(nil, "cp", name+":/usr/local/bin/syt-server", "-")
+	raw := f.must(nil, "cp", name+":/usr/local/bin/share-your-terminal-server", "-")
 	tr := tar.NewReader(bytes.NewReader(raw))
 	h, e := tr.Next()
-	if e != nil || h.Typeflag != tar.TypeReg || filepath.Base(h.Name) != "syt-server" || h.Size <= 0 || h.Size > 32<<20 {
+	if e != nil || h.Typeflag != tar.TypeReg || filepath.Base(h.Name) != "share-your-terminal-server" || h.Size <= 0 || h.Size > 32<<20 {
 		t.Fatal("loaded binary archive boundary")
 	}
 	b, e := io.ReadAll(io.LimitReader(tr, (32<<20)+1))

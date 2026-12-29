@@ -147,7 +147,7 @@ func Load(ctx context.Context, path, root, wave string) (Proof, candidate.Record
 			return p, zero, ErrInvalid
 		}
 	}
-	if docker.ArchiveSHA != r.Files["syt-server-linux-arm64.oci.tar"].SHA256 || docker.ClientSHA != r.Files["syt-darwin-arm64"].SHA256 || docker.BootstrapSHA != r.Files["darwin-arm64.bootstrap.sh"].SHA256 || docker.ManifestSHA != r.Files["darwin-arm64.manifest"].SHA256 {
+	if docker.ArchiveSHA != r.Files["share-your-terminal-server-linux-arm64.oci.tar"].SHA256 || docker.ClientSHA != r.Files["share-your-terminal-darwin-arm64"].SHA256 || docker.BootstrapSHA != r.Files["darwin-arm64.bootstrap.sh"].SHA256 || docker.ManifestSHA != r.Files["darwin-arm64.manifest"].SHA256 {
 		return p, zero, ErrInvalid
 	}
 	if !validEvidenceNames(h.EvidenceFiles) {

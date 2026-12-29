@@ -130,8 +130,8 @@ func (i *Identity) Accept(c protocol.Challenge, a protocol.Accept) error {
 	return nil
 }
 
-// hostCertificate accepts only an OpenSSH host certificate for host whose one
-// principal is sessionID, valid from 0 to CertTimeInfinity (no session
+// hostCertificate accepts only an OpenSSH host certificate for host whose
+// principals identify exactly sessionID, valid from 0 to CertTimeInfinity (no session
 // lifetime), without critical options or extensions, and self-consistently
 // signed by its stated authority.
 func hostCertificate(raw []byte, host ed25519.PublicKey, sessionID string) (*ssh.Certificate, error) {
@@ -140,7 +140,7 @@ func hostCertificate(raw []byte, host ed25519.PublicKey, sessionID string) (*ssh
 		return nil, ErrIdentity
 	}
 	c, ok := k.(*ssh.Certificate)
-	if !ok || c.CertType != ssh.HostCert || len(c.ValidPrincipals) != 1 || c.ValidPrincipals[0] != sessionID || c.ValidAfter != 0 || c.ValidBefore != ssh.CertTimeInfinity || len(c.CriticalOptions) != 0 || len(c.Extensions) != 0 || c.SignatureKey == nil {
+	if !ok || c.CertType != ssh.HostCert || !validPrincipals(c.ValidPrincipals, sessionID) || c.ValidAfter != 0 || c.ValidBefore != ssh.CertTimeInfinity || len(c.CriticalOptions) != 0 || len(c.Extensions) != 0 || c.SignatureKey == nil {
 		return nil, ErrIdentity
 	}
 	expected, e := ssh.NewPublicKey(host)
@@ -179,3 +179,18 @@ func (i *Identity) HostSigner() (ssh.Signer, error) {
 
 // MarshalJSON refuses accidental persistence of target identity state.
 func (*Identity) MarshalJSON() ([]byte, error) { return nil, ErrIdentity }
+
+func validPrincipals(names []string, id string) bool {
+	return protocol.ValidSessionID(id) && len(names) > 0 && names[0] == id && (len(names) == 1 || len(names) == 2 && names[1] == protocol.HelperName(id))
+}
+
+// A legacy platform signs only the ticket name. Never offer a destination
+// unless the accepted host certificate also covers it.
+func (i *Identity) helperName(id string) string {
+	i.mu.Lock()
+	defer i.mu.Unlock()
+	if c := i.certificate; c != nil && len(c.ValidPrincipals) == 2 && c.ValidPrincipals[0] == id {
+		return c.ValidPrincipals[1]
+	}
+	return id
+}

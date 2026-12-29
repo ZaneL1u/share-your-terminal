@@ -1,6 +1,16 @@
+.DEFAULT_GOAL := verify
 export GOTOOLCHAIN := go$(shell awk '$$1 == "go" {print $$2}' go.mod)
 
 .PHONY: verify check vet test contracts race cross vuln preview
+
+# Public command names plus compatibility aliases for existing automation.
+.PHONY: build
+EXE = $(shell go env GOEXE)
+build:
+	go build -o bin/share-your-terminal$(EXE) ./cmd/syt
+	go build -o bin/share-your-terminal-server$(EXE) ./cmd/syt-server
+	cp bin/share-your-terminal$(EXE) bin/syt$(EXE)
+	cp bin/share-your-terminal-server$(EXE) bin/syt-server$(EXE)
 
 verify: check vet test contracts
 	git diff --check

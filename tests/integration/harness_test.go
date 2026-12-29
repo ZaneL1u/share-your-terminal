@@ -13,6 +13,7 @@ import (
 	"net/http/httptest"
 	"path/filepath"
 	"strconv"
+	"strings"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -337,10 +338,16 @@ func sessionIDOf(t testing.TB, id *session.Identity) string {
 		t.Fatal(e)
 	}
 	c, ok := signer.PublicKey().(*ssh.Certificate)
-	if !ok || len(c.ValidPrincipals) != 1 || !helperclient.ValidSessionID(c.ValidPrincipals[0]) {
+	if !ok || len(c.ValidPrincipals) == 0 || !helperclient.ValidSessionID(c.ValidPrincipals[0]) {
 		t.Fatal("target presents no platform host certificate")
 	}
-	return c.ValidPrincipals[0]
+	if len(c.ValidPrincipals) == 1 {
+		return c.ValidPrincipals[0]
+	}
+	if len(c.ValidPrincipals) != 2 || c.ValidPrincipals[1] != "share-your-terminal-"+strings.TrimPrefix(c.ValidPrincipals[0], "syt-") {
+		t.Fatal("unexpected host principal")
+	}
+	return c.ValidPrincipals[1]
 }
 
 // route is the helper route to a registered fixture target.
@@ -442,7 +449,7 @@ func readAccepted(t testing.TB, c *websocket.Conn) protocol.Accept {
 	return a
 }
 
-// startCompiledHost launches the compiled `syt host` against f exactly as a
+// startCompiledHost launches the compiled `share-your-terminal host` against f exactly as a
 // consenting user would in headless mode (with a protected invitation file,
 // because these fixtures require one) and waits for its one stdout line.
 func (f *fixture) startCompiledHost(t *testing.T, bin string, env []string, args ...string) (*compiledProcess, helperclient.Endpoint) {

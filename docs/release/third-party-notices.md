@@ -1,6 +1,6 @@
 # 第三方声明
 
-Go 产品使用 MIT，Go runtime/标准库和实际 Go 模块的声明另外随候选 `licenses.json` 交付。`syt-server` 内置的管理后台前端打包了一组 npm 包，见下文“管理后台前端”。
+Go 产品使用 MIT，Go runtime/标准库和实际 Go 模块的声明另外随候选 `licenses.json` 交付。`share-your-terminal-server` 内置的管理后台前端打包了一组 npm 包，见下文“管理后台前端”。
 
 ## 文档站点
 
@@ -24,7 +24,7 @@ Rolldown 上游 LICENSE 中的 main 链接保留原始 bytes；实际收集的�
 
 ## 管理后台前端
 
-P10 起，`syt-server` 通过 `go:embed` 内置 `web/admin` 的构建产物，其中一个 JS 和一个 CSS 文件里有第三方代码，随服务器二进制和容器一起分发。这些包不是开发工具，和上面的文档站点开发闭包是两回事。
+P10 起，`share-your-terminal-server` 通过 `go:embed` 内置 `web/admin` 的构建产物，其中一个 JS 和一个 CSS 文件里有第三方代码，随服务器二进制和容器一起分发。这些包不是开发工具，和上面的文档站点开发闭包是两回事。
 
 每次 `npm run admin:build` 都会生成仓库源文件 `internal/admin/assets/dist/third-party-licenses.json`，它是这部分声明的原文来源。生成规则：JS 部分取实际进入输出 chunk 的 npm 包，CSS 部分取入口样式表 `@import` 的包（Tailwind 把它们内联进唯一的 CSS 文件）；每项记录包名、精确版本、`package.json` 声明的许可证标识和包内许可证文件全文，按名称排序，不含时间戳和绝对路径。`make verify` 通过 `build-manifest.json` 核对该文件和其余产物一致，`npm run admin:check` 核对它可以重新生成。该文件随产物内置进二进制，但服务器不对外提供它。
 

@@ -137,14 +137,14 @@ func TestP07ContainerLifecycle(t *testing.T) {
 	if pending.Admin.PasswordHash == pending2.Admin.PasswordHash || pending2.Admin.AuthEpoch <= pending.Admin.AuthEpoch {
 		t.Fatal("unclaimed restart did not rotate only pending account")
 	}
-	raw, err := f.command(nil, "exec", "-t", name, "/usr/local/bin/syt-server", "admin", "claim", "--bootstrap", "/tmp/syt/admin.sock", "--tty")
+	raw, err := f.command(nil, "exec", "-t", name, "/usr/local/bin/share-your-terminal-server", "admin", "claim", "--bootstrap", "/tmp/syt/admin.sock", "--tty")
 	if err != nil || len(bytes.TrimSpace(raw)) < 20 || len(raw) > 256 {
 		t.Fatal("real local one-time claim failed")
 	}
 	password := string(bytes.TrimSpace(raw))
 	clear(raw)
 	f.forbidden = append(f.forbidden, password)
-	if _, e = f.command(nil, "exec", "-t", name, "/usr/local/bin/syt-server", "admin", "claim", "--bootstrap", "/tmp/syt/admin.sock", "--tty"); e == nil {
+	if _, e = f.command(nil, "exec", "-t", name, "/usr/local/bin/share-your-terminal-server", "admin", "claim", "--bootstrap", "/tmp/syt/admin.sock", "--tty"); e == nil {
 		t.Fatal("second claim succeeded")
 	}
 	f.endpoint = f.address(name)
@@ -570,7 +570,7 @@ func (f *containerFixture) inspect(name string) {
 	}
 	// Docker top reports the running process UID/GID from the Linux daemon.
 	top := string(f.must(nil, "top", name, "-eo", "pid,user,group,comm"))
-	if !strings.Contains(top, "65532") || !strings.Contains(top, "syt-server") {
+	if !strings.Contains(top, "65532") || !strings.Contains(top, "share-your-term") { // Linux comm is limited to 15 bytes.
 		f.t.Fatal("running nonroot process absent")
 	}
 
@@ -905,7 +905,7 @@ func (f *containerFixture) imageInventory(report map[string]any) {
 		if h.Typeflag != tar.TypeReg {
 			continue
 		}
-		if name == "usr/local/bin/syt-server" {
+		if name == "usr/local/bin/share-your-terminal-server" {
 			binary = h.Size
 			continue
 		}

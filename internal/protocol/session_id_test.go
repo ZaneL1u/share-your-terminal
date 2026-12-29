@@ -97,3 +97,21 @@ func TestP09SessionIDNormalization(t *testing.T) {
 		}
 	}
 }
+
+func TestHelperNamesKeepTicketIdentity(t *testing.T) {
+	const short = "syt-k7m2p9x4qa"
+	const full = "share-your-terminal-k7m2p9x4qa"
+	if HelperName(short) != full || ValidSessionID(full) || HelperName(full) != "" {
+		t.Fatal("display names must not change the signed v1 ticket format")
+	}
+	for _, s := range []string{short, full, strings.ToUpper(full)} {
+		if id, ok := ResolveHelperName(s); !ok || id != short {
+			t.Errorf("cannot resolve %q", s)
+		}
+	}
+	for _, s := range []string{full + ".", full + ":22", " " + full, full[:len(full)-1] + "o", "share-your-terminal-K7m2p9x4qa", "share-your-terminal-*", "share-your-terminal-" + short} {
+		if _, ok := ResolveHelperName(s); ok {
+			t.Errorf("accepted malformed name %q", s)
+		}
+	}
+}

@@ -86,7 +86,7 @@ func TestClaimTTYUnavailableDoesNotConsume(t *testing.T) {
 	if e = cmd.Run(); e == nil || childCtx.Err() != nil {
 		t.Fatal("unavailable tty did not fail bounded", e)
 	}
-	if out.String() != "syt-server: INTERNAL: operation failed\n" {
+	if out.String() != "share-your-terminal-server: INTERNAL: operation failed\n" {
 		t.Fatal("unexpected/unsafe tty error")
 	}
 	if s.Snapshot().Digest() != before.Digest() {

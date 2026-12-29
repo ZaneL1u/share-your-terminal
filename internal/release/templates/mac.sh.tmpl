@@ -9,15 +9,15 @@
 # publisher {{.Publisher}} ({{.Mode}}), whose public key has SHA-256
 # {{.KeyFingerprint}} (DER). The embedded bootstrap checks the
 # signed release manifest and the asset size and SHA-256 with the system
-# openssl before it runs syt. For a launcher pinned to a reviewed script digest
+# openssl before it runs Share Your Terminal. For a launcher pinned to a reviewed script digest
 # that comes from an independent channel, use a file made by
-# `syt-server launch` instead.
+# `share-your-terminal-server launch` instead.
 #
-# Consent: syt asks on this terminal and the answer defaults to No. Piping this
-# script into sh is not consent: syt reads the terminal, never the pipe.
+# Consent: Share Your Terminal asks on this terminal and YES is initially selected. Piping this
+# script into sh is not consent: Share Your Terminal reads the terminal, never the pipe.
 {{- if .SkipConsent}}
 #
-# NOTICE: this platform enables skip-consent launch. syt starts with --yes and
+# NOTICE: this platform enables skip-consent launch. Share Your Terminal starts with --yes and
 # does not ask. {{.Warning}}
 {{- end}}
 #
@@ -38,7 +38,7 @@ syt_launch() {
  x86_64|amd64) syt_arch=amd64;;
  *) syt_fail 'unsupported processor architecture';;
  esac
- ( : </dev/tty ) 2>/dev/null || syt_fail 'an interactive terminal is required: syt asks for consent on it'
+ ( : </dev/tty ) 2>/dev/null || syt_fail 'an interactive terminal is required: Share Your Terminal asks for consent on it'
  syt_dir=$(mktemp -d) || syt_fail 'cannot create a private temporary directory'
  trap 'rm -rf "$syt_dir"' EXIT HUP INT TERM
  case "$syt_os-$syt_arch" in

@@ -21,17 +21,17 @@ var ErrHostCA = errors.New("host certificate authority not configured")
 
 // HostCertificateKeyID is the fixed certificate key ID. It names the product,
 // never a session, route or target, because OpenSSH clients may log it.
-const HostCertificateKeyID = "syt-target"
+const HostCertificateKeyID = "share-your-terminal-target"
 
 // KnownHostsPattern matches every session ID and nothing else, so the host CA
 // is trusted only for this product's sessions.
-const KnownHostsPattern = protocol.SessionIDPrefix + "*"
+const KnownHostsPattern = protocol.HelperNamePrefix + "*," + protocol.SessionIDPrefix + "*"
 
 // hostCertificate signs an OpenSSH host certificate for one target's fresh
-// per-launch host key. The single principal is the session ID, and validity
+// per-launch host key. Both names identify only that session. Validity
 // is unbounded (ValidAfter 0, ValidBefore CertTimeInfinity): the certificate
 // introduces no session lifetime. Without a host CA it returns no certificate.
-func (i Infrastructure) hostCertificate(sessionID string, host [32]byte) ([]byte, error) {
+func (i Infrastructure) hostCertificate(sessionID string, host [32]byte, fullName bool) ([]byte, error) {
 	if i.HostCA == nil {
 		return nil, nil
 	}
@@ -47,6 +47,9 @@ func (i Infrastructure) hostCertificate(sessionID string, host [32]byte) ([]byte
 		return nil, ErrAuthorization
 	}
 	c := &ssh.Certificate{Key: key, CertType: ssh.HostCert, KeyId: HostCertificateKeyID, ValidPrincipals: []string{sessionID}, ValidAfter: 0, ValidBefore: ssh.CertTimeInfinity}
+	if fullName {
+		c.ValidPrincipals = append(c.ValidPrincipals, protocol.HelperName(sessionID))
+	}
 	if e = c.SignCert(rand.Reader, signer); e != nil {
 		return nil, ErrAuthorization
 	}

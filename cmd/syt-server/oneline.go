@@ -15,7 +15,7 @@ import (
 // before anything is offered; a missing or unverifiable directory leaves the
 // routes answering 503 while the rest of the platform runs. Serving these
 // scripts makes the platform the trust root for them, as the user accepted;
-// `syt-server launch` remains the stricter pinned-digest option.
+// `share-your-terminal-server launch` remains the stricter pinned-digest option.
 //
 // Future-launch consent, language and display are read per request through the
 // runtime view, so a changed setting affects later scripts only.

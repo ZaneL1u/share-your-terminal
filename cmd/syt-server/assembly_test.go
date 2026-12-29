@@ -150,7 +150,7 @@ func TestP07CompiledTransportAssembly(t *testing.T) {
 			if mode == "empty-proxy" {
 				e = command.Run()
 				var exit *exec.ExitError
-				if !errors.As(e, &exit) || exit.ExitCode() != 2 || stdout.Len() != 0 || stderr.String() != "syt-server: INVALID_CONFIG: invalid configuration\n" {
+				if !errors.As(e, &exit) || exit.ExitCode() != 2 || stdout.Len() != 0 || stderr.String() != "share-your-terminal-server: INVALID_CONFIG: invalid configuration\n" {
 					t.Fatal("empty proxy did not fail closed")
 				}
 				unchanged, _ := os.ReadFile(path)

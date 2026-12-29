@@ -2,9 +2,26 @@
 
 All notable changes to Share Your Terminal are documented here. The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/) and versions follow [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html); while the major version is 0, minor versions may change behaviour.
 
-Use `syt version` or `syt-server --version` to check the installed version.
+Use `share-your-terminal version` or `share-your-terminal-server --version` to check the installed version.
 
 ## [Unreleased]
+
+## 0.1.9 - 2026-12-29
+
+This release includes publisher-signed client manifests. Optional OS code signing and notarization are not included.
+
+### Changed
+
+- The terminal, consent screen, launchers and documentation use Share Your Terminal. The commands are now `share-your-terminal` and `share-your-terminal-server`. Local builds include compatibility aliases. Existing configuration variables and signed client archives remain supported.
+- New SSH commands use `share-your-terminal-<id>`. Helpers upgrading from a previous version should refresh the platform's two known_hosts lines once and extend any SSH Host rules to cover the new prefix. Both names refer to the same session.
+
+### Fixed
+
+- The host help and launcher comments now reflect the initial YES selection in the consent prompt.
+
+### Added
+
+- The Windows `/win` launcher now shows startup stages, download progress, retries and verified cache hits in interactive terminals.
 
 ## 0.1.8 - 2026-12-26
 

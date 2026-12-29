@@ -4,19 +4,19 @@
 
 ## 2026-11-05 P09 修订（当前）
 
-协助方改用平台登记的固定公钥和标准 `ssh -J HOST[:PORT] SESSION-ID` 一行接入，删除 `syt connect`、连接包与经 HTTPS/WSS 接入的协助方；平台是“谁能连”的信任根并为每个会话签发无期限主机证书，`curl | sh` / `irm | iex` 一行启动在该信任根决定下接受，固定摘要的 launch 文件保留为更严格的可选方式（详见 010 规格；下文与此冲突的旧设计以本节为准）。
+协助方改用平台登记的固定公钥和标准 `ssh -J HOST[:PORT] SESSION-ID` 一行接入，删除 `share-your-terminal connect`、连接包与经 HTTPS/WSS 接入的协助方；平台是“谁能连”的信任根并为每个会话签发无期限主机证书，`curl | sh` / `irm | iex` 一行启动在该信任根决定下接受，固定摘要的 launch 文件保留为更严格的可选方式（详见 010 规格；下文与此冲突的旧设计以本节为准）。
 
 ## 组件与信任边界
 
 ```text
-被控端 syt host                         协助方标准 OpenSSH
+被控端 share-your-terminal host          协助方标准 OpenSSH
   本机授权 + TUI                          内层 SSH 客户端
   内嵌 SSH 服务                           平台登记的固定公钥
   本地命令/文件操作事件                    用平台主机证书校验被控端
           │                                      │
           │ WSS / 443 主动连接                    │ 标准 SSH ProxyJump
           ▼                                      ▼
-                 平台 syt-server
+                 平台
        HTTPS 后台 / 启动脚本 / 内存会话路由
        固定 SSH 网关端口，仅允许路由到在线被控会话
        持久化 config.toml；不终止内层 SSH、不记录日志
@@ -27,10 +27,10 @@
 协助方标准 OpenSSH 的 ProxyJump 能复用一个网关端口，避免每个会话分配公开 TCP 端口：
 
 ```sh
-ssh -J relay.example:2222 syt-k7m2p9x4qa
+ssh -J relay.example:2222 share-your-terminal-k7m2p9x4qa
 ```
 
-这一行只在被控端本地显示，由用户发给协助方；平台后台和管理 API 连命令模板也不提供。协助方一次性加入平台的两行 known_hosts（`@cert-authority syt-*` 与网关主机公钥）后，用平台签发的主机证书校验每个会话，不需要逐次确认指纹。
+这一行只在被控端本地显示，由用户发给协助方；平台后台和管理 API 连命令模板也不提供。协助方一次性加入平台的两行 known_hosts（`@cert-authority share-your-terminal-*,syt-*` 与网关主机公钥）后，用平台签发的主机证书校验每个会话，不需要逐次确认指纹。
 
 网关的 direct-tcpip 仅接受合法会话标识和固定内层逻辑端口，不执行任意 DNS 解析或 `Dial(userHost,userPort)`，不开放通用代理。网关拒绝 shell、exec、SFTP、agent、X11、反向转发等额外能力。内层仅开放 shell、exec、SFTP、窗口调整及已定义的信号请求，默认拒绝额外转发。
 

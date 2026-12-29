@@ -100,19 +100,19 @@ if [ "${1-}" = --download ]; then
   $version="$root/$key";
   if($mode eq "ephemeral"){$version="$root/.run-".substr(sha256_hex($run),0,32)}
   # The locked child downloads only when the cached copy was missing or unusable.
-  if(lstat($version) && -e "$run/syt"){
+  if(lstat($version) && -e "$run/@@CLIENT@@"){
    my $bad=tempdir(".stage-XXXXXXXX",DIR=>$root,CLEANUP=>0);
    if(rename($version,"$bad/old")){remove_tree($bad,{error=>\my $ignored})}else{rmdir($bad);$mode="ephemeral";$version="$root/.run-".substr(sha256_hex($run),0,32)}
   }
   unless(lstat($version)){
    $stage=tempdir(".stage-XXXXXXXX",DIR=>$root,CLEANUP=>0);chmod(0700,$stage);$stagedid=private($stage,1);
-   for my $n (qw(syt manifest signature)){copy("$run/$n","$stage/$n") or die;chmod($n eq "syt"?0700:0600,"$stage/$n") or die}
+   for my $n (qw(@@CLIENT@@ manifest signature)){copy("$run/$n","$stage/$n") or die;chmod($n eq "@@CLIENT@@"?0700:0600,"$stage/$n") or die}
    sysopen(my $o,"$stage/owner",O_WRONLY|O_CREAT|O_EXCL,0600) or die;print $o "syt-cache-v1\n";close($o) or die;
    checkroot();rename($stage,$version) or die "bootstrap publication rejected\n";$stage=undef;
   }
   $vid=private($version,1);$lease=lockfile("$version/.active.lock",LOCK_SH);
-  my $bid=private("$version/syt",0);sysopen(my $binary,"$version/syt",O_RDONLY|O_NOFOLLOW) or die;my @bs=stat($binary);same("$version/syt",\@bs);die "bootstrap trust rejected\n" unless $bs[7]==$size && Digest::SHA->new(256)->addfile($binary)->hexdigest eq $digest;
-  checkroot();same($version,$vid);same("$version/syt",$bid);
+  my $bid=private("$version/@@CLIENT@@",0);sysopen(my $binary,"$version/@@CLIENT@@",O_RDONLY|O_NOFOLLOW) or die;my @bs=stat($binary);same("$version/@@CLIENT@@",\@bs);die "bootstrap trust rejected\n" unless $bs[7]==$size && Digest::SHA->new(256)->addfile($binary)->hexdigest eq $digest;
+  checkroot();same($version,$vid);same("$version/@@CLIENT@@",$bid);
   flock($download,LOCK_UN) or die;close($download);$download=undef;
   die "bootstrap cancelled\n" if $cancelled;
   $child=fork();die "bootstrap execution failed\n" unless defined($child);
@@ -121,7 +121,7 @@ if [ "${1-}" = --download ]; then
 if(@args && $args[0] eq "host"){
  my $found=0;for(my $i=1;$i<@args;$i++){if($args[$i] eq "--cache-dir"){die "bootstrap cache option rejected\n" if ++$i>=@args || $args[$i] ne $root;$found=1}elsif($args[$i]=~m{\A--cache-dir=(.*)\z}){die "bootstrap cache option rejected\n" unless $1 eq $root;$found=1}}
  push @args,"--cache-dir=$root" unless $found;
- }exec("$version/syt",@args) or POSIX::_exit(127)}
+ }exec("$version/@@CLIENT@@",@args) or POSIX::_exit(127)}
   my $status=joined();$result=($status&127)?128+($status&127):($status>>8);
   close($binary);close($lease);$lease=undef;
   if($mode eq "ephemeral"){eval {$download=lockfile("$root/.download.lock",LOCK_EX|LOCK_NB);clean($version,$vid);1} or die "bootstrap cleanup incomplete\n"}
@@ -158,7 +158,7 @@ elif [ "${1-}" = --locked ]; then
  manifest="$run/manifest"; signature="$run/signature"
  fetch "$base/manifest" "$manifest" 65536
  fetch "$base/signature" "$signature" 384
- archive="$run/asset"; binary="$run/syt"
+ archive="$run/asset"; binary="$run/@@CLIENT@@"
 else
  [ "$#" -eq 4 ] || exit 1
  manifest=$1; signature=$2; archive=$3; binary=$4
@@ -202,7 +202,7 @@ case '@@ASSET@@' in *.tar.gz|*.tgz|*.zip) ;; *) [ "$size" = "$bsize" ] && [ "$ha
 if [ "$download" = yes ]; then
  key='@@PUBLISHER@@-@@VERSION@@-@@OS@@-@@ARCH@@-'"$bhash"
  printf '%s\n%s\n%s\n' "$key" "$bsize" "$bhash" > "$run/selection"
- cached="$cache/$key/syt"
+ cached="$cache/$key/@@CLIENT@@"
  # A warm path is authenticated by the fresh signed manifest before execution.
  if [ "$mode" = cached ] && [ -f "$cached" ] && [ ! -L "$cached" ]; then
   # An unusable cached copy is downloaded again; the supervisor replaces it.
@@ -217,6 +217,7 @@ fi
 [ "$(wc -c < "$archive" | tr -d ' ')" = "$size" ] || exit 1
 if [ "$download" = yes ]; then
  [ "$(hash_file "$archive")" = "$hash" ] || exit 1
+ client='@@CLIENT@@'
  case '@@ASSET@@' in
  *.tar.gz|*.tgz)
   # Fully validate gzip CRC/truncation under a decompressed-byte ceiling BEFORE
@@ -230,19 +231,19 @@ if [ "$download" = yes ]; then
  my $ok=close($pipe);close($f) or die;die "bootstrap compressed archive rejected\n" if $bad || !$ok;
  ' "$archive" "$tarfile" "$bsize"
   tar -tf "$tarfile" > "$dir/entries" || exit 1
-  [ "$(wc -c < "$dir/entries" | tr -d ' ')" = 4 ] && [ "$(cat "$dir/entries")" = syt ] || exit 1
+  [ "$(wc -c < "$dir/entries" | tr -d ' ')" = "$(( ${#client} + 1 ))" ] && [ "$(cat "$dir/entries")" = "$client" ] || exit 1
   tar -tvf "$tarfile" > "$dir/types" || exit 1
   awk 'NR==1 {if(substr($0,1,1)!="-")exit 1} END {if(NR!=1)exit 1}' "$dir/types" || exit 1
-  tar -xOf "$tarfile" syt > "$binary" || exit 1;;
+  tar -xOf "$tarfile" @@CLIENT@@ > "$binary" || exit 1;;
  *.zip)
   unzip -Z1 "$archive" > "$dir/entries" || exit 1
-  [ "$(wc -c < "$dir/entries" | tr -d ' ')" = 4 ] && [ "$(cat "$dir/entries")" = syt ] || exit 1
+  [ "$(wc -c < "$dir/entries" | tr -d ' ')" = "$(( ${#client} + 1 ))" ] && [ "$(cat "$dir/entries")" = "$client" ] || exit 1
   unzip -Z -l "$archive" > "$dir/types" || exit 1
   awk '$1 ~ /^[-dl]/ {n++;if(substr($1,1,1)!="-")exit 1} END {if(n!=1)exit 1}' "$dir/types" || exit 1
   perl -e '
  use strict;use Fcntl qw(:DEFAULT);my($archive,$out,$size)=@ARGV;
  sysopen(my $f,$out,O_WRONLY|O_CREAT|O_EXCL|O_NOFOLLOW,0600) or die;
- my $pid=open(my $pipe,"-|","unzip","-p",$archive,"syt");die "bootstrap unzip unavailable\n" unless defined($pid);
+ my $pid=open(my $pipe,"-|","unzip","-p",$archive,"@@CLIENT@@");die "bootstrap unzip unavailable\n" unless defined($pid);
  my $total=0;my $bad=0;while(1){my $n=read($pipe,my $b,65536);if(!defined($n)){$bad=1;last}last if $n==0;$total+=$n;if($total>$size){$bad=1;kill "TERM",$pid;last}print $f $b or die}
  my $ok=close($pipe);close($f) or die;die "bootstrap zip archive rejected\n" if $bad || !$ok;
  ' "$archive" "$binary" "$bsize";;

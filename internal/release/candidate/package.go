@@ -86,10 +86,10 @@ func OCIImage(server, roots []byte, arch, version, commit string) ([]byte, strin
 			return nil, "", e
 		}
 	}
-	files := map[string][]byte{"usr/local/bin/syt-server": server, "etc/ssl/certs/ca-certificates.crt": roots, "etc/passwd": []byte("nonroot:x:65532:65532:nonroot:/var/lib/syt:/sbin/nologin\n"), "etc/group": []byte("nonroot:x:65532:\n")}
+	files := map[string][]byte{"usr/local/bin/share-your-terminal-server": server, "etc/ssl/certs/ca-certificates.crt": roots, "etc/passwd": []byte("nonroot:x:65532:65532:nonroot:/var/lib/syt:/sbin/nologin\n"), "etc/group": []byte("nonroot:x:65532:\n")}
 	for _, name := range keys(files) {
 		mode := int64(0644)
-		if name == "usr/local/bin/syt-server" {
+		if name == "usr/local/bin/share-your-terminal-server" {
 			mode = 0755
 		}
 		if e := tw.WriteHeader(&tar.Header{Name: name, Mode: mode, Size: int64(len(files[name])), ModTime: time.Unix(0, 0)}); e != nil {
@@ -98,6 +98,10 @@ func OCIImage(server, roots []byte, arch, version, commit string) ([]byte, strin
 		if _, e := tw.Write(files[name]); e != nil {
 			return nil, "", e
 		}
+	}
+	// Keep the previous command as a link, without duplicating the binary.
+	if e := tw.WriteHeader(&tar.Header{Name: "usr/local/bin/syt-server", Typeflag: tar.TypeSymlink, Linkname: "share-your-terminal-server", Mode: 0777, ModTime: time.Unix(0, 0)}); e != nil {
+		return nil, "", e
 	}
 	e := tw.Close()
 	layer := layerBuffer.Bytes()
@@ -110,7 +114,7 @@ func OCIImage(server, roots []byte, arch, version, commit string) ([]byte, strin
 	}
 	// Healthcheck is Docker's image-config extension; OCI runtime fields alone
 	// do not activate probing. Keep its exec argv and durations in Dockerfile sync.
-	config, _ := json.Marshal(map[string]any{"architecture": arch, "os": "linux", "config": map[string]any{"User": "65532:65532", "WorkingDir": "/var/lib/syt", "Entrypoint": []string{"/usr/local/bin/syt-server"}, "Cmd": []string{"serve", "--config", "/var/lib/syt/config.toml", "--issuer", "/tmp/syt/issuer.sock", "--bootstrap", "/tmp/syt/admin.sock"}, "Labels": map[string]string{"org.opencontainers.image.version": version, "org.opencontainers.image.revision": commit}, "Env": []string{"SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt"}, "Healthcheck": map[string]any{"Test": []string{"CMD", "/usr/local/bin/syt-server", "health", "--config", "/var/lib/syt/config.toml", "--tls-ca-file", "/var/lib/syt/ca.pem"}, "Interval": int64(2 * time.Second), "Timeout": int64(5 * time.Second), "StartPeriod": int64(5 * time.Second), "Retries": 2}}, "rootfs": map[string]any{"type": "layers", "diff_ids": []string{"sha256:" + Digest(layer)}}})
+	config, _ := json.Marshal(map[string]any{"architecture": arch, "os": "linux", "config": map[string]any{"User": "65532:65532", "WorkingDir": "/var/lib/syt", "Entrypoint": []string{"/usr/local/bin/share-your-terminal-server"}, "Cmd": []string{"serve", "--config", "/var/lib/syt/config.toml", "--issuer", "/tmp/syt/issuer.sock", "--bootstrap", "/tmp/syt/admin.sock"}, "Labels": map[string]string{"org.opencontainers.image.version": version, "org.opencontainers.image.revision": commit}, "Env": []string{"SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt"}, "Healthcheck": map[string]any{"Test": []string{"CMD", "/usr/local/bin/share-your-terminal-server", "health", "--config", "/var/lib/syt/config.toml", "--tls-ca-file", "/var/lib/syt/ca.pem"}, "Interval": int64(2 * time.Second), "Timeout": int64(5 * time.Second), "StartPeriod": int64(5 * time.Second), "Retries": 2}}, "rootfs": map[string]any{"type": "layers", "diff_ids": []string{"sha256:" + Digest(layer)}}})
 	descriptor := func(media string, b []byte) map[string]any {
 		return map[string]any{"mediaType": media, "digest": "sha256:" + Digest(b), "size": len(b)}
 	}
@@ -165,7 +169,7 @@ func WindowsResource(arch, version string) ([]byte, error) {
 		return raw
 	}
 	var entries []byte
-	for _, pair := range [][2]string{{"FileDescription", "Share Your Terminal"}, {"ProductName", "Share Your Terminal"}, {"FileVersion", version}, {"ProductVersion", version}, {"LegalCopyright", "MIT License"}, {"OriginalFilename", "syt.exe"}} {
+	for _, pair := range [][2]string{{"FileDescription", "Share Your Terminal"}, {"ProductName", "Share Your Terminal"}, {"FileVersion", version}, {"ProductVersion", version}, {"LegalCopyright", "MIT License"}, {"OriginalFilename", "share-your-terminal.exe"}} {
 		v := utf(pair[1])
 		entries = append(entries, block(pair[0], v, nil, uint16(len(v)/2), 1)...)
 	}

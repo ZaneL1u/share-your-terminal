@@ -213,7 +213,7 @@ func (c *p06Console) text() string        { c.mu.Lock(); defer c.mu.Unlock(); re
 func (c *p06Console) commandLine() string { c.mu.Lock(); defer c.mu.Unlock(); return c.command }
 
 // p06CommandLine is the documented helper line `ssh -J HOST[:PORT] SESSION-ID`.
-var p06CommandLine = regexp.MustCompile(`ssh -J [^ \t\r\n]+ syt-[0-9a-hjkmnp-tv-z]{10}`)
+var p06CommandLine = regexp.MustCompile(`ssh -J [^ \t\r\n]+ share-your-terminal-[0-9a-hjkmnp-tv-z]{10}`)
 
 // p06Plain removes terminal control sequences so rendered text can be read.
 func p06Plain(b []byte) []byte {
@@ -427,7 +427,7 @@ func (f *p06CLI) stopChecked(t *testing.T, key string, check func(time.Time)) {
 
 // TestP06TerminalProfiles covers what a helper's standard SSH sees: exact
 // binary stdout/stderr/exit through `ssh -J` (B) and the system OpenSSH client's
-// real PTY path (C). The former `syt connect` safe display and output-profile
+// real PTY path (C). The former `share-your-terminal connect` safe display and output-profile
 // selection were removed with that client (FR-014); a helper's own terminal
 // emulator renders the stream, which is the desktop gap reported below.
 func TestP06TerminalProfiles(t *testing.T) {

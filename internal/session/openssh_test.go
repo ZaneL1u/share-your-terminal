@@ -187,8 +187,8 @@ func TestP09OpenSSHVerifiesHostCertificate(t *testing.T) {
 	second := register(certified)
 	published := certified.knownHosts(t, certified.infra.HostCA)
 
-	t.Run("correct certificate accepted", func(t *testing.T) {
-		stdout, stderr, code := run(t, certified, first, helperPath, published, "")
+	t.Run("correct certificate accepted with legacy known hosts", func(t *testing.T) {
+		stdout, stderr, code := run(t, certified, first, helperPath, bytes.ReplaceAll(published, []byte("share-your-terminal-*,syt-*"), []byte("syt-*")), "")
 		if code != 0 || strings.TrimSpace(stdout) != "syt-cert-ok" {
 			t.Fatalf("certified target refused: code=%d stdout=%q stderr=%q", code, stdout, stderr)
 		}

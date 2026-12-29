@@ -17,9 +17,9 @@ body:
       options:
         - One-line launcher (/win, /mac) / 一行启动脚本
         - Consent prompt / 本机授权提示
-        - Target terminal UI (syt host) / 被控端界面
+        - Target terminal UI (share-your-terminal host) / 被控端界面
         - Helper SSH, SCP or SFTP / 协助方 SSH、SCP、SFTP
-        - Platform server (syt-server) / 平台
+        - Platform server (share-your-terminal-server) / 平台
         - Admin web UI / 管理后台
         - Docker or deployment / Docker 与部署
         - Binary cache / 程序缓存
@@ -31,8 +31,8 @@ body:
     id: version
     attributes:
       label: Version / 版本
-      description: Output of `syt version` and/or `syt-server --version`, or the commit you built. / `syt version`、`syt-server --version` 的输出或构建所用提交。
-      placeholder: syt 0.1.4
+      description: Output of `share-your-terminal version` and/or `share-your-terminal-server --version`, or the commit you built. / `share-your-terminal version`、`share-your-terminal-server --version` 的输出或构建所用提交。
+      placeholder: share-your-terminal 0.1.4
     validations:
       required: true
   - type: input

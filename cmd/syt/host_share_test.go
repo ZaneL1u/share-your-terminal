@@ -20,7 +20,7 @@ func TestP09HeadlessPrintsHelperCommand(t *testing.T) {
 	done := make(chan int, 1)
 	args := append(append([]string(nil), r.args...), "--show-tui=false", "--lang", "en")
 	go func() { done <- runContext(ctx, args, &out, &errout) }()
-	line := regexp.MustCompile(`^ssh -J relay\.example:2222 (syt-[a-hjkmnp-tv-z0-9]{10})\n$`)
+	line := regexp.MustCompile(`^ssh -J relay\.example:2222 (share-your-terminal-[a-hjkmnp-tv-z0-9]{10})\n$`)
 	for !line.MatchString(out.String()) {
 		select {
 		case code := <-done:
@@ -52,8 +52,8 @@ func TestP09HeadlessPrintsHelperCommand(t *testing.T) {
 // TestP09HostFlags: the documented boolean --show-tui form is accepted and
 // the connection-bundle era flags are gone.
 func TestP09HostFlags(t *testing.T) {
-	registration := "syt: " + registrationRequired + "\n"
-	invalid := "syt: INVALID_ARGUMENTS: invalid arguments; use --help\n"
+	registration := "share-your-terminal: " + registrationRequired + "\n"
+	invalid := "share-your-terminal: INVALID_ARGUMENTS: invalid arguments; use --help\n"
 	for _, tc := range []struct {
 		args   []string
 		code   int
@@ -68,7 +68,7 @@ func TestP09HostFlags(t *testing.T) {
 		{[]string{"host", "--yes", "--openssh-output", "dir"}, 2, invalid},
 		{[]string{"host", "--yes", "--gateway-address", "relay.example:22"}, 2, invalid},
 		{[]string{"host", "--yes", "--gateway-pin", "pin"}, 2, invalid},
-		{[]string{"host", "--yes", "--relay", "http://relay.example"}, 2, "syt: INVALID_CONFIG: invalid configuration\n"},
+		{[]string{"host", "--yes", "--relay", "http://relay.example"}, 2, "share-your-terminal: INVALID_CONFIG: invalid configuration\n"},
 	} {
 		var out, errout bytes.Buffer
 		if code := runContext(context.Background(), tc.args, &out, &errout); code != tc.code || out.Len() != 0 || errout.String() != tc.stderr {
@@ -83,7 +83,7 @@ func TestP09HostHelpDescribesFlow(t *testing.T) {
 	if code := run([]string{"host", "--help"}, &out, &errout); code != 0 || errout.Len() != 0 || out.String() != hostUsage {
 		t.Fatalf("help %d %q", code, errout.String())
 	}
-	for _, want := range []string{"ssh -J HOST[:PORT] SESSION-ID", "--show-tui[=true|false]", "stdout carries only that line", "starts on No"} {
+	for _, want := range []string{"ssh -J HOST[:PORT] SESSION-ID", "--show-tui[=true|false]", "stdout carries only that line", "starts on Yes"} {
 		if !strings.Contains(hostUsage, want) {
 			t.Errorf("help lacks %q", want)
 		}

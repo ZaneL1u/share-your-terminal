@@ -573,9 +573,9 @@ func p08SoakRuntime(t *testing.T, duration time.Duration, smoke bool) {
 		t.Fatal("native ARM64 Docker daemon absent")
 	}
 	version := strings.TrimSpace(string(f.must(nil, "version", "--format", "{{.Server.Version}}/{{.Server.Os}}/{{.Server.Arch}}")))
-	archive := filepath.Join(in.CandidateDirectory, "syt-server-linux-arm64.oci.tar")
+	archive := filepath.Join(in.CandidateDirectory, "share-your-terminal-server-linux-arm64.oci.tar")
 	b, e := candidate.ReadFile(archive, 128<<20)
-	if e != nil || candidate.Digest(b) != r.Files["syt-server-linux-arm64.oci.tar"].SHA256 {
+	if e != nil || candidate.Digest(b) != r.Files["share-your-terminal-server-linux-arm64.oci.tar"].SHA256 {
 		t.Fatal("frozen OCI bytes changed")
 	}
 	ids := regexp.MustCompile(`(?m)^Loaded image ID: (sha256:[0-9a-f]{64})\r?$`).FindAllSubmatch(f.must(nil, "load", "-i", archive), -1)
@@ -610,7 +610,7 @@ func p08SoakRuntime(t *testing.T, duration time.Duration, smoke bool) {
 	}
 	f.document = d
 	f.install(name, assets)
-	if candidate.Digest(p08DockerBinary(t, f, name)) != r.Build.BinaryFiles["syt-server-linux-arm64"].SHA256 {
+	if candidate.Digest(p08DockerBinary(t, f, name)) != r.Build.BinaryFiles["share-your-terminal-server-linux-arm64"].SHA256 {
 		t.Fatal("loaded frozen server bytes differ")
 	}
 	attach := p08AttachServer(t, f, name, output, 0)
@@ -621,9 +621,9 @@ func p08SoakRuntime(t *testing.T, duration time.Duration, smoke bool) {
 		t.Fatal("private CA")
 	}
 	known := p08KnownHosts(t, f)
-	client := filepath.Join(in.CandidateDirectory, "syt-darwin-arm64")
+	client := filepath.Join(in.CandidateDirectory, "share-your-terminal-darwin-arm64")
 	hash, e := p08soak.HashFile(client)
-	if e != nil || hash != r.Files["syt-darwin-arm64"].SHA256 {
+	if e != nil || hash != r.Files["share-your-terminal-darwin-arm64"].SHA256 {
 		t.Fatal("frozen client bytes differ")
 	}
 	active := p08SoakStartTarget(t, f, name, client, local, capath, known, helper, "active")

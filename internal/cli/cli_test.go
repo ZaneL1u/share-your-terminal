@@ -31,7 +31,7 @@ func TestP01Parse(t *testing.T) {
 		{"host", Client, []string{"host"}, Host, false, nil},
 		{"host-help", Client, []string{"host", "--help"}, Host, true, nil},
 		{"help-host", Client, []string{"help", "host"}, Host, true, nil},
-		// `syt connect` was removed: helpers use standard OpenSSH.
+		// `share-your-terminal connect` was removed: helpers use standard OpenSSH.
 		{"connect-removed", Client, []string{"connect"}, "", false, ErrArguments},
 		{"connect-help-removed", Client, []string{"help", "connect"}, "", false, ErrArguments},
 		{"clean", Client, []string{"cache", "clean"}, CacheClean, false, nil},
@@ -124,7 +124,7 @@ func TestP01ArgumentBoundsAndSecrets(t *testing.T) {
 		if strings.Contains(err.Error()+stdout.String()+stderr.String(), secret) {
 			t.Fatal("diagnostic disclosed secret")
 		}
-		if stderr.String() != "syt: INVALID_ARGUMENTS: invalid arguments; use --help\n" {
+		if stderr.String() != "share-your-terminal: INVALID_ARGUMENTS: invalid arguments; use --help\n" {
 			t.Fatalf("stderr = %q", stderr.String())
 		}
 	}
@@ -164,7 +164,7 @@ func TestP01DispatchAndExitCodes(t *testing.T) {
 		}
 		want := ""
 		if tc.message != "" {
-			want = "syt-server: " + tc.message + "\n"
+			want = "share-your-terminal-server: " + tc.message + "\n"
 		}
 		if stderr.String() != want {
 			t.Errorf("stderr = %q", stderr.String())

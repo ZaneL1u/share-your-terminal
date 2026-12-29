@@ -1,7 +1,7 @@
 import {toast,number,icon,sparkPoints} from './shared.js';
 const commands=[
  {time:'14:38:42',command:'Get-ComputerInfo | Select-Object WindowsProductName, OsArchitecture',state:'0',duration:'238 ms',output:'WindowsProductName    OsArchitecture\n------------------    --------------\nWindows 11 Pro        64-bit'},
- {time:'14:39:06',command:'Get-Process | Sort-Object CPU -Descending | Select-Object -First 5',state:'0',duration:'84 ms',output:'Handles    CPU(s)  ProcessName\n    438      8.42  powershell\n    226      1.06  syt'},
+ {time:'14:39:06',command:'Get-Process | Sort-Object CPU -Descending | Select-Object -First 5',state:'0',duration:'84 ms',output:'Handles    CPU(s)  ProcessName\n    438      8.42  powershell\n    226      1.06  share-your-terminal'},
  {time:'14:39:31',command:'Test-NetConnection -ComputerName example.com -Port 443',state:'0',duration:'1.2 s',output:'ComputerName     : example.com\nRemotePort       : 443\nTcpTestSucceeded : True'},
  {time:'14:40:08',command:'Get-Service -Name ExampleService',state:'1',duration:'46 ms',output:'Get-Service: Cannot find any service with service name ExampleService.'},
  {time:'14:40:26',command:'Get-ChildItem -LiteralPath .\\logs -File | Select-Object Name, Length',state:'0',duration:'32 ms',output:'Name          Length\n----          ------\nstartup.log   48128\nnetwork.log   16640'},

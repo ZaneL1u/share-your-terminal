@@ -428,8 +428,8 @@ def main():
         (local_stage / 'candidate').mkdir(mode=0o700)
         selected = ['candidate.json', 'windows-amd64.bootstrap.ps1',
                     'windows-amd64.launcher.txt', 'windows-amd64.manifest',
-                    'windows-amd64.manifest.sig', 'syt-windows-amd64.zip',
-                    'syt-windows-amd64.exe', 'sbom.json', 'provenance.json']
+                    'windows-amd64.manifest.sig', 'share-your-terminal-windows-amd64.zip',
+                    'share-your-terminal-windows-amd64.exe', 'sbom.json', 'provenance.json']
         for name in selected:
             source = Path(cfg['candidate_directory']) / name
             destination_file = local_stage / 'candidate' / name

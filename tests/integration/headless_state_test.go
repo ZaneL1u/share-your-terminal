@@ -9,8 +9,8 @@ func headlessStateOnly(stderr string) bool {
 	if stderr == "" {
 		return true
 	}
-	const sharing = "syt: SHARING: this terminal accepts remote control until stopped; press Ctrl-C or end this process to stop"
-	const connected = "syt: CONNECTED: a controller is connected to this terminal"
+	const sharing = "share-your-terminal: SHARING: this terminal accepts remote control until stopped; press Ctrl-C or end this process to stop"
+	const connected = "share-your-terminal: CONNECTED: a controller is connected to this terminal"
 	if !strings.HasSuffix(stderr, "\n") {
 		return false
 	}

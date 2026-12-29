@@ -111,7 +111,7 @@ func TestP02CompiledShutdown(t *testing.T) {
 	var denialOut, denialErr bytes.Buffer
 	denial.Stdout = &denialOut
 	denial.Stderr = &denialErr
-	if e := denial.Run(); e == nil || denial.ProcessState.ExitCode() != 3 || denialOut.Len() != 0 || denialErr.String() != "syt: no interactive terminal for consent, so access was refused; to consent at launch, rerun with --yes\nsyt: CONSENT_REQUIRED: local authorization was not granted\n" {
+	if e := denial.Run(); e == nil || denial.ProcessState.ExitCode() != 3 || denialOut.Len() != 0 || denialErr.String() != "share-your-terminal: no interactive terminal for consent, so access was refused; to consent at launch, rerun with --yes\nshare-your-terminal: CONSENT_REQUIRED: local authorization was not granted\n" {
 		t.Fatalf("non-TTY denial did not fail closed: %q", denialErr.String())
 	}
 
