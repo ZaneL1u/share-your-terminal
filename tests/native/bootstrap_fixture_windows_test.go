@@ -581,8 +581,8 @@ func p05HeadlessVersionDiagnostic(t *testing.T) bool {
 			initialized := err == nil && string(marked) == "1"
 			b, m, s, a := f.bootstrapRequests.Load() > beforeB, f.manifestRequests.Load() > beforeM, f.signatureRequests.Load() > beforeS, f.downloads.Load() > beforeA
 			code := p05Exit(result)
-			t.Logf("P05_HEADLESS_VERSION exit_zero=%t stdout_nonempty=%t stdout_exact=%t stderr_empty=%t initialized_absent=%t bootstrap_requested=%t manifest_requested=%t signature_requested=%t asset_requested=%t bounded_cancel=%t owned_subtree_joined=true", code == 0, out.Len() > 0, out.String() == "syt dev\n", errout.Len() == 0, initialized, b, m, s, a, ctx.Err() != nil)
-			if code != 0 || out.String() != "syt dev\n" || errout.Len() != 0 || !initialized || !b || !m || !s || !a || ctx.Err() != nil {
+			t.Logf("P05_HEADLESS_VERSION exit_zero=%t stdout_nonempty=%t stdout_exact=%t stderr_empty=%t initialized_absent=%t bootstrap_requested=%t manifest_requested=%t signature_requested=%t asset_requested=%t bounded_cancel=%t owned_subtree_joined=true", code == 0, out.Len() > 0, out.String() == "share-your-terminal dev\n", errout.Len() == 0, initialized, b, m, s, a, ctx.Err() != nil)
+			if code != 0 || out.String() != "share-your-terminal dev\n" || errout.Len() != 0 || !initialized || !b || !m || !s || !a || ctx.Err() != nil {
 				t.Fatal("signed headless version control failed")
 			}
 		})

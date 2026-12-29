@@ -482,7 +482,7 @@ func ParseP05NoTTYOutput(pkg, name, output string) *P05NoTTY {
 // normalizes output, changes an assertion, establishes progress origin or passes
 // a gate. Raw bytes remain in memory and are never returned in diagnostics.
 func ClassifyP05NoTTYStderr(raw []byte) string {
-	const refusal = "syt: CONSENT_REQUIRED: local authorization was not granted\n"
+	const refusal = "share-your-terminal: CONSENT_REQUIRED: local authorization was not granted\n"
 	if len(raw) > 1<<20 {
 		return "arbitrary-extra"
 	}

@@ -4,7 +4,7 @@
 
 ## 运行形态与依赖
 
-两种发布二进制：`syt`（host、cache）与 `syt-server`（serve、health、admin、helper、launch）。协助方只用标准 OpenSSH，P09 删除了 `syt connect`。
+两种发布二进制：`share-your-terminal`（host、cache）与 `share-your-terminal-server`（serve、health、admin、helper、launch）。协助方只用标准 OpenSSH，P09 删除了 `share-your-terminal connect`。
 Go 版本由 go.mod 和 CI 精确 patch 共同约束；产品无 Node/Bun/Vue。后台 HTML/CSS/少量原生 JS 由 Go embed 提供，不使用 CDN 字体、前端运行时或远端脚本。
 
 SSH 复用 `golang.org/x/crypto/ssh`，密码哈希使用 x/crypto/argon2，SFTP 选维护中的 Go 库；WebSocket 选有 context/限额支持的 Go 实现；PTY 使用 Unix PTY/Windows ConPTY 独立适配；TUI 选 Bubble Tea/Lip Gloss 的最小组件集。阶段研究须验证六平台支持并锁定具体版本/go.sum，不在规划中捏造已实测的版本组合。

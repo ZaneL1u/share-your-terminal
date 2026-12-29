@@ -42,7 +42,7 @@ This check is not protection against every malicious same-account source mutatio
 OS disk/remote-filesystem stalls and complete filesystem auditing are not promised.
 
 The standard OpenSSH modern SCP fixture uses a locally constructed trusted,
-source-bound profile, and `-X buffer=65536`. It compiles and starts public `syt host`
+source-bound profile, and `-X buffer=65536`. It compiles and starts public `share-your-terminal host`
 with a synthetic invitation/TLS trust, then uploads/downloads actual bytes. Legacy
 SCP and arbitrary third-party client protections are not asserted. Windows/macOS
 native final acceptance, downloader confinement and public exec/PTY store wiring

@@ -340,7 +340,7 @@ func Load(ctx context.Context, path, root, wave string) (Receipt, error) {
 		}
 		a := receipt.Acceptances[machine]
 		platform := p.Observation.OS + "-" + p.Observation.Arch
-		binary := "syt-" + platform
+		binary := "share-your-terminal-" + platform
 		ext := ".sh"
 		if p.Observation.OS == "windows" {
 			binary += ".exe"
@@ -433,7 +433,7 @@ func LoadHost(dir string, r Receipt, machine string) (HostProof, error) {
 	if !reflect.DeepEqual(expected, p.Observation.Cases) {
 		return p, ErrInvalid
 	}
-	binaryName := "syt-" + osName + "-" + arch
+	binaryName := "share-your-terminal-" + osName + "-" + arch
 	if osName == "windows" {
 		binaryName += ".exe"
 	}
@@ -530,7 +530,7 @@ func HostCommand() []string {
 func ValidateFrozen(p HostProof, r candidate.Record, recordHash string) error {
 	osName, arch := p.Observation.OS, p.Observation.Arch
 	platform := osName + "-" + arch
-	ext, binary := ".sh", "syt-"+platform
+	ext, binary := ".sh", "share-your-terminal-"+platform
 	if osName == "windows" {
 		ext = ".ps1"
 		binary += ".exe"
@@ -548,12 +548,12 @@ func ValidateFrozen(p HostProof, r candidate.Record, recordHash string) error {
 	for _, a := range r.Candidate.Artifacts {
 		if a.OS == osName && a.Arch == arch {
 			expected[binary] = a.BinarySHA256
-			expected["syt-"+platform+".zip"] = a.SHA256
+			expected["share-your-terminal-"+platform+".zip"] = a.SHA256
 			expected[platform+".bootstrap"+ext] = a.BootstrapSHA256
 			expected[platform+".manifest.sig"] = a.ManifestSignatureSHA256
 		}
 	}
-	required := []string{"candidate.json", binary, "syt-" + platform + ".zip", platform + ".bootstrap" + ext, platform + ".launcher.txt", platform + ".manifest", platform + ".manifest.sig", "sbom.json", "provenance.json"}
+	required := []string{"candidate.json", binary, "share-your-terminal-" + platform + ".zip", platform + ".bootstrap" + ext, platform + ".launcher.txt", platform + ".manifest", platform + ".manifest.sig", "sbom.json", "provenance.json"}
 	if osName == "windows" && len(p.FrozenBefore) != len(required) {
 		return ErrInvalid
 	}

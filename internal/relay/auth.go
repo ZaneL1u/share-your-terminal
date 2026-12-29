@@ -202,6 +202,10 @@ func (p *Attempt) Challenge() protocol.Challenge { return p.challenge }
 
 // Authenticate proves possession before atomically admitting the route owner.
 func (p *Attempt) Authenticate(payload []byte) (protocol.Accept, *Ownership, error) {
+	return p.authenticate(payload, false)
+}
+
+func (p *Attempt) authenticate(payload []byte, fullName bool) (protocol.Accept, *Ownership, error) {
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	if p.used {
@@ -318,7 +322,7 @@ func (p *Attempt) Authenticate(payload []byte) (protocol.Accept, *Ownership, err
 	if r != nil {
 		certified = r.sessionID
 	}
-	certificate, e := a.infrastructure.hostCertificate(certified, tuple.HostPublic)
+	certificate, e := a.infrastructure.hostCertificate(certified, tuple.HostPublic, fullName)
 	if e != nil {
 		return protocol.Accept{}, nil, ErrAuthorization
 	}
@@ -425,7 +429,7 @@ func (a *Authority) newSessionID() (string, error) {
 // its online route and generation. Unknown, offline and malformed names are
 // indistinguishable to the caller. The result never leaves the process.
 func (a *Authority) sessionRoute(name string) (route [32]byte, generation uint64, ok bool) {
-	id, valid := protocol.NormalizeSessionID(name)
+	id, valid := protocol.ResolveHelperName(name)
 	if !valid {
 		return route, 0, false
 	}

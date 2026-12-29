@@ -18,7 +18,7 @@ import (
 func TestFrozenClosure(t *testing.T) {
 	hash := candidate.Digest([]byte("synthetic"))
 	a := model.P08Artifact{OS: "windows", Arch: "amd64", BinarySHA256: hash, SHA256: hash, BootstrapSHA256: hash, ManifestSignatureSHA256: hash}
-	names := []string{"candidate.json", "syt-windows-amd64.exe", "syt-windows-amd64.zip", "windows-amd64.bootstrap.ps1", "windows-amd64.launcher.txt", "windows-amd64.manifest", "windows-amd64.manifest.sig", "sbom.json", "provenance.json"}
+	names := []string{"candidate.json", "share-your-terminal-windows-amd64.exe", "share-your-terminal-windows-amd64.zip", "windows-amd64.bootstrap.ps1", "windows-amd64.launcher.txt", "windows-amd64.manifest", "windows-amd64.manifest.sig", "sbom.json", "provenance.json"}
 	r := candidate.Record{Candidate: model.P08Candidate{Artifacts: []model.P08Artifact{a}}, Files: map[string]candidate.FileMeasurement{}}
 	p := HostProof{Observation: model.P08NativeObservation{OS: "windows", Arch: "amd64"}, FrozenBefore: map[string]string{}, FrozenAfter: map[string]string{}, ModesBefore: map[string]uint32{}, ModesAfter: map[string]uint32{}}
 	for _, name := range names {

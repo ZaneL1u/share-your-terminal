@@ -14,7 +14,7 @@ import (
 	"github.com/ZaneL1u/share-your-terminal/internal/release"
 )
 
-const launchUsage = "Usage: syt-server launch --config FILE --output FILE --publisher ID --publisher-key FILE --publisher-mode production|closed-test-candidate --script FILE --script-sha256 HEX --version VERSION --os OS --arch ARCH --asset NAME --script-url URL --release-url URL --relay ORIGIN [--invitation-file FILE]\n\nWrite a target-local one-line launcher to a new private file. Run it on the target machine; nothing is served over HTTP. This is the stricter option: the launcher pins the reviewed bootstrap script digest, so the publisher key and script digest must come from an independent trusted channel. The platform's own GET /win and GET /mac scripts are simpler but trust the platform that serves them.\n"
+const launchUsage = "Usage: share-your-terminal-server launch --config FILE --output FILE --publisher ID --publisher-key FILE --publisher-mode production|closed-test-candidate --script FILE --script-sha256 HEX --version VERSION --os OS --arch ARCH --asset NAME --script-url URL --release-url URL --relay ORIGIN [--invitation-file FILE]\n\nWrite a target-local one-line launcher to a new private file. Run it on the target machine; nothing is served over HTTP. This is the stricter option: the launcher pins the reviewed bootstrap script digest, so the publisher key and script digest must come from an independent trusted channel. The platform's own GET /win and GET /mac scripts are simpler but trust the platform that serves them.\n"
 
 // localLaunch is deliberate target-local release tooling, never an HTTP route.
 // It emits only to an explicitly named private local file. The independently

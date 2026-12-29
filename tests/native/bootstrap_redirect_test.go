@@ -148,7 +148,7 @@ func p05RedirectHelper(t *testing.T) bool {
 			if code != 0 || len(out.bytes()) != 0 || len(errout.bytes()) != 0 {
 				t.Fatal("redirected shipped Yes exact result failed")
 			}
-		} else if code != 3 || len(out.bytes()) != 0 || string(errout.bytes()) != "syt: CONSENT_REQUIRED: local authorization was not granted\n" {
+		} else if code != 3 || len(out.bytes()) != 0 || string(errout.bytes()) != "share-your-terminal: CONSENT_REQUIRED: local authorization was not granted\n" {
 			t.Fatal("redirected shipped No exact result failed")
 		}
 	} else if code != 19 || string(out.bytes()) != "REDIRECT-OUT" || string(errout.bytes()) != "REDIRECT-ERR" {

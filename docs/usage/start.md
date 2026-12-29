@@ -14,13 +14,15 @@ irm https://<域名>/win | iex
 curl -fsSL https://<域名>/mac | sh
 ```
 
+Windows 上，`irm` 要先取回整个 `/win` 脚本。这一步如果网络慢，窗口可能暂时没有提示。脚本开始运行后，交互终端会显示启动阶段。首次下载时，进度条按已收到的字节显示百分比和下载量，随后还要校验程序。看到 `Using verified cache` 表示已复用[本机缓存](cache.md)，本次只需获取启动脚本、发行清单和签名。等待期间请勿反复按回车，以免在授权提示出现时误选 YES。
+
 1. 屏幕显示“安全提示”和“是否允许远程协助？”，初始选中 YES，回车即同意；用左右方向键切到 NO 再回车，或按 Esc、q、Ctrl-C 都是拒绝，见[本机授权](consent.md)。
 2. 屏幕顶栏出现一行 `ssh -J <域名>:<端口> <会话编号>`，把这一行发给协助方（网关端口为 22 时没有 `:<端口>`）。它不含秘密，只有平台登记过的协助方密钥能用它连接。
 3. 深色界面实时显示连接、执行的命令和传输的文件，见[本机活动终端](tui.md)。按 Ctrl-C 停止，授权立即失效。
 
 脚本由平台按 `launch.release_directory` 中已验证的发行生成，固定平台地址、publisher 公钥与确切版本，下载后先校验 manifest 签名和资产大小、SHA-256，再运行程序。平台没有有效发行目录时 `/win`、`/mac` 返回 503。平台开启“注册需要邀请”时，程序会在本机终端隐藏输入邀请；默认不需要。
 
-**信任说明**：`irm | iex` 和 `curl | sh` 直接运行平台返回的脚本，脚本本身没有独立校验，完整性依赖平台的 TLS。这是在“平台是信任根”（用户决定第 7 条）的前提下接受的，见[安全边界](../security/model.md)。需要更严格的方式时，部署者可以用 `syt-server launch` 生成固定脚本摘要的本地启动文件，publisher 公钥和脚本摘要由独立可信渠道提供；下面几节描述这条更严格的方式，平台脚本复用其中 manifest 与资产的校验部分。
+**信任说明**：`irm | iex` 和 `curl | sh` 直接运行平台返回的脚本，脚本本身没有独立校验，完整性依赖平台的 TLS。这是在“平台是信任根”（用户决定第 7 条）的前提下接受的，见[安全边界](../security/model.md)。需要更严格的方式时，部署者可以用 `share-your-terminal-server launch` 生成固定脚本摘要的本地启动文件，publisher 公钥和脚本摘要由独立可信渠道提供；下面几节描述这条更严格的方式，平台脚本复用其中 manifest 与资产的校验部分。
 
 ## 固定摘要的启动文件
 
@@ -49,7 +51,7 @@ share-your-terminal: install them, then run the same command again: sudo apt-get
 
 退出码为 1。按提示安装后重新运行同一行命令即可。识别不出发行版时只提示用系统包管理器安装。
 
-归档发行还需要系统 gzip、tar 或 unzip。tar.gz 先解压到受限文件，总解压大小不得超过签名中的最终程序大小加 64 KiB 元数据余量；完整检查 gzip 的 CRC、截断和退出状态后才调用 tar。列表和提取进程也必须成功。只接受一个普通文件 `syt`；Windows zip 对应 `syt.exe`。多余条目、链接、错误 CRC 或超预算解压均拒绝。
+归档发行还需要系统 gzip、tar 或 unzip。tar.gz 先解压到受限文件，总解压大小不得超过签名中的最终程序大小加 64 KiB 元数据余量；完整检查 gzip 的 CRC、截断和退出状态后才调用 tar。列表和提取进程也必须成功。只接受一个普通文件 `share-your-terminal`；Windows zip 对应 `share-your-terminal.exe`。多余条目、链接、错误 CRC 或超预算解压均拒绝。
 
 Windows 需要 PowerShell 5.1 或 7 和系统 .NET RSA、ACL 接口。目录在创建时设置当前用户 owner 和受保护 DACL，5.1 使用 Framework API，7 使用 FileSystemAclExtensions。新锁、下载文件、提取文件和公共元数据同样在创建时指定当前 SID 和私有 DACL，避免提升令牌的默认 owner 变成 Administrators。ConstrainedLanguage 或企业执行策略阻止运行时立即停止，不绕过策略、提权、创建账号、修改全局 PATH 或安装服务。
 

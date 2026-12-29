@@ -110,7 +110,8 @@ func build(output string) error {
 	for _, target := range []string{"darwin/amd64", "darwin/arm64", "linux/amd64", "linux/arm64", "windows/amd64", "windows/arm64"} {
 		osName, arch, _ := strings.Cut(target, "/")
 		targetEnv := environment(map[string]string{"GOTOOLCHAIN": toolchain.Name(), "CGO_ENABLED": "0", "GOFLAGS": "", "GOEXPERIMENT": "", "GOAMD64": "v1", "GOARM64": "v8.0", "GOOS": osName, "GOARCH": arch})
-		for _, binary := range []string{"syt", "syt-server"} {
+		for _, suffix := range []string{"", "-server"} {
+			binary := "share-your-terminal" + suffix
 			name := binary
 			if osName == "windows" {
 				name += ".exe"
@@ -119,7 +120,7 @@ func build(output string) error {
 			if err := os.MkdirAll(filepath.Dir(path), 0700); err != nil {
 				return err
 			}
-			if _, err := command(targetEnv, "build", "-trimpath", "-buildvcs=false", "-ldflags=-s -w -buildid=", "-o", path, "./cmd/"+binary); err != nil {
+			if _, err := command(targetEnv, "build", "-trimpath", "-buildvcs=false", "-ldflags=-s -w -buildid=", "-o", path, "./cmd/syt"+suffix); err != nil {
 				return err
 			}
 			data, err := os.ReadFile(path)

@@ -20,7 +20,7 @@ type FutureLaunch struct {
 
 // NewFutureLaunch accepts only enumerated visible local launch settings. The
 // retired launch.registration marker carries no policy and is ignored:
-// registration policy is registration.require_invitation, which syt host
+// registration policy is registration.require_invitation, which share-your-terminal host
 // learns from the platform and, when on, answers with a local prompt.
 func NewFutureLaunch(l config.Launch) (FutureLaunch, error) {
 	if (l.Consent != "prompt" && l.Consent != "skip") || (l.Language != "auto" && l.Language != "zh-CN" && l.Language != "en") || (l.ReleaseChannel != "stable" && l.ReleaseChannel != "candidate") {
@@ -90,7 +90,7 @@ func (f FutureLaunch) Launcher(template []byte, source, base, cache, mode string
 		line = strings.Replace(line, "& $f @args;", fmt.Sprintf("& $f -BaseURL '%s' -Mode '%s' -Cache 'auto' -Arguments @(%s);", base, mode, strings.Join(parts, ",")), 1)
 		return line, nil
 	}
-	if !bytes.HasPrefix(template, []byte("#!/bin/sh\n")) || !bytes.Contains(template, []byte(`exec("$version/syt",@args)`)) {
+	if !bytes.HasPrefix(template, []byte("#!/bin/sh\n")) || !bytes.Contains(script, []byte(`exec("$version/`+ClientName(w.Asset)+`",@args)`)) {
 		return "", invalid
 	}
 	line += " --download " + quote(base) + " " + quote(mode) + " " + quote(cache)
@@ -101,15 +101,15 @@ func (f FutureLaunch) Launcher(template []byte, source, base, cache, mode string
 }
 
 // TargetLocalOptions are supplied privately on the target, outside management.
-// Relay is the platform HTTPS origin; syt host learns the SSH gateway from the
+// Relay is the platform HTTPS origin; share-your-terminal host learns the SSH gateway from the
 // platform after registration, so no gateway address or pin is passed.
 // InvitationFile is optional and names protected local input, never invitation
-// bytes in argv; without it syt host prompts locally when the platform
+// bytes in argv; without it share-your-terminal host prompts locally when the platform
 // requires an invitation.
 type TargetLocalOptions struct{ Relay, InvitationFile string }
 
-// WithTarget adds the current syt host inputs as typed local data. Every flag it
-// emits is one syt host accepts.
+// WithTarget adds the current share-your-terminal host inputs as typed local data. Every flag it
+// emits is one share-your-terminal host accepts.
 func (f FutureLaunch) WithTarget(o TargetLocalOptions) (FutureLaunch, error) {
 	if !ValidOrigin(o.Relay) || len(f.args) == 0 {
 		return FutureLaunch{}, invalid

@@ -1,4 +1,4 @@
-// Command syt-server assembles the protected registration service and local issuer.
+// Command share-your-terminal-server assembles the protected registration service and local issuer.
 package main
 
 import (
@@ -111,7 +111,7 @@ func runContext(ctx context.Context, args []string, stdout, stderr io.Writer) in
 		}
 	}
 	if errors.Is(err, errProvisioning) {
-		const message = "syt-server: PROVISIONING_REQUIRED: protected infrastructure, transport trust and local issuer must be configured\n"
+		const message = "share-your-terminal-server: PROVISIONING_REQUIRED: protected infrastructure, transport trust and local issuer must be configured\n"
 		if n, e := io.WriteString(stderr, message); e != nil || n != len(message) {
 			return 1
 		}
@@ -282,16 +282,16 @@ func issue(ctx context.Context, o cli.Options) error {
 	return nil
 }
 func serverHelp(o cli.Options, out io.Writer) error {
-	text := "Usage: syt-server <command> [options]\n\nCommands:\n  version  Print version\n  serve    TLS registration service\n  health   Platform health probe\n  launch   Target-local trusted launcher file\n  admin    Local administration (invite)\n  helper   Helper setup (known-hosts)\n\nUse syt-server help <command> for command help.\nOptions: -h, --help; --version\n"
+	text := "Usage: share-your-terminal-server <command> [options]\n\nCommands:\n  version  Print version\n  serve    TLS registration service\n  health   Platform health probe\n  launch   Target-local trusted launcher file\n  admin    Local administration (invite)\n  helper   Helper setup (known-hosts)\n\nUse share-your-terminal-server help <command> for command help.\nOptions: -h, --help; --version\n"
 	switch o.Command {
 	case cli.Version:
 		return cli.Execute(cli.Server, o, out)
 	case cli.Serve:
-		text = "Usage: syt-server serve --config FILE --issuer ENDPOINT [configuration options]\n\nRequires protected infrastructure keys and direct TLS or a configured trusted one-hop proxy. Create the configuration and its keys explicitly with admin init. Bootstrap is a separate OS-authenticated endpoint.\n\nOne-line launch: GET /mac (curl -fsSL ORIGIN/mac | sh) and GET /win (irm ORIGIN/win | iex) are served for the configured public_url once launch.release_directory holds a verified release: publisher.pem plus OS-ARCH.manifest, OS-ARCH.manifest.sig and each named asset. Piping a script from the platform trusts the platform; syt-server launch makes the stricter pinned-digest launcher.\n"
+		text = "Usage: share-your-terminal-server serve --config FILE --issuer ENDPOINT [configuration options]\n\nRequires protected infrastructure keys and direct TLS or a configured trusted one-hop proxy. Create the configuration and its keys explicitly with admin init. Bootstrap is a separate OS-authenticated endpoint.\n\nOne-line launch: GET /mac (curl -fsSL ORIGIN/mac | sh) and GET /win (irm ORIGIN/win | iex) are served for the configured public_url once launch.release_directory holds a verified release: publisher.pem plus OS-ARCH.manifest, OS-ARCH.manifest.sig and each named asset. Piping a script from the platform trusts the platform; share-your-terminal-server launch makes the stricter pinned-digest launcher.\n"
 	case cli.Health:
-		text = "Usage: syt-server health --config FILE [--tls-ca-file FILE]\n\nVerify readiness (exact ok newline HTTP body; empty CLI stdout). Direct TLS validates CA; reverse proxy probes only the loopback backend. Probe exits within five seconds.\n"
+		text = "Usage: share-your-terminal-server health --config FILE [--tls-ca-file FILE]\n\nVerify readiness (exact ok newline HTTP body; empty CLI stdout). Direct TLS validates CA; reverse proxy probes only the loopback backend. Probe exits within five seconds.\n"
 	case cli.Admin:
-		text = "Usage: syt-server admin invite --issuer ENDPOINT (--output FILE | --tty) [--config FILE]\n\nIssue once via the OS-authenticated local channel. Output files require a private directory.\nAccount actions: admin init --config FILE [--if-absent] [--public-url URL] [--http-listen ADDR] [--ssh-listen ADDR] [--ssh-advertise-host HOST] [--ssh-advertise-port PORT] [--tls-mode reverse_proxy|direct] [--trusted-proxy CIDR] [--release-directory DIR] (generates the platform infrastructure keys; --if-absent leaves an existing file untouched); admin claim --bootstrap ENDPOINT (--output FILE | --tty); admin reset --config FILE (--password-file FILE | --stdin).\nReset is deliberate local recovery; it also turns off two-step verification (TOTP), the recovery for a lost authenticator device. Stop serve before an offline reset. Same-user processes share the local trust boundary; lost claim delivery requires reset.\n"
+		text = "Usage: share-your-terminal-server admin invite --issuer ENDPOINT (--output FILE | --tty) [--config FILE]\n\nIssue once via the OS-authenticated local channel. Output files require a private directory.\nAccount actions: admin init --config FILE [--if-absent] [--public-url URL] [--http-listen ADDR] [--ssh-listen ADDR] [--ssh-advertise-host HOST] [--ssh-advertise-port PORT] [--tls-mode reverse_proxy|direct] [--trusted-proxy CIDR] [--release-directory DIR] (generates the platform infrastructure keys; --if-absent leaves an existing file untouched); admin claim --bootstrap ENDPOINT (--output FILE | --tty); admin reset --config FILE (--password-file FILE | --stdin).\nReset is deliberate local recovery; it also turns off two-step verification (TOTP), the recovery for a lost authenticator device. Stop serve before an offline reset. Same-user processes share the local trust boundary; lost claim delivery requires reset.\n"
 	}
 	if n, e := io.WriteString(out, text); e != nil || n != len(text) {
 		return cli.ErrInternal

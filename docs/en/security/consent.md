@@ -20,7 +20,7 @@ P02 route registration and recovery and P03 executor construction must consume a
 
 ## Current CLI
 
-`syt host` and `syt host --yes=false` return exit code 3 and a fixed `CONSENT_REQUIRED`. `syt host --yes` or `--yes=true` goes through the production consent/admission boundary, then returns exit code 1 and `UNSUPPORTED`, revoking and closing the prepared objects without opening the network, an executor or a persistent resident process. `--yes` belongs only to host and is not loaded from the environment or persistent configuration. The Ctrl+C process context is passed into the preparation path.
+`share-your-terminal host` and `share-your-terminal host --yes=false` return exit code 3 and a fixed `CONSENT_REQUIRED`. `share-your-terminal host --yes` or `--yes=true` goes through the production consent/admission boundary, then returns exit code 1 and `UNSUPPORTED`, revoking and closing the prepared objects without opening the network, an executor or a persistent resident process. `--yes` belongs only to host and is not loaded from the environment or persistent configuration. The Ctrl+C process context is passed into the preparation path.
 
 P01 has no interactive prompt yet, so the normal entry point always refuses. The complete zh-CN/en wording, real console input, the default No choice and the TUI/stop UX belong to P05/P06. The P01 Prompt interface is driven by tests that simulate the local choice; this automated test is not real desktop console acceptance.
 

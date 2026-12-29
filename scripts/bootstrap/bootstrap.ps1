@@ -1,5 +1,6 @@
 param([string]$Manifest, [string]$Signature, [string]$Archive, [string]$Binary,
- [string]$BaseURL, [ValidateSet('cached','ephemeral')][string]$Mode='cached', [string]$Cache='auto', [string[]]$Arguments=@())
+ [string]$BaseURL, [ValidateSet('cached','ephemeral')][string]$Mode='cached', [string]$Cache='auto', [string[]]$Arguments=@(),
+ [switch]$ShowProgress)
 $ErrorActionPreference='Stop'
 $sytStartupProgress=$ProgressPreference
 try {
@@ -65,13 +66,29 @@ function New-SytDirectory {param([string]$Path)
  if($PSVersionTable.PSEdition -eq 'Desktop'){[IO.Directory]::CreateDirectory($Path,$acl)|Out-Null}else{if(-not ('System.IO.FileSystemAclExtensions' -as [type])){throw 'release ACL primitive unavailable'};[IO.FileSystemAclExtensions]::Create((New-Object IO.DirectoryInfo($Path)),$acl)}
  Assert-SytDirectory $Path
 }
-function Get-SytDownload {param([string]$URL,[string]$Path,[int64]$Max)
+# Only /win opts in. Keep redirected streams exact and avoid PowerShell 5.1
+# serializing progress records as CLIXML under -EncodedCommand.
+$sytInteractive=$ShowProgress -and -not [Console]::IsErrorRedirected -and -not [Console]::IsOutputRedirected
+function Write-SytStatus {param([string]$Message)
+ if($sytInteractive){[Console]::Error.WriteLine('Share Your Terminal: '+$Message)}
+}
+function Write-SytBar {param([int64]$Received,[int64]$Total)
+ $percent=[int][Math]::Floor(100.0*$Received/$Total)
+ $filled=[int][Math]::Floor($percent/5)
+ $bar=('#' * $filled).PadRight(20,'-')
+ [Console]::Error.Write(("`rShare Your Terminal: Downloading [{0}] {1,3}% {2:F2} / {3:F2} MB" -f $bar,$percent,($Received/1000000),($Total/1000000)))
+}
+function Get-SytDownload {param([string]$URL,[string]$Path,[int64]$Max,[switch]$Asset)
  $u=New-Object Uri($URL)
  if($u.Scheme -cne 'https' -or $u.UserInfo -or $u.Query -or $u.Fragment){throw 'bootstrap URL rejected'}
+ # Only the asset has an exact total from the verified manifest.
+ $showBar=$Asset -and $sytInteractive
  for($attempt=1;$attempt -le 3;$attempt++){
+  if($attempt -gt 1){Write-SytStatus "Retrying download ($attempt/3)..."}
   $r=[Net.HttpWebRequest]::Create($u);$r.AllowAutoRedirect=$false;$r.Timeout=60000;$r.ReadWriteTimeout=60000
   $response=$null;$input=$null;$output=$null;$created=$false;$retry=$false;$failure=$null
   try {
+   if($showBar){Write-SytBar 0 $Max;$refresh=[Diagnostics.Stopwatch]::StartNew()}
    $response=$r.GetResponse()
    if([int]$response.StatusCode -ne 200 -or $response.ContentLength -gt $Max){throw 'bootstrap download rejected'}
    $input=$response.GetResponseStream();$output=New-SytFile $Path;$created=$true
@@ -79,9 +96,11 @@ function Get-SytDownload {param([string]$URL,[string]$Path,[int64]$Max)
    while($true){
     try{$c=$input.Read($b,0,$b.Length)}catch [IO.IOException]{$retry=$true;throw}
     if($c -eq 0){break};$n+=$c;if($n -gt $Max){throw 'bootstrap download rejected'};$output.Write($b,0,$c)
+    if($showBar -and $n -lt $Max -and $refresh.ElapsedMilliseconds -ge 100){Write-SytBar $n $Max;$refresh.Restart()}
    }
    if($n -lt 1 -or ($response.ContentLength -ge 0 -and $n -ne $response.ContentLength)){$retry=$true;throw 'bootstrap download truncated'}
    $output.Flush($true)
+   if($showBar){Write-SytBar $n $Max}
   }catch {
    $failure=$_
    $e=$_.Exception
@@ -91,7 +110,10 @@ function Get-SytDownload {param([string]$URL,[string]$Path,[int64]$Max)
     elseif($e.Status -eq [Net.WebExceptionStatus]::ProtocolError -and $e.Response -and [int]$e.Response.StatusCode -ge 500 -and [int]$e.Response.StatusCode -le 599){$retry=$true}
     if($e.Response){$e.Response.Dispose()}
    }
-  }finally{if($output){$output.Dispose()};if($input){$input.Dispose()};if($response){$response.Dispose()};$r.Abort()}
+  }finally{
+   if($output){$output.Dispose()};if($input){$input.Dispose()};if($response){$response.Dispose()};$r.Abort()
+   if($showBar){[Console]::Error.WriteLine()}
+  }
   if(-not $failure){return}
   if($created){Assert-SytFile $Path;[IO.File]::Delete($Path)}
   if(-not $retry -or $attempt -eq 3){throw 'bootstrap download rejected'}
@@ -263,8 +285,10 @@ function Open-SytLock {param([string]$Path,[bool]$Exclusive)
  Assert-SytFile $Path
  $o=New-Object SytBootstrapLocks+Overlapped
  $flags=if($Exclusive){3}else{1}
+ $waiting=$false
   while(-not [SytBootstrapLocks]::LockFileEx($f.SafeFileHandle.DangerousGetHandle(),$flags,0,1,0,[ref]$o)){
    if([Runtime.InteropServices.Marshal]::GetLastWin32Error() -ne 33){throw 'bootstrap lock failed'}
+   if(-not $waiting){Write-SytStatus 'Waiting for the cache lock...';$waiting=$true}
    Start-Sleep -Milliseconds 100
   }
  }catch{$f.Dispose();throw}
@@ -297,26 +321,33 @@ try {
  $download=Enter-SytCache
  if(-not $download){$Cache=$null;$Mode='ephemeral'}
  $Manifest=Join-Path $run 'manifest';$Signature=Join-Path $run 'signature'
+ Write-SytStatus 'Fetching release manifest...'
  Get-SytDownload ($BaseURL.TrimEnd('/')+'/manifest') $Manifest 65536
+ Write-SytStatus 'Fetching and verifying signature...'
  Get-SytDownload ($BaseURL.TrimEnd('/')+'/signature') $Signature 384
  $v=Verify-SytManifest $Manifest $Signature
  $key='@@PUBLISHER@@-@@VERSION@@-@@OS@@-@@ARCH@@-'+$v[10]
  $version=if($Cache){Join-Path $Cache $key}else{$null}
- $Binary=if($version){Join-Path $version 'syt.exe'}else{$null}
+ $Binary=if($version){Join-Path $version '@@CLIENT@@.exe'}else{$null}
  $reuse=$false
  if($Mode -eq 'cached' -and (Test-Path -LiteralPath $version)){
+  Write-SytStatus 'Checking cached client...'
   try{Assert-SytDirectory $version;Assert-SytBinary $Binary ([int64]$v[9]) $v[10];$reuse=$true}
   catch{if(-not (Remove-SytVersion $version)){$Mode='ephemeral'}}
  }
- if(-not $reuse){
+ if($reuse){
+  Write-SytStatus 'Using verified cache.'
+ }else{
+  if($Mode -eq 'ephemeral'){Write-SytStatus 'Running without a persistent cache.'}
   $Archive=Join-Path $run 'asset'
-  Get-SytDownload ($BaseURL.TrimEnd('/')+'/@@ASSET@@') $Archive ([int64]$v[7])
+  Get-SytDownload ($BaseURL.TrimEnd('/')+'/@@ASSET@@') $Archive ([int64]$v[7]) -Asset
+  Write-SytStatus 'Verifying and preparing client...'
   Assert-SytBinary $Archive ([int64]$v[7]) $v[8]
-  $Binary=Join-Path $run 'syt.exe'
+  $Binary=Join-Path $run '@@CLIENT@@.exe'
   if('@@ASSET@@' -match '\.zip$'){
    Add-Type -AssemblyName System.IO.Compression.FileSystem
    $zip=[IO.Compression.ZipFile]::OpenRead($Archive)
-   try {if($zip.Entries.Count -ne 1 -or $zip.Entries[0].FullName -cne 'syt.exe' -or $zip.Entries[0].Length -ne [int64]$v[9] -or (($zip.Entries[0].ExternalAttributes -shr 16) -band 61440) -notin @(0,32768)){throw 'bootstrap archive rejected'}
+   try {if($zip.Entries.Count -ne 1 -or $zip.Entries[0].FullName -cne '@@CLIENT@@.exe' -or $zip.Entries[0].Length -ne [int64]$v[9] -or (($zip.Entries[0].ExternalAttributes -shr 16) -band 61440) -notin @(0,32768)){throw 'bootstrap archive rejected'}
     $i=$zip.Entries[0].Open();$o=New-SytFile $Binary
     try {$b=New-Object byte[] 8192;$n=0;while(($c=$i.Read($b,0,$b.Length)) -gt 0){$n+=$c;if($n -gt [int64]$v[9]){throw 'bootstrap extraction rejected'};$o.Write($b,0,$c)};$o.Flush($true)}finally{$i.Dispose();$o.Dispose()}
    }finally{$zip.Dispose()}
@@ -324,11 +355,11 @@ try {
   Assert-SytBinary $Binary ([int64]$v[9]) $v[10]
   if($Mode -eq 'cached'){
    $stage=Join-Path $Cache ('.stage-'+[Guid]::NewGuid().ToString('N'));New-SytDirectory $stage
-   Copy-SytFile $Binary (Join-Path $stage 'syt.exe')
+   Copy-SytFile $Binary (Join-Path $stage '@@CLIENT@@.exe')
    Copy-SytFile $Manifest (Join-Path $stage 'manifest')
    Copy-SytFile $Signature (Join-Path $stage 'signature')
    Write-SytMetadata (Join-Path $stage 'owner') "syt-cache-v1`n"
-   [IO.Directory]::Move($stage,$version);$stage=$null;$Binary=Join-Path $version 'syt.exe'
+   [IO.Directory]::Move($stage,$version);$stage=$null;$Binary=Join-Path $version '@@CLIENT@@.exe'
   }
  }
  if($Mode -eq 'cached'){$lease=Open-SytLock (Join-Path $version '.active.lock') $false}else{$lease=Open-SytLock (Join-Path $run '.active.lock') $false}
@@ -352,6 +383,7 @@ try {
  # Hand native execution the caller's original progress preference. No native
  # output passes through PowerShell streams or progress suppression.
  $ProgressPreference=$sytStartupProgress
+ Write-SytStatus 'Starting client...'
  if($hasConsole){
   $start=New-Object Diagnostics.ProcessStartInfo
   $start.FileName=$Binary

@@ -82,7 +82,7 @@ func TestP07HealthCommand(t *testing.T) {
 				t.Fatal("probe failed to exit", e)
 			}
 		}
-		if exit != want || stdout.Len() != 0 || (want == 0 && stderr.Len() != 0) || (want == 1 && stderr.String() != "syt-server: INTERNAL: operation failed\n") || time.Since(started) >= 5*time.Second {
+		if exit != want || stdout.Len() != 0 || (want == 0 && stderr.Len() != 0) || (want == 1 && stderr.String() != "share-your-terminal-server: INTERNAL: operation failed\n") || time.Since(started) >= 5*time.Second {
 			t.Fatalf("exact health result exit=%d stdout=%q stderr=%q", exit, stdout.String(), stderr.String())
 		}
 	}

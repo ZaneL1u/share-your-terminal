@@ -188,7 +188,7 @@ func Prepare(ctx context.Context, c BuildConfig) (BuildRecord, error) {
 	for _, osName := range []string{"darwin", "windows", "linux"} {
 		for _, arch := range []string{"amd64", "arm64"} {
 			id := osName + "-" + arch
-			name := "syt-" + id
+			name := "share-your-terminal-" + id
 			if osName == "windows" {
 				name += ".exe"
 			}
@@ -211,7 +211,7 @@ func Prepare(ctx context.Context, c BuildConfig) (BuildRecord, error) {
 			}
 			// The isolated synthetic fixture has no CLI package to link a version into.
 			if !c.Fixture && osName == runtime.GOOS && arch == runtime.GOARCH {
-				if e = verifyVersionOutput(ctx, filepath.Join(c.Output, name), "syt", c.Version); e != nil {
+				if e = verifyVersionOutput(ctx, filepath.Join(c.Output, name), "share-your-terminal", c.Version); e != nil {
 					return r, e
 				}
 			}
@@ -222,7 +222,7 @@ func Prepare(ctx context.Context, c BuildConfig) (BuildRecord, error) {
 		}
 	}
 	for _, arch := range []string{"amd64", "arm64"} {
-		name := "syt-server-linux-" + arch
+		name := "share-your-terminal-server-linux-" + arch
 		args := []string{"build", "-mod=readonly", "-trimpath", "-buildvcs=true", versionLDFlags(c.Version), "-o", filepath.Join(c.Output, name), "./cmd/syt-server"}
 		if _, e = command(ctx, c.SourceDir, append(ToolEnvironment(), "GOOS=linux", "GOARCH="+arch), "go", args...); e != nil {
 			return r, e
@@ -442,8 +442,8 @@ func Freeze(ctx context.Context, c FreezeConfig) (Record, error) {
 	for _, osName := range []string{"darwin", "windows", "linux"} {
 		for _, arch := range []string{"amd64", "arm64"} {
 			id := osName + "-" + arch
-			binaryName := "syt-" + id
-			exeName := "syt"
+			binaryName := "share-your-terminal-" + id
+			exeName := "share-your-terminal"
 			if osName == "windows" {
 				binaryName += ".exe"
 				exeName += ".exe"
@@ -455,7 +455,7 @@ func Freeze(ctx context.Context, c FreezeConfig) (Record, error) {
 			if m := build.BinaryFiles[binaryName]; m.SHA256 != Digest(b) || m.Bytes != int64(len(b)) {
 				return record, rejected
 			}
-			ar := ArtifactRecord{ID: id, Binary: binaryName, Archive: "syt-" + id + ".zip", Manifest: id + ".manifest", Signature: id + ".manifest.sig", Bootstrap: id + ".bootstrap.sh", Launcher: id + ".launcher.txt"}
+			ar := ArtifactRecord{ID: id, Binary: binaryName, Archive: "share-your-terminal-" + id + ".zip", Manifest: id + ".manifest", Signature: id + ".manifest.sig", Bootstrap: id + ".bootstrap.sh", Launcher: id + ".launcher.txt"}
 			if osName == "windows" {
 				ar.Bootstrap = id + ".bootstrap.ps1"
 			}
@@ -560,7 +560,7 @@ func Freeze(ctx context.Context, c FreezeConfig) (Record, error) {
 		return record, rejected
 	}
 	for _, arch := range []string{"amd64", "arm64"} {
-		name := "syt-server-linux-" + arch
+		name := "share-your-terminal-server-linux-" + arch
 		b, e := ReadFile(filepath.Join(c.Directory, name), 1<<30)
 		if e != nil || Digest(b) != build.BinaryFiles[name].SHA256 {
 			return record, rejected
@@ -672,7 +672,7 @@ func VerifyRecord(ctx context.Context, dir string, r Record, production bool) er
 		if e != nil || got != want {
 			return rejected
 		}
-		trim := strings.TrimPrefix(name, "syt-")
+		trim := strings.TrimPrefix(name, "share-your-terminal-")
 		trim = strings.TrimPrefix(trim, "server-")
 		trim = strings.TrimSuffix(trim, ".exe")
 		parts := strings.Split(trim, "-")
@@ -837,7 +837,7 @@ func VerifyRecord(ctx context.Context, dir string, r Record, production bool) er
 		return rejected
 	}
 	for _, arch := range []string{"amd64", "arm64"} {
-		name := "syt-server-linux-" + arch
+		name := "share-your-terminal-server-linux-" + arch
 		server, e := ReadFile(filepath.Join(dir, name), 1<<30)
 		if e != nil {
 			return e

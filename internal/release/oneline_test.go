@@ -311,7 +311,7 @@ func TestP09OneLineScriptsPinRelease(t *testing.T) {
 		t.Fatal(e)
 	}
 	wtext := string(win)
-	for _, want := range []string{"irm https://relay.example/win | iex", "release 1.2.3-test", "publisher test-oneline (closed-test-candidate)", hex.EncodeToString(fingerprint[:]), "trusts that platform", "is not consent", "\n& {\n", "New-SytExecutionDirectory", "-EncodedCommand"} {
+	for _, want := range []string{"irm https://relay.example/win | iex", "release 1.2.3-test", "publisher test-oneline (closed-test-candidate)", hex.EncodeToString(fingerprint[:]), "trusts that platform", "is not consent", "\n& {\n", "New-SytExecutionDirectory", "-EncodedCommand", "Preparing Windows client 1.2.3-test..."} {
 		if !strings.Contains(wtext, want) {
 			t.Fatalf("/win lacks %q", want)
 		}
@@ -340,7 +340,7 @@ func TestP09OneLineScriptsPinRelease(t *testing.T) {
 			t.Fatalf("/win %s does not embed the exact pinned bootstrap", id)
 		}
 		inner := strings.ReplaceAll(m[3], "''", "'")
-		if !strings.Contains(inner, "-cne '"+m[2]+"'") || !strings.Contains(inner, "-BaseURL 'https://relay.example/releases/"+id+"' -Mode 'cached' -Cache 'auto' -Arguments @('host','--lang','auto','--show-tui=true','--relay','https://relay.example')") || !strings.Contains(inner, "$f='@@SYT_BOOTSTRAP_PATH@@'") {
+		if !strings.Contains(inner, "-cne '"+m[2]+"'") || !strings.Contains(inner, "-ShowProgress -BaseURL 'https://relay.example/releases/"+id+"' -Mode 'cached' -Cache 'auto' -Arguments @('host','--lang','auto','--show-tui=true','--relay','https://relay.example')") || !strings.Contains(inner, "$f='@@SYT_BOOTSTRAP_PATH@@'") {
 			t.Fatalf("/win %s child command %q", id, inner)
 		}
 	}
@@ -543,6 +543,100 @@ func TestP09OneLineHTTP(t *testing.T) {
 		resp.Body.Close()
 		if resp.StatusCode != http.StatusServiceUnavailable || resp.Header.Get("Cache-Control") != "no-store" {
 			t.Fatalf("unconfigured %s: %d", path, resp.StatusCode)
+		}
+	}
+}
+
+// Exercise the PowerShell download loop without a network or a Windows ACL.
+// The first interactive asset response ends early. The retry is chunked,
+// so its progress must use the signed size, even without Content-Length.
+func TestWindowsDownloadProgress(t *testing.T) {
+	source := string(bootstrapscripts.Windows())
+	start := strings.Index(source, "$sytInteractive=")
+	end := strings.Index(source, "if(-not $BaseURL)")
+	const request = "[Net.HttpWebRequest]::Create($u)"
+	if start < 0 || end <= start || strings.Count(source[start:end], request) != 1 {
+		t.Fatal("cannot isolate bootstrap download functions")
+	}
+	script := `
+$ErrorActionPreference='Stop'
+$ProgressPreference='SilentlyContinue'
+$ShowProgress=$true
+[Threading.Thread]::CurrentThread.CurrentCulture=[Globalization.CultureInfo]::InvariantCulture
+function New-SytFile($Path){return [IO.File]::Create($Path)}
+function Assert-SytFile($Path){if(-not [IO.File]::Exists($Path)){throw 'missing partial file'}}
+function New-TestRequest {
+ $r=[pscustomobject]@{AllowAutoRedirect=$false;Timeout=0;ReadWriteTimeout=0}
+ $r | Add-Member ScriptMethod Abort {}
+ $r | Add-Member ScriptMethod GetResponse {
+  $resp=[pscustomobject]@{StatusCode=200;ContentLength=-1}
+  if($attempt -eq 1 -and $Asset -and $sytInteractive){$resp.ContentLength=$Max}
+  $resp | Add-Member ScriptMethod Dispose {}
+  $resp | Add-Member ScriptMethod GetResponseStream {
+   $size=if($this.ContentLength -gt 0){1}else{$Max}
+   return [IO.MemoryStream]::new([byte[]]::new($size))
+  }
+  return $resp
+ }
+ return $r
+}
+` + strings.Replace(source[start:end], request, "New-TestRequest", 1) + `
+$url='https://release.example/asset'
+Get-SytDownload $url 'redirected' 16 -Asset
+$sytInteractive=$true
+Get-SytDownload $url 'metadata' 16
+Write-SytBar 999999 1000000
+[Console]::Error.WriteLine()
+Get-SytDownload $url 'asset' 1000000 -Asset
+if((Get-Item 'asset').Length -ne 1000000){throw 'wrong download size'}
+`
+	shells := []string{"pwsh"}
+	if runtime.GOOS == "windows" {
+		shells = append(shells, "powershell.exe")
+	}
+	for _, shell := range shells {
+		t.Run(shell, func(t *testing.T) {
+			path, err := exec.LookPath(shell)
+			if err != nil {
+				t.Skip("PowerShell unavailable")
+			}
+			cmd := exec.CommandContext(t.Context(), path, "-NoProfile", "-NonInteractive", "-Command", script)
+			cmd.Dir = t.TempDir()
+			var stdout, stderr bytes.Buffer
+			cmd.Stdout, cmd.Stderr = &stdout, &stderr
+			if err := cmd.Run(); err != nil || stdout.Len() != 0 {
+				t.Fatalf("download: %v stdout=%q stderr=%q", err, stdout.String(), stderr.String())
+			}
+			got := strings.ReplaceAll(stderr.String(), "\r\n", "\n")
+			if !strings.HasPrefix(got, "\rShare Your Terminal: Downloading [###################-]  99%") ||
+				strings.Count(got, "[--------------------]   0%") != 2 ||
+				!strings.Contains(got, "\nShare Your Terminal: Retrying download (2/3)...\n") ||
+				!strings.HasSuffix(got, "[####################] 100% 1.00 / 1.00 MB\n") {
+				t.Fatalf("unexpected progress %q", got)
+			}
+		})
+	}
+}
+
+func TestBootstrapExecutableNames(t *testing.T) {
+	f := newReleaseFixture(t, "1.2.3-test", "windows-amd64")
+	for _, platform := range []string{"windows", "linux"} {
+		template := bootstrapscripts.POSIX()
+		if platform == "windows" {
+			template = bootstrapscripts.Windows()
+		}
+		for _, name := range []string{"share-your-terminal", "syt"} {
+			script, err := RenderBootstrap(template, f.policy, Expectation{Version: "1.2.3-test", OS: platform, Arch: "amd64", Asset: name + "-" + platform + "-amd64.zip"})
+			if err != nil {
+				t.Fatal(err)
+			}
+			want := "exec(\"$version/" + name + "\",@args)"
+			if platform == "windows" {
+				want = "FullName -cne '" + name + ".exe'"
+			}
+			if !bytes.Contains(script, []byte(want)) || bytes.Contains(script, []byte("@@CLIENT@@")) {
+				t.Errorf("wrong executable name for %s %s", platform, name)
+			}
 		}
 	}
 }

@@ -10,14 +10,14 @@ import (
 	"github.com/ZaneL1u/share-your-terminal/internal/relay"
 )
 
-const helperUsage = "Usage: syt-server helper known-hosts [--config FILE]\n\n" +
+const helperUsage = "Usage: share-your-terminal-server helper known-hosts [--config FILE]\n\n" +
 	"Print the two known_hosts lines a helper adds once to ~/.ssh/known_hosts:\n" +
-	"  @cert-authority syt-* <host CA public key>   trusts every session's host certificate\n" +
+	"  @cert-authority " + relay.KnownHostsPattern + " <host CA public key>   trusts every session's host certificate\n" +
 	"  <gateway> <gateway host public key>         host when ssh_advertise_port is 22, else [host]:port\n" +
 	"Only platform public keys are printed: no session ID, target key or private key.\n" +
 	"The same lines are served publicly at GET " + relay.KnownHostsPath + ".\n"
 
-const hostCAMissing = "syt-server: PROVISIONING_REQUIRED: infrastructure.host_ca_private_key is not configured\n"
+const hostCAMissing = "share-your-terminal-server: PROVISIONING_REQUIRED: infrastructure.host_ca_private_key is not configured\n"
 
 // localHelper serves helper setup subcommands from the local configuration.
 // It reads only public halves of the infrastructure keys and changes nothing.

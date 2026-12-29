@@ -21,13 +21,13 @@ history and is superseded where it conflicts.
   [identity](identity.md) for the registration v3, ACCEPT and ticket v3 layouts.
 - The SSH gateway accepts any user name and only public keys that are currently
   registered and enabled. Every `direct-tcpip` request is checked separately:
-  the host must be an online session ID (`syt-` plus 10 lowercase base32
+  the host must be an online session ID (`share-your-terminal-` or the legacy `syt-` plus 10 lowercase base32
   characters, uppercase normalized) and the port must be 22. Unknown, offline
   and malformed IDs get the same refusal. Disabling or deleting a key closes
   that fingerprint's gateway connections at commit; the target closes its inner
   connections independently when it receives the new list.
 - Inside, the target accepts only public keys in its current list (any user
-  name) and presents its platform-signed host certificate (principal = session
+  name) and presents its platform-signed host certificate (one or both names for the same session
   ID, no expiry). Per-session gateway and login keys no longer exist.
 
 ## Framing and ownership

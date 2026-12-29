@@ -11,7 +11,8 @@
 
 - **被控端身份**：每次启动生成 Ed25519 内层主机密钥、路由恢复密钥和随机 routeID/processNonce。每会话主控登录密钥、主控网关密钥与连接包（bundle v1）已删除。协助方使用平台登记的长期公钥。
 - **注册 AUTH v3**：固定 225 bytes，依序为 action u8=1、invitation 32、tuple 128（routeID32、routePub32、processNonce32、hostPub32）、signature 64。proof transcript domain 为 `syt-route-register-v3`，依序覆盖 epoch、nonce、connectionNonce、routeID、routePub、processNonce、hostPub，每项 u32 长度前缀。不需要邀请时 invitation 字段不是已签发邀请即被忽略，不会被消费；开关打开时沿用原邀请流程。
-- **ACCEPT**：generation u64、ticket 长度 u32 + ticket、max streams u32、会话编号长度 u8（0 或 14）+ 会话编号、主机证书长度 u16 + 证书（最多 4096 bytes）。会话编号是 `syt-` 加 10 个小写 base32 字符（字母表 `0123456789abcdefghjkmnpqrstvwxyz`，约 50 位熵），平台在进程内保证唯一。主机证书为 OpenSSH host cert：principal 为会话编号，`ValidAfter=0`、`ValidBefore` 无限，不引入会话时限；平台没有签发密钥时证书为空。
+- **ACCEPT**：generation u64、ticket 长度 u32 + ticket、max streams u32、会话编号长度 u8（0 或 14）+ 会话编号、主机证书长度 u16 + 证书（最多 4096 bytes）。会话编号是 `syt-` 加 10 个小写 base32 字符（字母表 `0123456789abcdefghjkmnpqrstvwxyz`，约 50 位熵），平台在进程内保证唯一。主机证书为 OpenSSH host cert：第一个 principal 为会话编号，`ValidAfter=0`、`ValidBefore` 无限，不引入会话时限；平台没有签发密钥时证书为空。
+- **SSH 名称兼容**：新被控端在 WSS 握手中声明 `Share-Your-Terminal-Helper-Name: 1`。平台只为支持该能力的被控端追加第二个 principal，即 `share-your-terminal-` 加同一编号的 10 个字符。被控端只接受原单名称或这对精确匹配的名称，收到双名称证书后才展示全称命令。网关将两种写法映射到同一在线路由，内部票据和恢复签名不变。旧版主机规则需更新一次才能验证新名称。
 - **恢复票据 v3**：固定 240 bytes，依序为 version u16=3、deploymentID 16、tuple 128、会话编号 14、signingKeyID 16、signature 64；签名 domain 为 `syt-route-ticket-v3`。票据同时绑定会话编号与主机公钥，所以网络恢复或平台重启后同一进程沿用原会话编号，并为同一主机公钥重新签发证书。recover transcript 仍为 `syt-route-recover-v1`。v1/v2 票据被拒绝。
 - **HELPERKEYS（帧类型 15）**：平台在 ACCEPT 之后经已认证的 WSS 控制通道发送，之后每次协助方密钥变更再发送。负载为 flags u8、revision u64、count u16，每把密钥是公钥 SSH wire 编码的 SHA-256 摘要（即 OpenSSH `SHA256:` 指纹），flags bit 0 置位时再带名称长度 u8 + 名称。最多 256 把、名称最多 128 bytes，整个负载最多 41,227 bytes，放得进一帧 64 KiB 消息。revision 必须递增；保留 flag 位、重复或零摘要、截断与尾随字节均拒绝。展示名单开关关闭时只发指纹。
 - **上线顺序**：被控端收到第一份名单之前不报告上线，名单为空时不接受任何协助方。收到新名单后关闭用已移除公钥认证的内层连接；平台同时关闭该指纹的网关连接，两侧独立执行。
@@ -48,14 +49,14 @@ Ticket wire 固定 226 bytes，顺序为 version u16=1、deploymentID16、routeI
 
 P01 `config.Service` 仍是配置事务的唯一 writer。本片不增加 first-boot 或账户 writer。部署者必须先准备已有受保护配置，其中 `server.routing_ticket_signing_key` 和 `server.gateway_host_private_key` 是不同的规范 base64 Ed25519 64-byte 私钥，`tls.mode="direct"`，证书和私钥 PEM 文件位于私有目录。读取失败、缺钥匙、错误钥匙、无 TLS 或 reverse_proxy 模式明确拒绝，不静默生成/旋转。P07 负责安全 first-boot、admin 账户和受信任反向代理接线。
 
-下列仅为本地开发命令形态（已按 P09 更新 host 参数），FILE/ENDPOINT 是公开配置或本机路径占位，不是可用连接凭据。Unix ENDPOINT 是短路径的私有目录 socket；Windows 是 `\\.\pipe\syt-...`。
+下列仅为本地开发命令形态（已按 P09 更新 host 参数），FILE/ENDPOINT 是公开配置或本机路径占位，不是可用连接凭据。Unix ENDPOINT 是短路径的私有目录 socket；Windows 是 `\\.\pipe\share-your-terminal-...`。
 
 ```text
-syt-server serve --config FILE --issuer ENDPOINT
-syt-server admin invite --config FILE --issuer ENDPOINT --output PRIVATE_FILE
-syt-server admin invite --config FILE --issuer ENDPOINT --tty
-syt-server health --config FILE [--tls-ca-file PRIVATE_CA_FILE]
-syt host --relay HTTPS_ORIGIN [--invitation-file PRIVATE_FILE] [--tls-ca-file PRIVATE_CA_FILE] [--yes]
+share-your-terminal-server serve --config FILE --issuer ENDPOINT
+share-your-terminal-server admin invite --config FILE --issuer ENDPOINT --output PRIVATE_FILE
+share-your-terminal-server admin invite --config FILE --issuer ENDPOINT --tty
+share-your-terminal-server health --config FILE [--tls-ca-file PRIVATE_CA_FILE]
+share-your-terminal host --relay HTTPS_ORIGIN [--invitation-file PRIVATE_FILE] [--tls-ca-file PRIVATE_CA_FILE] [--yes]
 ```
 
 邀请只经本机 OS 鉴权 channel 一次返回调用者；server stdout/stderr 不打印。Unix socket 在 0700 目录内为 0600，双方检查内核 peer UID。Windows named pipe 使用 protected 当前用户 DACL、first-instance exclusivity、拒绝远程客户端，双方核对 peer process token user。不能把此 channel 挂成公开 HTTP 服务。输出必须显式二选一可信 tty 或独占受保护文件；没有 secret flag、URL 或管理 API。

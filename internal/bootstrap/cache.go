@@ -282,9 +282,9 @@ func Acquire(ctx context.Context, root, mode string, raw, sig []byte, policy rel
 		}
 	}
 	dir := filepath.Join(root, name)
-	binaryName := "syt"
+	binaryName := release.ClientName(m.Asset)
 	if m.OS == "windows" {
-		binaryName = "syt.exe"
+		binaryName += ".exe"
 	}
 	path := filepath.Join(dir, binaryName)
 	if _, e = os.Lstat(dir); os.IsNotExist(e) {

@@ -57,10 +57,10 @@ $exists || go run ./scripts/release candidate verify --directory "$dir" --produc
 stage=$(mktemp -d)
 trap 'rm -rf "$stage"' EXIT HUP INT TERM
 for target in darwin-amd64 darwin-arm64 linux-amd64 linux-arm64 windows-amd64 windows-arm64; do
-	cp "$dir/syt-$target.zip" "$dir/$target.manifest" "$dir/$target.manifest.sig" "$stage/"
+	cp "$dir/share-your-terminal-$target.zip" "$dir/$target.manifest" "$dir/$target.manifest.sig" "$stage/"
 done
 for arch in amd64 arm64; do
-	cp "$dir/syt-server-linux-$arch" "$dir/syt-server-linux-$arch.oci.tar" "$stage/"
+	cp "$dir/share-your-terminal-server-linux-$arch" "$dir/share-your-terminal-server-linux-$arch.oci.tar" "$stage/"
 done
 cp "$dir/sbom.json" "$dir/provenance.json" "$dir/licenses.json" "$stage/"
 jq -r '.public_key_pem' "$dir/candidate.json" >"$stage/publisher.pem"
@@ -84,7 +84,7 @@ Every client archive has a manifest signed by the publisher key in \`publisher.p
 shasum -a 256 -c SHA256SUMS
 \`\`\`
 
-Server image: \`$image:$version\` (linux/amd64, linux/arm64), or load \`syt-server-linux-<arch>.oci.tar\` with \`docker load\`. Self-hosting with Docker: [deploy/docker](https://github.com/$repo/tree/$tag/deploy/docker) when the tag has it, otherwise the [deployment guide](https://zanel1u.github.io/share-your-terminal/en/guide/deployment).
+Server image: \`$image:$version\` (linux/amd64, linux/arm64), or load \`share-your-terminal-server-linux-<arch>.oci.tar\` with \`docker load\`. Self-hosting with Docker: [deploy/docker](https://github.com/$repo/tree/$tag/deploy/docker) when the tag has it, otherwise the [deployment guide](https://zanel1u.github.io/share-your-terminal/en/guide/deployment).
 EOF
 
 if $exists; then
@@ -103,14 +103,14 @@ else
 	$latest || flags="--latest=false"
 	# shellcheck disable=SC2086
 	gh release create "$tag" -R "$repo" --verify-tag --title "$tag" --notes-file "$notes" $flags \
-		"$stage"/syt-* "$stage"/*.manifest "$stage"/*.manifest.sig "$stage"/publisher.pem "$stage"/sbom.json "$stage"/provenance.json "$stage"/licenses.json "$stage"/SHA256SUMS
+		"$stage"/share-your-terminal-* "$stage"/*.manifest "$stage"/*.manifest.sig "$stage"/publisher.pem "$stage"/sbom.json "$stage"/provenance.json "$stage"/licenses.json "$stage"/SHA256SUMS
 fi
 
 if $push_image; then
 	gh auth token | docker login ghcr.io -u "$(gh api user --jq .login)" --password-stdin >/dev/null
 	refs=""
 	for arch in amd64 arm64; do
-		id=$(docker load -q -i "$dir/syt-server-linux-$arch.oci.tar" | sed -n 's/^Loaded image ID: //p')
+		id=$(docker load -q -i "$dir/share-your-terminal-server-linux-$arch.oci.tar" | sed -n 's/^Loaded image ID: //p')
 		[ -n "$id" ] || { echo "docker load returned no image ID for $arch" >&2; exit 1; }
 		docker tag "$id" "$image:$version-$arch"
 		docker push -q "$image:$version-$arch" >/dev/null

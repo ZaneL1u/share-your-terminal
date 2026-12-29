@@ -24,7 +24,7 @@ var (
 	ErrCleanup = errors.New("bootstrap cleanup incomplete")
 )
 
-// Extract accepts exactly one ordinary executable named syt (syt.exe on Windows).
+// Extract accepts exactly one ordinary executable with the expected release name.
 // It never creates archive-specified paths or follows links. Both archive and
 // extracted bytes are authenticated independently before publication.
 func Extract(asset *os.File, m release.Manifest, out *os.File) error {
@@ -37,9 +37,9 @@ func Extract(asset *os.File, m release.Manifest, out *os.File) error {
 	if _, e := asset.Seek(0, 0); e != nil {
 		return ErrTrust
 	}
-	name := "syt"
+	name := release.ClientName(m.Asset)
 	if m.OS == "windows" {
-		name = "syt.exe"
+		name += ".exe"
 	}
 	var input io.Reader = asset
 	switch {

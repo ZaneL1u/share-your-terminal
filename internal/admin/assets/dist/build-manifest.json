@@ -3,7 +3,7 @@
   "source": {
     "algorithm": "sha256",
     "rule": "package.json, package-lock.json and every regular file under web/admin/ except names starting with '.' and node_modules directories; digest = sha256 of sorted lines '<sha256>  <path>\\n'",
-    "digest": "ffe50359b69d8022a29c6406b71fdec97ffcb4ddbe1de15d07e4ce1aa125ab31",
+    "digest": "dd483551b0d2e99a20b7ae08abcdd9c790961abe9293c4cee6072435cc1e765f",
     "files": [
       {
         "path": "package-lock.json",
@@ -143,7 +143,7 @@
       },
       {
         "path": "web/admin/src/views/login.tsx",
-        "sha256": "4b7467d75f09b54d2fb8299f8595041bea6943aa2037fa6479c7c1240df70a02"
+        "sha256": "dcf2230470ab4a039ba58d3a9287011802c235ea799beed64ad9e5a523922ccd"
       },
       {
         "path": "web/admin/src/views/password.tsx",
@@ -163,7 +163,7 @@
       },
       {
         "path": "web/admin/src/views/totp.tsx",
-        "sha256": "e01f570e6404ab6ac5eed9ddc8291e1d9ba42600d13a21598213e8ccb16fccbe"
+        "sha256": "8086181e8500c22b1124acdfb1f25d6cd490c4bd675e198e8c70305878bd416c"
       },
       {
         "path": "web/admin/src/vite-env.d.ts",
@@ -205,9 +205,9 @@
   },
   "artifacts": [
     {
-      "path": "assets/index-DPl36kjv.js",
-      "sha256": "8be5405865d1e55cdef6c59b98c460b5095d5342120f91516835a2e69d88dd4d",
-      "size": 465230
+      "path": "assets/index-BbTRnHsw.js",
+      "sha256": "151b147f930f69e30da7302561b74b1736c78658aa03df7ac149cf26acc515e0",
+      "size": 465262
     },
     {
       "path": "assets/style-D0AtziRl.css",
@@ -216,7 +216,7 @@
     },
     {
       "path": "index.html",
-      "sha256": "e1866c819c016c03284bd6012b00421ab040783a0ec1c2a9ea7f506a49325c73",
+      "sha256": "9688d6da38aea5b01e92c2253dcab668e127992343b0fc858cead0e7df807038",
       "size": 416
     },
     {

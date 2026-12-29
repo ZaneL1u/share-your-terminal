@@ -15,9 +15,9 @@
 
 | 系统 | 程序缓存建议 | 会话临时数据 |
 |---|---|---|
-| macOS | `~/Library/Caches/share-your-terminal/releases/<version>/<arch>/<digest>/` | 系统临时目录下独占的 `syt-*` 目录 |
+| macOS | `~/Library/Caches/share-your-terminal/releases/<version>/<arch>/<digest>/` | 系统临时目录下独占的 `share-your-terminal-*` 目录 |
 | Linux | `$XDG_CACHE_HOME/share-your-terminal/releases/`，未设置时 `~/.cache/share-your-terminal/releases/` | 合适的 `$XDG_RUNTIME_DIR`（验证权限/容量）或系统临时目录下独占目录 |
-| Windows | `%LOCALAPPDATA%\ShareYourTerminal\Cache\releases\<version>\<arch>\<digest>\` | `%TEMP%` 对应的系统临时目录下独占 `syt-*` 目录 |
+| Windows | `%LOCALAPPDATA%\ShareYourTerminal\Cache\releases\<version>\<arch>\<digest>\` | `%TEMP%` 对应的系统临时目录下独占 `share-your-terminal-*` 目录 |
 
 目录路径通过系统 API/Go `os.UserCacheDir`、`os.TempDir` 解析，不硬编码某用户的绝对路径。Windows 可以用 Known Folder API 处理重定向。程序如受企业 noexec/应用控制限制，报告原因并允许显式指定目录，不提权绕过。
 
@@ -33,7 +33,7 @@ Program Files 更适合正式的全机安装，通常需要管理员授权，不
 4. 运行时固定一个版本目录，不原地覆盖正在运行的 EXE。程序持有可跨进程验证的使用锁；PID 文件只能辅助，不能单独应对 PID 复用。
 5. 退出时清理会话目录；缓存模式保留已验证程序。清理旧版本先非阻塞获取独占锁，正在使用则跳过。
 6. 下次启动回收已确认属于本工具且未使用的孤儿目录，不追随 symlink/reparse point，不扫描删除不归本工具管理的临时文件。
-7. 提供 `syt cache clean`（计划接口）删除未使用版本。无需注册开机清理服务。未运行工具时，不承诺持续后台清理。
+7. 提供 `share-your-terminal cache clean`（计划接口）删除未使用版本。无需注册开机清理服务。未运行工具时，不承诺持续后台清理。
 8. 缓存只含程序、发行验证材料和缓存管理信息。私钥、授权、命令输出、文件活动历史全部不得进入缓存。每次新会话照常生成新密钥。
 
 Windows 由启动 PowerShell 等待 EXE 结束后清理一次性目录；文件仍被占用时报告并下次重试。

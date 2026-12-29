@@ -6,25 +6,25 @@ P01 已实现 `schema_version = 1` 的类型化解析、不可变快照和唯一
 
 同一字段：显式 CLI > 显式环境变量 > TOML > 编译默认值。先逐层类型解析，再整体语义校验。
 未知字段、拼写错误、非法布尔/端口/单位拒绝启动；不能静默忽略后退到不安全默认。
-环境变量只读取白名单映射，前缀 `SYT_`，不自动映射任意 struct 字段。
+环境变量只读取白名单映射，优先使用 `SHARE_YOUR_TERMINAL_`，仅在对应变量未设置时兼容 `SYT_`，不自动映射任意 struct 字段。
 空字符串不是所有类型通用的“未设置”；显式空值按该字段规则处理。
 CLI/env 覆盖只在内存生效，不把合并结果全部写回 TOML。通过后台修改只更新允许持久化的字段。
 
 | 环境变量 | 对应设置/作用 | 秘密 | 持久化 |
 |---|---|---|---|
-| `SYT_CONFIG` | 平台 TOML 路径 | 否 | 否 |
-| `SYT_PUBLIC_URL` | `server.public_url` | 否 | 否 |
-| `SYT_HTTP_LISTEN` | `server.http_listen` | 否 | 否 |
-| `SYT_SSH_LISTEN` | `server.ssh_listen` | 否 | 否 |
-| `SYT_SSH_ADVERTISE_HOST` | 公告网关 hostname | 否 | 否 |
-| `SYT_SSH_ADVERTISE_PORT` | 公告网关端口 | 否 | 否 |
-| `SYT_TLS_MODE` | 直接 TLS / trusted reverse proxy | 否 | 否 |
-| `SYT_LANG` | 被控端语言覆盖 | 否 | 否 |
-| `SYT_DOWNLOAD_MODE` | cached / ephemeral | 否 | 否 |
-| `SYT_CACHE_DIR` | 显式缓存目录 | 否 | 否 |
-| `SYT_ADMIN_PASSWORD_FILE` | 部署者明确的初始化/重置输入文件，仅相关管理命令读取 | 是，文件内容 | 只写摘要 |
+| `SHARE_YOUR_TERMINAL_CONFIG` | 平台 TOML 路径 | 否 | 否 |
+| `SHARE_YOUR_TERMINAL_PUBLIC_URL` | `server.public_url` | 否 | 否 |
+| `SHARE_YOUR_TERMINAL_HTTP_LISTEN` | `server.http_listen` | 否 | 否 |
+| `SHARE_YOUR_TERMINAL_SSH_LISTEN` | `server.ssh_listen` | 否 | 否 |
+| `SHARE_YOUR_TERMINAL_SSH_ADVERTISE_HOST` | 公告网关 hostname | 否 | 否 |
+| `SHARE_YOUR_TERMINAL_SSH_ADVERTISE_PORT` | 公告网关端口 | 否 | 否 |
+| `SHARE_YOUR_TERMINAL_TLS_MODE` | 直接 TLS / trusted reverse proxy | 否 | 否 |
+| `SHARE_YOUR_TERMINAL_LANG` | 被控端语言覆盖 | 否 | 否 |
+| `SHARE_YOUR_TERMINAL_DOWNLOAD_MODE` | cached / ephemeral | 否 | 否 |
+| `SHARE_YOUR_TERMINAL_CACHE_DIR` | 显式缓存目录 | 否 | 否 |
+| `SHARE_YOUR_TERMINAL_ADMIN_PASSWORD_FILE` | 部署者明确的初始化/重置输入文件，仅相关管理命令读取 | 是，文件内容 | 只写摘要 |
 
-不提供 `SYT_ADMIN_PASSWORD`、`SYT_SESSION_KEY` 或 `SYT_DISABLE_HOST_KEY_CHECK`。
+不提供 `SHARE_YOUR_TERMINAL_ADMIN_PASSWORD`、`SHARE_YOUR_TERMINAL_SESSION_KEY` 或 `SHARE_YOUR_TERMINAL_DISABLE_HOST_KEY_CHECK`。
 密钥/密码不放 argv、URL、容器 ENV、错误信息或系统进程列表。首选交互 stdin/受保护文件/本地管理 socket。
 容器挂载的 secret 文件可能只读，读取后不擅自删除外部文件；明文输入的清理由其提供者负责。
 
@@ -79,9 +79,9 @@ CLI/env 覆盖只在内存生效，不把合并结果全部写回 TOML。通过�
 | metrics | 2s / 60 samples | 固定 2s，1..3600 samples，仅当前协助 session |
 | 未使用缓存版本 | 1 | 0..10，始终校验并保护活动版本 |
 
-所有业务时限和空闲到期保持零，周期重授权保持 false。privacy 日志/遥测、history/metrics persist、管理连接命令/路由身份、agent/X11/reverse/arbitrary TCP forwarding 均不可开启。TLS public URL 必须是无用户名/密码、查询、fragment 的 HTTPS origin；路径仅允许为空或 `/`，没有 insecure fallback。省略端口合法；显式端口必须为非空 ASCII 十进制数字且数值在 1..65535，拒绝空端口、0、越界/溢出、符号和非数字。hostname 与方括号 IPv6 使用同一规则，例如 `https://relay.example:443`、`https://[::1]:65535`；IPv6 方括号内的冒号不表示端口。TOML、`SYT_PUBLIC_URL` 与 `--public-url` 各层分别校验，合法覆盖不能掩盖低优先级非法端口。默认监听 loopback，部署示例明确选择容器监听地址。缓存根默认为 `auto`，后续缓存实现须解析为每用户目录。
+所有业务时限和空闲到期保持零，周期重授权保持 false。privacy 日志/遥测、history/metrics persist、管理连接命令/路由身份、agent/X11/reverse/arbitrary TCP forwarding 均不可开启。TLS public URL 必须是无用户名/密码、查询、fragment 的 HTTPS origin；路径仅允许为空或 `/`，没有 insecure fallback。省略端口合法；显式端口必须为非空 ASCII 十进制数字且数值在 1..65535，拒绝空端口、0、越界/溢出、符号和非数字。hostname 与方括号 IPv6 使用同一规则，例如 `https://relay.example:443`、`https://[::1]:65535`；IPv6 方括号内的冒号不表示端口。TOML、`SHARE_YOUR_TERMINAL_PUBLIC_URL` 与 `--public-url` 各层分别校验，合法覆盖不能掩盖低优先级非法端口。默认监听 loopback，部署示例明确选择容器监听地址。缓存根默认为 `auto`，后续缓存实现须解析为每用户目录。
 
-`syt` 的操作命令校验本地启动覆盖，不读取平台 `SYT_CONFIG`；`syt-server` 在操作前读取显式 `--config` 或 `SYT_CONFIG`。help/version 不读取配置。上述参数校验成功并不表示远程操作已经实现。CLI 布尔扩展只能显式传入，不能以 false/zero 判断是否设置。`SYT_ADMIN_PASSWORD_FILE` 只预留给 P07 管理命令，P01 不读取它。
+`share-your-terminal` 的操作命令校验本地启动覆盖，不读取平台 `SHARE_YOUR_TERMINAL_CONFIG`；`share-your-terminal-server` 在操作前读取显式 `--config` 或 `SHARE_YOUR_TERMINAL_CONFIG`。help/version 不读取配置。上述参数校验成功并不表示远程操作已经实现。CLI 布尔扩展只能显式传入，不能以 false/zero 判断是否设置。`SHARE_YOUR_TERMINAL_ADMIN_PASSWORD_FILE` 只预留给 P07 管理命令，P01 不读取它。
 
 ## writer 使用与恢复
 

@@ -35,7 +35,7 @@ web
 
 ## Brand Commitments
 
-Share Your Terminal / syt。用户明确希望有类似 btop 的紧凑可视化终端，左命令右文件。未提供 logo 和指定字体；用户随后明确确认：终端深色，网页后台浅色。
+Share Your Terminal / share-your-terminal。用户明确希望有类似 btop 的紧凑可视化终端，左命令右文件。未提供 logo 和指定字体；用户随后明确确认：终端深色，网页后台浅色。
 
 ## Evidence on Hand
 

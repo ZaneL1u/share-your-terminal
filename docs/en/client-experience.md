@@ -15,9 +15,9 @@ The default recommendation is `cached`: the binary is cached, and repeated launc
 
 | OS | Suggested program cache | Session temporary data |
 |---|---|---|
-| macOS | `~/Library/Caches/share-your-terminal/releases/<version>/<arch>/<digest>/` | An exclusive `syt-*` directory under the system temporary directory |
+| macOS | `~/Library/Caches/share-your-terminal/releases/<version>/<arch>/<digest>/` | An exclusive `share-your-terminal-*` directory under the system temporary directory |
 | Linux | `$XDG_CACHE_HOME/share-your-terminal/releases/`, or `~/.cache/share-your-terminal/releases/` when unset | A suitable `$XDG_RUNTIME_DIR` (permissions/capacity verified) or an exclusive directory under the system temporary directory |
-| Windows | `%LOCALAPPDATA%\ShareYourTerminal\Cache\releases\<version>\<arch>\<digest>\` | An exclusive `syt-*` directory under the system temporary directory corresponding to `%TEMP%` |
+| Windows | `%LOCALAPPDATA%\ShareYourTerminal\Cache\releases\<version>\<arch>\<digest>\` | An exclusive `share-your-terminal-*` directory under the system temporary directory corresponding to `%TEMP%` |
 
 Directory paths are resolved through system APIs / Go `os.UserCacheDir` and `os.TempDir`, never by hard-coding a particular user's absolute path. On Windows the Known Folder API can handle redirection. If the program is restricted by enterprise noexec/application control, the reason is reported and an explicit directory may be specified; policy is never bypassed by elevation.
 
@@ -33,7 +33,7 @@ Program Files suits a formal machine-wide install, usually requires administrato
 4. At runtime one version directory is pinned, and a running EXE is never overwritten in place. The program holds a usage lock that can be verified across processes; a PID file can only assist and cannot handle PID reuse on its own.
 5. On exit the session directory is cleaned up; cache mode keeps the verified program. Cleaning old versions first takes an exclusive lock without blocking, and skips versions in use.
 6. The next launch reclaims orphan directories confirmed to belong to this tool and not in use, without following symlinks/reparse points and without scanning or deleting temporary files not managed by this tool.
-7. Provide `syt cache clean` (planned interface) to delete unused versions. No boot-time cleanup service is registered. No continuous background cleanup is promised while the tool is not running.
+7. Provide `share-your-terminal cache clean` (planned interface) to delete unused versions. No boot-time cleanup service is registered. No continuous background cleanup is promised while the tool is not running.
 8. The cache contains only programs, release verification material and cache management information. Private keys, authorizations, command output and file activity history must never enter the cache. Every new session generates new keys as usual.
 
 On Windows, the launching PowerShell waits for the EXE to end and then cleans up the one-time directory; if files are still in use, this is reported and retried next time.

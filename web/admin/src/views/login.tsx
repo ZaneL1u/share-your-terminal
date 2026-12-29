@@ -99,7 +99,7 @@ export function LoginPage({
               <Field
                 id="login-code"
                 label="动态码"
-                hint="请输入验证器里的 6 位动态码。如果无法使用验证器，请在服务器上运行 syt-server admin reset。"
+                hint="请输入验证器里的 6 位动态码。如果无法使用验证器，请在服务器上运行 share-your-terminal-server admin reset。"
               >
                 <Input
                   ref={codeRef}

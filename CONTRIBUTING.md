@@ -50,7 +50,7 @@ Node is optional. The admin web UI build is committed under `internal/admin/asse
 
 | Path | Contents |
 |---|---|
-| `cmd/syt` | Target client (`syt host`, `syt cache clean`, `syt version`) |
+| `cmd/syt` | Target client (`share-your-terminal host`, `share-your-terminal cache clean`, `share-your-terminal version`) |
 | `cmd/syt-server` | Platform: relay, SSH gateway, admin UI, launchers |
 | `cmd/design-preview` | Development-only design preview |
 | `internal/` | All product code, one package per real boundary (`consent`, `tui`, `relay`, `sshserver`, `transfer`, `admin`, `bootstrap`, …) |
@@ -67,7 +67,7 @@ Node is optional. The admin web UI build is committed under `internal/admin/asse
 |---|---|
 | `make verify` | Repository contract, admin build freshness, gofmt, local Markdown links, `go vet`, all Go tests, P01 contract gate, `git diff --check` |
 | `make race` | Go tests with the race detector |
-| `make cross` | Cross-builds `syt` and `syt-server` for six targets into the ignored `dist/` |
+| `make cross` | Cross-builds `share-your-terminal` and `share-your-terminal-server` for six targets into the ignored `dist/` |
 | `make vuln` | `govulncheck` with a pinned version |
 | `make docs` | Builds the documentation site and checks every generated link |
 | `make browser-install`, `make browser` | Installs the pinned Playwright browser and runs the real admin UI browser test |

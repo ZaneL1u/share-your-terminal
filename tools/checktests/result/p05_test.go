@@ -263,7 +263,7 @@ func TestP05NoTTYSchemaClosure(t *testing.T) {
 }
 
 func TestP05NoTTYStderrShapeDiagnostic(t *testing.T) {
-	refusal := "syt: CONSENT_REQUIRED: local authorization was not granted\n"
+	refusal := "share-your-terminal: CONSENT_REQUIRED: local authorization was not granted\n"
 	object := `<Obj S="progress" RefId="0"><TN RefId="0"><T>System.Management.Automation.PSCustomObject</T><T>System.Object</T></TN><MS><I64 N="SourceId">1</I64><PR N="Record"><AV>Preparing modules for first use.</AV><AI>0</AI><Nil/><PI>-1</PI><PC>-1</PC><T>Completed</T><SR>-1</SR><SD> </SD></PR></MS></Obj>`
 	opening := `<Objs Version="1.1.0.1" xmlns="http://schemas.microsoft.com/powershell/2004/04">`
 	valid := "#< CLIXML\r\n" + opening + object + "</Objs>"

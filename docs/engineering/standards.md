@@ -35,7 +35,7 @@
 
 ## CLI、协议与文件命名
 
-- 二进制 `syt`、`syt-server`；子命令/flags 用 kebab-case；flag 不从不受信任对象拼接。
+- 二进制 `share-your-terminal`、`share-your-terminal-server`；子命令/flags 用 kebab-case；flag 不从不受信任对象拼接。
 - JSON/TOML 字段用 snake_case，时间字段带明确语义；持续时间配置默认可解析字符串，已有 `_seconds/_ms` 草案迁移须显式说明，不能混用单位。
 - 协议消息有版本、类型、长度/边界和未知字段策略。未知权限/请求类型默认拒绝，不静默开放。
 - Go 文件小写下划线，文档 kebab-case；测试 `_test.go`，测试样本放 `testdata/`。

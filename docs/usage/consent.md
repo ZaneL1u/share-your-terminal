@@ -7,7 +7,7 @@
 终端支持 VT 控制序列和颜色、并且足够大时（至少 48 列 × 18 行，且最精简的画面放得下），提示是一张带吉祥物的授权卡片：
 
 ```text
- syt   Share Your Terminal
+ Share Your Terminal
 
    ▄▄▀▀▀▀▀▀▀▀▀▀▄▄
  ▄▀███▀▀▀▀▀▀▀▀█▀█▀▄
@@ -37,7 +37,7 @@
 
 卡片下面一行说明本程序是开源、可审计的 share-your-terminal，并给出源码链接、欢迎 Star；它按整个终端宽度居中，放不下时依次缩短为只有链接，终端太矮时最先省略。授权页没有捕获鼠标，多数终端可以按住 Cmd/Ctrl 直接点击链接。纯文字提示同样在“本次授权仅对这一次会话有效”之后加一行这个链接。
 
-选定后卡片收起成一行留在滚动记录里，例如 `syt  ✓ 已允许远程协助 · 仅本次会话有效` 或 `syt  ✗ 已拒绝 · 没有人能连进这台电脑`。卡片里的账号名取当前账号的短名，去掉控制、格式和不可打印字符，最多 32 个字符；取不到时写“你当前账号”。
+选定后卡片收起成一行留在滚动记录里，例如 `Share Your Terminal  ✓ 已允许远程协助 · 仅本次会话有效` 或 `Share Your Terminal  ✗ 已拒绝 · 没有人能连进这台电脑`。卡片里的账号名取当前账号的短名，去掉控制、格式和不可打印字符，最多 32 个字符；取不到时写“你当前账号”。
 
 以下情况使用纯文字提示：输出不支持 VT、`TERM=dumb`、设置了 [`NO_COLOR`](https://no-color.org)、取不到终端尺寸，或终端小于上面的门槛。纯文字提示如下：
 
@@ -55,7 +55,7 @@
 
 两种界面只是画法不同，按键、默认选择和拒绝条件完全一样。2026-12-04 用户要求精简为上面的“安全提示”，并改为**默认选中 YES**（取代 2026-11-05 决定第 5 条的默认 No）；2026-12-06 用户选定带吉祥物的上下式卡片。英文界面是同一内容的英文版，纯文字以 `[Security notice]` 开头、选项为 `YES` / `NO`，卡片选项为 `Allow` / `Deny`。字体或终端设置把 `▀▄█` 等“模糊宽度”字符显示成双宽时，乌龟会变形；这类终端可设置 `NO_COLOR=1` 改用纯文字提示。
 
-第一行之后的那句“授权说明”由平台管理员在后台“平台设置 → 授权说明”里按中文、英文分别配置（`launch.notice_zh` / `launch.notice_en`，一句话、不超过 200 字、不能换行）。留空时显示默认的“本次仅授权 平台域名 进行远程协助”；连平台域名也拿不到时（例如不经启动脚本直接运行），卡片改为显示“有人请求远程控制这台电脑”。一行启动脚本把它以 base64url 作为 `--notice-zh` / `--notice-en` 传给 syt，syt 解码后再次校验，格式不对就拒绝启动。其余文字是固定的本地文案，平台不能改。
+第一行之后的那句“授权说明”由平台管理员在后台“平台设置 → 授权说明”里按中文、英文分别配置（`launch.notice_zh` / `launch.notice_en`，一句话、不超过 200 字、不能换行）。留空时显示默认的“本次仅授权 平台域名 进行远程协助”；连平台域名也拿不到时（例如不经启动脚本直接运行），卡片改为显示“有人请求远程控制这台电脑”。一行启动脚本把它以 base64url 作为 `--notice-zh` / `--notice-en` 传给 share-your-terminal，share-your-terminal 解码后再次校验，格式不对就拒绝启动。其余文字是固定的本地文案，平台不能改。
 
 | 按键 | 结果 |
 |---|---|
@@ -65,7 +65,7 @@
 
 初始选中 YES（2026-12-04 用户决定），不需要输入文字。粘贴的内容（bracketed paste）、未知按键和非 ASCII 字节一律忽略，不会选择或确认；单次输入超过 4096 字节即拒绝。进入原始模式失败也拒绝，终端状态在所有路径恢复，不保存输入。
 
-没有可交互终端时直接拒绝：stderr 先输出一行提示（例如 `syt: no interactive terminal for consent, so access was refused; to consent at launch, rerun with --yes`，中文环境为对应中文），再输出 `syt: CONSENT_REQUIRED: local authorization was not granted`，退出码 3。
+没有可交互终端时直接拒绝：stderr 先输出一行提示（例如 `share-your-terminal: no interactive terminal for consent, so access was refused; to consent at launch, rerun with --yes`，中文环境为对应中文），再输出 `share-your-terminal: CONSENT_REQUIRED: local authorization was not granted`，退出码 3。
 
 Windows 使用有界等待和低层 console input records，忽略按键抬起、焦点、鼠标等非字符事件，避免这些事件触发无限等待字符的 cooked read。每次等待最多 100 毫秒并检查取消；本进程在提示期间是唯一的 console 输入读者，不创建遗留读线程或 goroutine。系统接口说明见 [低层 console 输入函数](https://learn.microsoft.com/en-us/windows/console/low-level-console-input-functions)。Windows 行为仍需 Windows VM 原生验证，接口设计和交叉编译本身不是已验收证据。
 

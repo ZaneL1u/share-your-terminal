@@ -78,7 +78,7 @@ func newInvitationRelay(t *testing.T, require bool) *invitationRelay {
 	return &invitationRelay{service: service, server: server, args: args, dir: dir}
 }
 
-// runHost runs syt host until stderr contains want or the host exits. With
+// runHost runs share-your-terminal host until stderr contains want or the host exits. With
 // headless set it runs the host assembly directly with the TUI disabled, so
 // a developer's terminal is never taken over; exit codes are then 0 or 1.
 func runHost(t *testing.T, args []string, want string, headless bool) (code int, stderr string, matched bool) {
@@ -128,7 +128,7 @@ func runHost(t *testing.T, args []string, want string, headless bool) (code int,
 // host neither reads nor prompts for an invitation and starts sharing.
 func TestP09HostRegistersWithoutInvitation(t *testing.T) {
 	r := newInvitationRelay(t, false)
-	code, stderr, matched := runHost(t, r.args, "syt: SHARING:", true)
+	code, stderr, matched := runHost(t, r.args, "share-your-terminal: SHARING:", true)
 	if !matched || code != 0 || strings.Contains(stderr, "INVITATION") || strings.Contains(stderr, "REGISTRATION") {
 		t.Fatalf("open registration: %d %q", code, stderr)
 	}
@@ -149,7 +149,7 @@ func TestP09HostRequiredInvitationFromFile(t *testing.T) {
 	if e = controller.WritePrivate(file, relay.InvitationText(invite)); e != nil {
 		t.Fatal(e)
 	}
-	code, stderr, matched := runHost(t, append(append([]string(nil), r.args...), "--invitation-file", file), "syt: SHARING:", true)
+	code, stderr, matched := runHost(t, append(append([]string(nil), r.args...), "--invitation-file", file), "share-your-terminal: SHARING:", true)
 	if !matched || code != 0 {
 		t.Fatalf("invited registration: %d %q", code, stderr)
 	}
@@ -180,7 +180,7 @@ func TestP09HostRequiredInvitationWithoutTerminal(t *testing.T) {
 	}
 	r := newInvitationRelay(t, true)
 	code, stderr, _ := runHost(t, r.args, "\x00never", false)
-	want := pauseDiagnostic(session.ErrInvitationRequired) + "syt: INVITATION_REQUIRED: this platform requires a registration invitation; supply it with --invitation-file FILE or on a local terminal\n"
+	want := pauseDiagnostic(session.ErrInvitationRequired) + "share-your-terminal: INVITATION_REQUIRED: this platform requires a registration invitation; supply it with --invitation-file FILE or on a local terminal\n"
 	if code != 1 || stderr != want {
 		t.Fatalf("required without terminal: %d %q", code, stderr)
 	}
@@ -190,7 +190,7 @@ func TestP09HostRequiredInvitationWithoutTerminal(t *testing.T) {
 }
 
 func TestP09InvitationRequiredDiagnostic(t *testing.T) {
-	if pauseDiagnostic(session.ErrInvitationRequired) != "syt: INVITATION_REQUIRED: this platform requires a registration invitation; enter it locally; this process retains local consent\n" {
+	if pauseDiagnostic(session.ErrInvitationRequired) != "share-your-terminal: INVITATION_REQUIRED: this platform requires a registration invitation; enter it locally; this process retains local consent\n" {
 		t.Fatal("invitation diagnostic changed")
 	}
 	var out bytes.Buffer

@@ -1,6 +1,6 @@
 # 目标状态与网络恢复
 
-P02 T004 的生产入口是 `syt host` → `session.Target` → 同一进程的
+P02 T004 的生产入口是 `share-your-terminal host` → `session.Target` → 同一进程的
 `Identity` → `Registration` → 现有 `protocol.Mux` → `sshserver.Server`。
 本页描述目标注册、端到端 SSH 鉴权及网络恢复。exec、PTY 与 SFTP 的实现和
 完整验收由 P03/P04 负责；本页的恢复夹具不代替这些能力的验收。没有生产部署或正式发行含义。
@@ -100,8 +100,8 @@ pending OPEN 与取消后等待一次 ACK/RESET 的记录共用八个限额，�
 在仓库根构建已有 CLI 后，以明确工作目录调用，不把 JSON 本身当作 shell 脚本。
 
 ```json
-{"cwd":"<checkout>","argv":["go","build","-o","<private-bin>/syt","./cmd/syt"]}
-{"cwd":"<private-workdir>","argv":["<private-bin>/syt","host","--relay","https://relay.example","--invitation-file","<private-directory>/invitation","--tls-ca-file","<private-directory>/ca.pem"]}
+{"cwd":"<checkout>","argv":["go","build","-o","<private-bin>/share-your-terminal","./cmd/syt"]}
+{"cwd":"<private-workdir>","argv":["<private-bin>/share-your-terminal","host","--relay","https://relay.example","--invitation-file","<private-directory>/invitation","--tls-ca-file","<private-directory>/ca.pem"]}
 ```
 
 选择初始为 No；显式 `--yes` 只改变本次启动 consent。首次成功注册后显示连接命令，
@@ -110,10 +110,10 @@ pending OPEN 与取消后等待一次 ACK/RESET 的记录共用八个限额，�
 stderr 的固定本机诊断如下；不向平台上传，也不输出连接内容。
 
 ```text
-syt: RECONNECTING: restoring transport with the existing local authorization
-syt: OPERATION_UNKNOWN: interrupted operation result unknown; do not replay
-syt: REGISTRATION_INCOMPLETE: request a new invitation; this process retains local consent
-syt: RECOVERY_PAUSED: check relay identity, policy and protocol; explicit local retry required
+share-your-terminal: RECONNECTING: restoring transport with the existing local authorization
+share-your-terminal: OPERATION_UNKNOWN: interrupted operation result unknown; do not replay
+share-your-terminal: REGISTRATION_INCOMPLETE: request a new invitation; this process retains local consent
+share-your-terminal: RECOVERY_PAUSED: check relay identity, policy and protocol; explicit local retry required
 ```
 
 注册未完成时在隐藏的本机提示输入新邀请。其它暂停状态须先检查身份、策略或协议，

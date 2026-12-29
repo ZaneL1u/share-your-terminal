@@ -151,13 +151,13 @@ func TestDockerQuickStartFilesAgree(t *testing.T) {
 		"      - ./releases:/opt/syt/releases:ro\n",
 		"      - 0.0.0.0:8080\n",
 		"      - 0.0.0.0:2222\n",
-		`"${SYT_SSH_PORT:-2222}:2222"`,
+		`"${SHARE_YOUR_TERMINAL_SSH_PORT:-${SYT_SSH_PORT:-2222}}:2222"`,
 	} {
 		if !strings.Contains(text, want) {
 			t.Fatalf("compose.yaml lacks %q", want)
 		}
 	}
-	for _, want := range []string{"reverse_proxy 172.30.67.2:8080", "request_header -Forwarded", "request_header -X-Real-IP", "request_header -X-Forwarded-*"} {
+	for _, want := range []string{"{$SHARE_YOUR_TERMINAL_DOMAIN}", "reverse_proxy 172.30.67.2:8080", "request_header -Forwarded", "request_header -X-Real-IP", "request_header -X-Forwarded-*"} {
 		if !strings.Contains(string(caddy), want) {
 			t.Fatalf("Caddyfile lacks %q", want)
 		}

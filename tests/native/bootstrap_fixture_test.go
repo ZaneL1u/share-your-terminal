@@ -567,9 +567,9 @@ func p05Exit(err error) int {
 	return -1
 }
 
-// p05NoTTYRefusal is the exact headless refusal of `syt host --lang en`
+// p05NoTTYRefusal is the exact headless refusal of `share-your-terminal host --lang en`
 // without an interactive terminal: the --yes hint, then the fixed refusal.
-var p05NoTTYRefusal = consent.NoTerminalHint("en") + "syt: CONSENT_REQUIRED: local authorization was not granted\n"
+var p05NoTTYRefusal = consent.NoTerminalHint("en") + "share-your-terminal: CONSENT_REQUIRED: local authorization was not granted\n"
 
 // p05PlatformKeys completes a fixture platform document: infrastructure
 // keys and one registered, enabled synthetic helper key.

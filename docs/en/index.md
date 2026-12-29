@@ -41,7 +41,7 @@ features:
     link: /en/usage/start
     linkText: Starting and stopping
   - title: Self-hosted platform
-    details: syt-server runs in Docker with a light single-admin web UI for registering helper public keys. Run it on a small dedicated server.
+    details: share-your-terminal-server runs in Docker with a light single-admin web UI for registering helper public keys. Run it on a small dedicated server.
     link: /en/guide/deployment
     linkText: Deployment
 ---
@@ -49,16 +49,16 @@ features:
 ## How it works
 
 ```text
-Person being helped                Platform (syt-server)                  Helper
+Person being helped                Platform                               Helper
 ┌──────────────┐  WSS register    ┌───────────────────────────┐ SSH gateway ┌──────────────┐
-│ syt host     │ ───────────────▶ │ forwards encrypted bytes  │ ◀────────── │ ssh -J …     │
+│ Target       │ ───────────────▶ │ forwards encrypted bytes  │ ◀────────── │ ssh -J …     │
 │ consent + TUI│ ◀─────────────── │ stores helper public keys │             │ scp / sftp   │
 └──────────────┘   inner SSH is end-to-end encrypted (opaque to the platform) └──────────────┘
 ```
 
-1. **The operator** (once) deploys `syt-server` and registers the team's SSH public keys in the admin UI.
+1. **The operator** (once) deploys `share-your-terminal-server` and registers the team's SSH public keys in the admin UI.
 2. **Each helper** (once) adds the platform's two `known_hosts` lines.
-3. **The person being helped** (every time) pastes one line, accepts the security notice, and sends the helper the `ssh -J <domain> syt-…` line shown on screen.
+3. **The person being helped** (every time) pastes one line, accepts the security notice, and sends the helper the `ssh -J <domain> share-your-terminal-…` line shown on screen.
 
 ## Limits to know up front
 

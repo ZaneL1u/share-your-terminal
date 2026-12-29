@@ -162,11 +162,11 @@ func newP08FrozenFixture(t *testing.T) *p08FrozenFixture {
 	}
 	root := p05Directory(t, parent, "protected")
 	f := &p05Fixture{t: t, root: root}
-	f.client = filepath.Join(in.CandidateDirectory, "syt-"+platform)
+	f.client = filepath.Join(in.CandidateDirectory, "share-your-terminal-"+platform)
 	if runtime.GOOS == "windows" {
 		f.client += ".exe"
 	}
-	if before[filepath.Base(f.client)] != asset.BinarySHA256 || before["syt-"+platform+".zip"] != asset.SHA256 || before[platform+".bootstrap."+map[bool]string{true: "ps1", false: "sh"}[runtime.GOOS == "windows"]] != asset.BootstrapSHA256 {
+	if before[filepath.Base(f.client)] != asset.BinarySHA256 || before["share-your-terminal-"+platform+".zip"] != asset.SHA256 || before[platform+".bootstrap."+map[bool]string{true: "ps1", false: "sh"}[runtime.GOOS == "windows"]] != asset.BootstrapSHA256 {
 		t.Fatal("actual product binary mismatch")
 	}
 	pair, ca, key := p05TLS(t)
@@ -232,7 +232,7 @@ func newP08FrozenFixture(t *testing.T) *p08FrozenFixture {
 	f.script, _ = os.ReadFile(filepath.Join(in.CandidateDirectory, platform+".bootstrap."+ext))
 	f.manifest, _ = os.ReadFile(filepath.Join(in.CandidateDirectory, platform+".manifest"))
 	f.signature, _ = os.ReadFile(filepath.Join(in.CandidateDirectory, platform+".manifest.sig"))
-	f.archive, _ = os.ReadFile(filepath.Join(in.CandidateDirectory, "syt-"+platform+".zip"))
+	f.archive, _ = os.ReadFile(filepath.Join(in.CandidateDirectory, "share-your-terminal-"+platform+".zip"))
 	if p05Hash(f.script) != asset.BootstrapSHA256 || p05Hash(f.archive) != asset.SHA256 || p05Hash(f.signature) != asset.ManifestSignatureSHA256 {
 		t.Fatal("native script/archive/signature mismatch")
 	}
@@ -255,7 +255,7 @@ func newP08FrozenFixture(t *testing.T) *p08FrozenFixture {
 		t.Fatal("publisher key type")
 	}
 	f.policy = release.PublisherPolicy{Publisher: policy.Publisher, Mode: release.PublisherMode(policy.Mode), PublicKey: rsaPub, ScriptSHA256: p05Hash(f.script)}
-	want := release.Expectation{Version: record.Candidate.Version, OS: runtime.GOOS, Arch: runtime.GOARCH, Asset: "syt-" + platform + ".zip"}
+	want := release.Expectation{Version: record.Candidate.Version, OS: runtime.GOOS, Arch: runtime.GOARCH, Asset: "share-your-terminal-" + platform + ".zip"}
 	if _, e := release.VerifyManifest(f.manifest, f.signature, f.policy, want); e != nil {
 		t.Fatal("independent publisher verification", e)
 	}
@@ -285,7 +285,7 @@ func newP08FrozenFixture(t *testing.T) *p08FrozenFixture {
 			if f.badSignature.Load() {
 				body[0] ^= 1
 			}
-		case u.Path + "/syt-" + platform + ".zip":
+		case u.Path + "/share-your-terminal-" + platform + ".zip":
 			f.downloads.Add(1)
 			body = f.archive
 		default:
@@ -370,7 +370,7 @@ func TestP08NativeHost(t *testing.T) {
 			var out, errout bytes.Buffer
 			cmd.Stdout = &out
 			cmd.Stderr = &errout
-			if cmd.Run() != nil || out.String() != "syt "+f.version+"\n" || errout.Len() != 0 {
+			if cmd.Run() != nil || out.String() != "share-your-terminal "+f.version+"\n" || errout.Len() != 0 {
 				t.Fatal("actual frozen CLI version exact output")
 			}
 			if f.downloads.Load() == 0 {
@@ -413,7 +413,7 @@ func TestP08NativeHost(t *testing.T) {
 			f.badSignature.Store(false)
 			wrong := f.policy
 			wrong.Publisher += "-wrong"
-			want := release.Expectation{Version: f.version, OS: runtime.GOOS, Arch: runtime.GOARCH, Asset: "syt-" + runtime.GOOS + "-" + runtime.GOARCH + ".zip"}
+			want := release.Expectation{Version: f.version, OS: runtime.GOOS, Arch: runtime.GOARCH, Asset: "share-your-terminal-" + runtime.GOOS + "-" + runtime.GOARCH + ".zip"}
 			if _, e := release.VerifyManifest(f.manifest, f.signature, wrong, want); e == nil {
 				t.Fatal("wrong publisher accepted")
 			}

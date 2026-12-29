@@ -49,7 +49,7 @@ func p05ResultChild() {
 	out, stderr := p05ResultOut, p05ResultErr
 	if code == 3 {
 		out = nil
-		stderr = []byte("syt: CONSENT_REQUIRED: local authorization was not granted\n")
+		stderr = []byte("share-your-terminal: CONSENT_REQUIRED: local authorization was not granted\n")
 	}
 	if _, err := os.Stdout.Write(out); err != nil {
 		os.Exit(96)
@@ -143,7 +143,7 @@ func p05ResultCheck(t *testing.T, code int, out, stderr []byte, expected int) {
 	wantOut, wantErr := p05ResultOut, p05ResultErr
 	if expected == 3 {
 		wantOut = nil
-		wantErr = []byte("syt: CONSENT_REQUIRED: local authorization was not granted\n")
+		wantErr = []byte("share-your-terminal: CONSENT_REQUIRED: local authorization was not granted\n")
 	}
 	if code != expected || !bytes.Equal(out, wantOut) || !bytes.Equal(stderr, wantErr) {
 		t.Fatalf("native result mismatch: status=%d expected=%d stdout_exact=%t stderr_exact=%t", code, expected, bytes.Equal(out, wantOut), bytes.Equal(stderr, wantErr))

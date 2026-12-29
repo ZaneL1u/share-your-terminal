@@ -9,6 +9,15 @@ import (
 	"strings"
 )
 
+// ClientName selects the fixed executable name for a signed release asset.
+// Keep existing publishers' archive entries and verified cache paths intact.
+func ClientName(asset string) string {
+	if asset == Product || strings.HasPrefix(asset, Product+"-") || strings.HasPrefix(asset, Product+".") {
+		return Product
+	}
+	return "syt"
+}
+
 // RenderBootstrap binds a reviewed script template to one explicit publisher/target.
 // template must come from trusted local source, never a download or a relay.
 func RenderBootstrap(template []byte, p PublisherPolicy, w Expectation) ([]byte, error) {
@@ -24,7 +33,7 @@ func RenderBootstrap(template []byte, p PublisherPolicy, w Expectation) ([]byte,
 		return nil, invalid
 	}
 	pub := strings.TrimSpace(string(pem.EncodeToMemory(&pem.Block{Type: "PUBLIC KEY", Bytes: der})))
-	s := strings.NewReplacer("@@PUBLIC_PEM@@", pub, "@@MODULUS@@", mod, "@@EXPONENT@@", exp, "@@PUBLISHER@@", p.Publisher, "@@VERSION@@", w.Version, "@@OS@@", w.OS, "@@ARCH@@", w.Arch, "@@ASSET@@", w.Asset).Replace(string(template))
+	s := strings.NewReplacer("@@CLIENT@@", ClientName(w.Asset), "@@PUBLIC_PEM@@", pub, "@@MODULUS@@", mod, "@@EXPONENT@@", exp, "@@PUBLISHER@@", p.Publisher, "@@VERSION@@", w.Version, "@@OS@@", w.OS, "@@ARCH@@", w.Arch, "@@ASSET@@", w.Asset).Replace(string(template))
 	if strings.Contains(s, "@@") || len(s) > MaxManifestBytes {
 		return nil, invalid
 	}

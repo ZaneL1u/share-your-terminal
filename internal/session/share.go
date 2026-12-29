@@ -62,7 +62,7 @@ func (s Share) Command() string { return HelperCommand(s.Gateway, s.SessionID) }
 // bracketed, because OpenSSH's -J splits an unbracketed host at its first
 // colon. Invalid inputs return "".
 func HelperCommand(g Gateway, sessionID string) string {
-	if !protocol.ValidSessionID(sessionID) || g.Port == 0 || !gatewayHost(g.Host) {
+	if _, ok := protocol.ResolveHelperName(sessionID); !ok || strings.ToLower(sessionID) != sessionID || g.Port == 0 || !gatewayHost(g.Host) {
 		return ""
 	}
 	host := g.Host

@@ -1,6 +1,6 @@
 # 管理后台
 
-管理页面随 `syt-server` 的 Go 二进制嵌入，固定入口为配置中的 HTTPS origin 的 `/`。自 P10 起页面由 React、shadcn（Base UI 版本）和 Tailwind CSS v4 实现，构建产物随源码提交并内置；`/` 返回 `index.html`，脚本和样式从 `/assets/` 下带内容哈希的文件名加载（一个 JS、一个 CSS），只返回内置产物中确实存在的 `.js`、`.css` 文件，其余路径 404。原来的 `/admin.css`、`/admin.js` 已删除。运行平台仍不需要 Node、CDN、字体服务或遥测，部署方式、配置和端口都不变。目标 TUI 保持深色，管理页面只有浅色，只提供简体中文。
+管理页面随 `share-your-terminal-server` 的 Go 二进制嵌入，固定入口为配置中的 HTTPS origin 的 `/`。自 P10 起页面由 React、shadcn（Base UI 版本）和 Tailwind CSS v4 实现，构建产物随源码提交并内置；`/` 返回 `index.html`，脚本和样式从 `/assets/` 下带内容哈希的文件名加载（一个 JS、一个 CSS），只返回内置产物中确实存在的 `.js`、`.css` 文件，其余路径 404。原来的 `/admin.css`、`/admin.js` 已删除。运行平台仍不需要 Node、CDN、字体服务或遥测，部署方式、配置和端口都不变。目标 TUI 保持深色，管理页面只有浅色，只提供简体中文。
 
 ## 页面
 
@@ -32,11 +32,11 @@
 
 平台配置必须由部署者放在受保护目录中。部署者准备基础设施签名与网关密钥、明确直接 TLS 或可信反向代理策略，并配置本地 invitation issuer；账号密码摘要和基础设施身份属于平台配置，不属于协助会话身份。
 
-新配置可用 `syt-server admin init --config FILE` 创建；在本机完成基础设施和 TLS 配置后，通过 `syt-server serve --config FILE --issuer ENDPOINT --bootstrap ADMIN_ENDPOINT` 启动。issuer 与管理员 bootstrap 是两个不同的本地端点。
+新配置可用 `share-your-terminal-server admin init --config FILE` 创建；在本机完成基础设施和 TLS 配置后，通过 `share-your-terminal-server serve --config FILE --issuer ENDPOINT --bootstrap ADMIN_ENDPOINT` 启动。issuer 与管理员 bootstrap 是两个不同的本地端点。
 
-初次账号自动准备随机密码并只保存 Argon2id 摘要。部署者从运行服务的本地受保护端点领取一次，使用 `syt-server admin claim --bootstrap ADMIN_ENDPOINT --output PRIVATE_FILE` 或 `--tty`。不得把密码放在 URL、argv、环境变量、截图或日志中。领取成功后不能再次读取；领取后的交付失败需要显式本机重置，不应重试领取。Unix socket 及父目录验证当前用户和权限；Windows named pipe 验证当前用户访问边界，跨编译不能证明 Windows 原生行为。
+初次账号自动准备随机密码并只保存 Argon2id 摘要。部署者从运行服务的本地受保护端点领取一次，使用 `share-your-terminal-server admin claim --bootstrap ADMIN_ENDPOINT --output PRIVATE_FILE` 或 `--tty`。不得把密码放在 URL、argv、环境变量、截图或日志中。领取成功后不能再次读取；领取后的交付失败需要显式本机重置，不应重试领取。Unix socket 及父目录验证当前用户和权限；Windows named pipe 验证当前用户访问边界，跨编译不能证明 Windows 原生行为。
 
-重置使用 `syt-server admin reset --config FILE --password-file PRIVATE_FILE` 或 `--stdin`，同时关闭 TOTP。离线重置先停止 serve。密码修改完成耐久发布后使全部旧后台登录失效，不要求运行中的目标重新同意。本机同用户的其他进程属于共享信任边界。
+重置使用 `share-your-terminal-server admin reset --config FILE --password-file PRIVATE_FILE` 或 `--stdin`，同时关闭 TOTP。离线重置先停止 serve。密码修改完成耐久发布后使全部旧后台登录失效，不要求运行中的目标重新同意。本机同用户的其他进程属于共享信任边界。
 
 ## 协助方密钥、开关与两步验证（P09）
 
@@ -44,7 +44,7 @@
 
 页面列出最近 50 条变更记录，每条只有时间、动作（添加、停用、启用、删除）和指纹，不含会话、地址或内容；首页显示最近一次变更时间。页面和 API 都不显示协助方公钥原文、会话编号或连接命令。
 
-可选开启管理员 TOTP：页面一次性显示 base32 密钥和 `otpauth://` 文本（不生成二维码），输入当前密码和一个有效动态码后才保存；关闭同样需要密码和动态码。开启或关闭后所有后台登录失效。开启后登录需要密码和动态码；只填密码时页面提示需要动态码。修改密码不要求动态码。设备丢失时在服务器本机运行 `syt-server admin reset --config FILE (--password-file FILE | --stdin)`，它重置密码并同时关闭 TOTP。接口细节见[管理 DTO](../protocol/admin-dto.md)。
+可选开启管理员 TOTP：页面一次性显示 base32 密钥和 `otpauth://` 文本（不生成二维码），输入当前密码和一个有效动态码后才保存；关闭同样需要密码和动态码。开启或关闭后所有后台登录失效。开启后登录需要密码和动态码；只填密码时页面提示需要动态码。修改密码不要求动态码。设备丢失时在服务器本机运行 `share-your-terminal-server admin reset --config FILE (--password-file FILE | --stdin)`，它重置密码并同时关闭 TOTP。接口细节见[管理 DTO](../protocol/admin-dto.md)。
 
 ## 页面与请求边界
 
@@ -72,7 +72,7 @@
 
 `go test -p=1 -count=1 -race -timeout=10m ./internal/admin ./internal/platform` 验证处理器、绑定、只读策略和白名单。`go test ./tests/e2e/admin` 的通用模式运行编译后的生产服务，验证本机 claim、真实目标 WSS、动态字段、字节边界、stale、重连与真实进程重启后的空列表/新展示编号；Unix-domain fixture 的 Windows 运行明确未验证；`TestP07AdminDOMPrivacy` 在未显式选择浏览器模式时只验证关闭的 dispatcher/proof 合同，不能作为浏览器通过证据。
 
-P10 新前端的浏览器端到端用的是可移植浏览器路径（`npm run test:browser`，默认 Playwright Chromium）。2026-11-07 在本机对真实 `syt-server` 跑过一次并通过，整轮没有 CSP 违规，记录见 P10 浏览器记录；Firefox、WebKit 和下面的 Ego 路径这次都没有运行。下面两段描述的是 P07 的 Ego 检查合同。其中窄屏表格的横向滚动、滚动提示和可聚焦区域属于旧前端；新前端在 ≤540px 下把表格改为带标签的字段块，Ego 驱动已按新页面改写，但还没有在新前端上运行过。
+P10 新前端的浏览器端到端用的是可移植浏览器路径（`npm run test:browser`，默认 Playwright Chromium）。2026-11-07 在本机对真实 `share-your-terminal-server` 跑过一次并通过，整轮没有 CSP 违规，记录见 P10 浏览器记录；Firefox、WebKit 和下面的 Ego 路径这次都没有运行。下面两段描述的是 P07 的 Ego 检查合同。其中窄屏表格的横向滚动、滚动提示和可聚焦区域属于旧前端；新前端在 ≤540px 下把表格改为带标签的字段块，Ego 驱动已按新页面改写，但还没有在新前端上运行过。
 
 严格浏览器检查为 `env SYT_P07_BROWSER_ACCEPTANCE=1 go test -p=1 -count=1 -timeout=10m ./tests/e2e/admin -run '^TestP07AdminDOMPrivacy$'`。宿主需提供本次 `SA_VERIFY_OUTPUT_DIR`（宿主管理的输出父目录，可为 0755）及 `SA_VERIFY_WAVE_ID`。测试以排他创建方式在其中创建当前用户保护的 0700 子目录 `p07-admin-browser`，所有浏览器证明、句柄和截图只写入该子目录；已有同名目录或符号链接一律拒绝，不修改宿主父目录权限或全局 umask。每次调用须提供新的输出父目录，可提供稳定的 `SYT_P07_BROWSER_STATE_DIR` 保留同一个 QA TaskSpace 与受保护的合成 TLS 身份/loopback origin；其中没有用户证书、会话密钥或历史。跨轮次仍构建新进程、nonce 和证明，绝不复用旧 PASS。测试直接把本次 checked-in driver 字节通过 stdin 交给 `ego-browser nodejs`，启动本次编译生产服务、私有合成 TLS 与本地 fixture channel；结果必须匹配本次 nonce、source/asset/binary 摘要、PID、wave 和完整观察集合，不读取既有 PASS 代替执行。
 

@@ -20,7 +20,7 @@ P02 路由注册、恢复与 P03 执行器构造必须消费活跃的 `Session`�
 
 ## 当前 CLI
 
-`syt host` 与 `syt host --yes=false` 返回退出码 3、固定 `CONSENT_REQUIRED`。`syt host --yes` 或 `--yes=true` 经过生产同意/准入边界后返回退出码 1、`UNSUPPORTED`，并撤销和关闭准备对象，不开启网络、执行器或持久驻留。`--yes` 只属于 host，不从环境或持久配置加载。Ctrl+C 的进程 context 传入准备路径。
+`share-your-terminal host` 与 `share-your-terminal host --yes=false` 返回退出码 3、固定 `CONSENT_REQUIRED`。`share-your-terminal host --yes` 或 `--yes=true` 经过生产同意/准入边界后返回退出码 1、`UNSUPPORTED`，并撤销和关闭准备对象，不开启网络、执行器或持久驻留。`--yes` 只属于 host，不从环境或持久配置加载。Ctrl+C 的进程 context 传入准备路径。
 
 P01 尚无交互提示，因而普通入口始终拒绝。完整 zh-CN/en 说明、真实控制台输入、默认 No 选择、TUI/停止 UX 属于 P05/P06。P01 的 Prompt 接口由测试模拟本机选择；此自动测试不等于真实桌面控制台验收。
 

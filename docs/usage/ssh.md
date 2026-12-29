@@ -11,21 +11,23 @@
    curl -fsSL https://relay.example/ssh/known_hosts >> ~/.ssh/known_hosts
    ```
 
-   部署者也可以在服务器本机运行 `syt-server helper known-hosts` 输出同样两行，再通过可信渠道交给你。第一行是 `@cert-authority syt-* <主机证书签发公钥>`，信任平台为每个会话签发的主机证书，只匹配 `syt-` 开头的会话编号；第二行是网关自己的主机公钥，端口为 22 时写主机名，否则写 `[主机名]:端口`。平台还没有签发密钥时该端点返回 503。
+   部署者也可以在服务器本机运行 `share-your-terminal-server helper known-hosts` 输出同样两行，再通过可信渠道交给你。第一行是 `@cert-authority share-your-terminal-*,syt-* <主机证书签发公钥>`，信任平台为每个会话签发的主机证书，匹配新旧两种会话名称；第二行是网关自己的主机公钥，端口为 22 时写主机名，否则写 `[主机名]:端口`。平台还没有签发密钥时该端点返回 503。
 3. **网络**。你的电脑必须能直接访问平台的 SSH 网关端口。只放行 HTTPS 的网络不受支持：P09 起不再提供经 HTTPS/WSS 接入的方式。
+
+**从旧版升级时**，请在首次连接新名称前更新一次上面的两行公钥配置。若在 SSH 配置中用 `Host syt-*` 选择密钥，请将规则扩为 `Host share-your-terminal-* syt-*`。旧连接命令仍能使用原有的主机密钥配置，请保持主机校验开启。
 
 ## 每次连接
 
 被控用户同意后，屏幕上会出现这样一行，原样粘贴执行即可：
 
 ```sh
-ssh -J relay.example:2222 syt-k7m2p9x4qa
+ssh -J relay.example:2222 share-your-terminal-k7m2p9x4qa
 ```
 
-网关端口为 22 时命令是 `ssh -J relay.example syt-k7m2p9x4qa`。会话编号是 `syt-` 加 10 个小写 base32 字符（不含 i、l、o、u），大写会被规范化为小写。用户名不限；外层由平台网关校验你的公钥，内层由被控端再校验一次同一份启用名单，两边独立执行。
+网关端口为 22 时命令是 `ssh -J relay.example share-your-terminal-k7m2p9x4qa`。会话编号是 `share-your-terminal-` 加 10 个小写 base32 字符（不含 i、l、o、u），大写会被规范化为小写。用户名不限；外层由平台网关校验你的公钥，内层由被控端再校验一次同一份启用名单，两边独立执行。
 
 - 不带命令时打开交互终端（PTY；Windows 被控端为 ConPTY）。
-- 带命令时是非交互执行：`ssh -J relay.example:2222 syt-k7m2p9x4qa 'git status'`。stdout、stderr 分开返回，`ssh` 的退出码就是远端退出码；`ssh` 自身失败时为 255。
+- 带命令时是非交互执行：`ssh -J relay.example:2222 share-your-terminal-k7m2p9x4qa 'git status'`。stdout、stderr 分开返回，`ssh` 的退出码就是远端退出码；`ssh` 自身失败时为 255。
 - 有多把密钥时，可加 `-i ~/.ssh/helper_ed25519 -o IdentitiesOnly=yes` 只出示登记的那把。
 - 被控端拒绝 agent 转发、X11、反向端口转发和任意 TCP 转发；网关只接受到在线会话编号 22 端口的 `direct-tcpip`，未知、离线或格式错误的编号一律返回同一个拒绝。
 - 取消一条正在执行的命令会断开整条内层连接（P03 起的既有行为），同一连接里的其它通道一起结束，需要重新连接。
@@ -48,11 +50,11 @@ Windows 自带的 OpenSSH 客户端（Win32-OpenSSH，验收时为 9.5）在标�
 
 ## 停止与结果
 
-被控用户按 Ctrl-C 或结束 `syt host` 后，授权立即失效，新连接被拒绝，已有连接关闭。网络中断时被控端自动恢复传输并沿用同一会话编号，但被中断的 SSH 连接需要你重新执行 `ssh`；结果未知的命令不会被自动重放，先核实副作用再决定是否重试。
+被控用户按 Ctrl-C 或结束 `share-your-terminal host` 后，授权立即失效，新连接被拒绝，已有连接关闭。网络中断时被控端自动恢复传输并沿用同一会话编号，但被中断的 SSH 连接需要你重新执行 `ssh`；结果未知的命令不会被自动重放，先核实副作用再决定是否重试。
 
 ## 实际父 shell 与本地环境
 
-非交互命令由被控端的 shell 解释，请使用对应系统的语法，见 [shell 差异](shells.md)。Unix 使用被控本机 `SHELL` 指定的已验证绝对路径，未设置时使用 `/bin/sh`。Windows 默认执行与 ConPTY 子 shell 为 Windows PowerShell 5.1；从 PowerShell 7 启动 `syt host` 时，子进程环境单独移除继承的 `PSModulePath`，由 PS5 构造自己的模块搜索路径，不修改父进程或系统环境。工作目录是被控启动目录，协助方不能修改；SSH `env` 请求仍受白名单限制。验证记录见 P03 PS7 专项验收。
+非交互命令由被控端的 shell 解释，请使用对应系统的语法，见 [shell 差异](shells.md)。Unix 使用被控本机 `SHELL` 指定的已验证绝对路径，未设置时使用 `/bin/sh`。Windows 默认执行与 ConPTY 子 shell 为 Windows PowerShell 5.1；从 PowerShell 7 启动 `share-your-terminal host` 时，子进程环境单独移除继承的 `PSModulePath`，由 PS5 构造自己的模块搜索路径，不修改父进程或系统环境。工作目录是被控启动目录，协助方不能修改；SSH `env` 请求仍受白名单限制。验证记录见 P03 PS7 专项验收。
 
 ## 验证状态
 

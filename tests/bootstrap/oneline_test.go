@@ -60,7 +60,7 @@ func buildSyt(t *testing.T) string {
 	cmd.Dir = bootstrapSource(t)
 	cmd.WaitDelay = 10 * time.Second
 	if b, e := cmd.CombinedOutput(); e != nil {
-		t.Fatalf("build syt: %v %s", e, b)
+		t.Fatalf("build share-your-terminal: %v %s", e, b)
 	}
 	return out
 }
@@ -68,7 +68,7 @@ func buildSyt(t *testing.T) string {
 var shellWord = regexp.MustCompile(`'((?:[^']|'\\'')*)'`)
 
 // TestP09GeneratedLaunchArgumentsAcceptedBySytHost parses every generated
-// launch argument list with the real syt host flag parser. `syt ... --help`
+// launch argument list with the real share-your-terminal host flag parser. `syt ... --help`
 // validates the complete argument list before printing help, and the cache
 // option the bootstrap appends is included.
 func TestP09GeneratedLaunchArgumentsAcceptedBySytHost(t *testing.T) {
@@ -79,7 +79,7 @@ func TestP09GeneratedLaunchArgumentsAcceptedBySytHost(t *testing.T) {
 	// Negative controls prove the parser rejects the retired flags.
 	for _, retired := range [][]string{{"--gateway-pin", "SHA256:x"}, {"--bundle-output", "/tmp/b"}, {"--openssh-output", "/tmp/o"}, {"--gateway-address", "relay.example:2222"}} {
 		if accepted(append([]string{"host", "--relay", "https://relay.example"}, retired...)) {
-			t.Fatalf("syt host accepted retired %s", retired[0])
+			t.Fatalf("share-your-terminal host accepted retired %s", retired[0])
 		}
 	}
 	key, e := rsa.GenerateKey(rand.Reader, 3072)
@@ -105,7 +105,7 @@ func TestP09GeneratedLaunchArgumentsAcceptedBySytHost(t *testing.T) {
 						t.Fatal(e)
 					}
 					if !accepted(g.Arguments()) {
-						t.Fatalf("syt host refused launch file arguments %q", g.Arguments())
+						t.Fatalf("share-your-terminal host refused launch file arguments %q", g.Arguments())
 					}
 				}
 				// The arguments actually rendered into GET /mac.
@@ -126,7 +126,7 @@ func TestP09GeneratedLaunchArgumentsAcceptedBySytHost(t *testing.T) {
 					args = append(args, strings.ReplaceAll(w[1], `'\''`, "'"))
 				}
 				if len(args) < 6 || args[0] != "host" || (consent == "skip") != strings.Contains(line[1], "'--yes'") || !accepted(args) {
-					t.Fatalf("syt host refused /mac arguments %q", args)
+					t.Fatalf("share-your-terminal host refused /mac arguments %q", args)
 				}
 			}
 		}

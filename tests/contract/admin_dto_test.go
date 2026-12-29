@@ -126,7 +126,7 @@ func (f *reportFixture) auth() *websocket.Conn {
 		f.t.Fatal("session ID missing")
 	}
 	sid := accept.SessionID
-	f.secrets = append(f.secrets, sid, strings.ToUpper(sid), sid[len(protocol.SessionIDPrefix):], hex.EncodeToString([]byte(sid)), base64.StdEncoding.EncodeToString([]byte(sid)), base64.RawURLEncoding.EncodeToString([]byte(sid)))
+	f.secrets = append(f.secrets, protocol.HelperName(sid), sid, strings.ToUpper(sid), sid[len(protocol.SessionIDPrefix):], hex.EncodeToString([]byte(sid)), base64.StdEncoding.EncodeToString([]byte(sid)), base64.RawURLEncoding.EncodeToString([]byte(sid)))
 	if len(accept.HostCertificate) == 0 {
 		f.t.Fatal("host certificate missing")
 	}

@@ -138,7 +138,7 @@ func TestP05NativeOneLine(t *testing.T) {
 				} else if code < 0 {
 					exit = "unavailable"
 				}
-				t.Logf("P05_NO_TTY exit=%s stdout_empty=%t stderr_empty=%t stderr_exact=%t stderr_refusal_present=%t initializer_marked=%t bootstrap_requested=%t manifest_requested=%t signature_requested=%t asset_requested=%t bounded_cancel=%t stderr_shape=%s", exit, out.Len() == 0, errout.Len() == 0, errout.String() == p05NoTTYRefusal, strings.Contains(errout.String(), "syt: CONSENT_REQUIRED: local authorization was not granted\n"), initializerMarked, bootstrapObserved, manifestObserved, signatureObserved, assetObserved, ctx.Err() != nil, checkresult.ClassifyP05NoTTYStderr(errout.Bytes()))
+				t.Logf("P05_NO_TTY exit=%s stdout_empty=%t stderr_empty=%t stderr_exact=%t stderr_refusal_present=%t initializer_marked=%t bootstrap_requested=%t manifest_requested=%t signature_requested=%t asset_requested=%t bounded_cancel=%t stderr_shape=%s", exit, out.Len() == 0, errout.Len() == 0, errout.String() == p05NoTTYRefusal, strings.Contains(errout.String(), "share-your-terminal: CONSENT_REQUIRED: local authorization was not granted\n"), initializerMarked, bootstrapObserved, manifestObserved, signatureObserved, assetObserved, ctx.Err() != nil, checkresult.ClassifyP05NoTTYStderr(errout.Bytes()))
 				t.Fatal("exact no-tty refusal assertion failed")
 			}
 			t.Log("P05_NO_TTY_COMPLETE exact_refusal=true bootstrap_requested=true manifest_requested=true signature_requested=true asset_requested=true owned_subtree_joined=true")
@@ -162,14 +162,14 @@ func TestP05NativeOneLine(t *testing.T) {
 			marked, e := controller.ReadPrivate(marker, 1)
 			absent := runtime.GOOS != "windows" || (e == nil && string(marked) == "1")
 			fetched := f.bootstrapRequests.Load() > beforeB && f.manifestRequests.Load() > beforeM && f.signatureRequests.Load() > beforeS && f.downloads.Load() > beforeA
-			if ctx.Err() != nil || !absent || !fetched || code != 0 || out.String() != "syt dev\n" || errout.Len() != 0 {
+			if ctx.Err() != nil || !absent || !fetched || code != 0 || out.String() != "share-your-terminal dev\n" || errout.Len() != 0 {
 				exit := "other-nonzero"
 				if code == 0 {
 					exit = "zero"
 				} else if code < 0 {
 					exit = "unavailable"
 				}
-				t.Logf("P05_HEADLESS_VERSION exit=%s stdout_empty=%t stdout_exact=%t stderr_empty=%t initializer_marked=%t terminal_absent=%t bootstrap_requested=%t manifest_requested=%t signature_requested=%t asset_requested=%t bounded_cancel=%t stderr_shape=%s", exit, out.Len() == 0, out.String() == "syt dev\n", errout.Len() == 0, e == nil && string(marked) == "1", absent, f.bootstrapRequests.Load() > beforeB, f.manifestRequests.Load() > beforeM, f.signatureRequests.Load() > beforeS, f.downloads.Load() > beforeA, ctx.Err() != nil, checkresult.ClassifyP05NoTTYStderr(errout.Bytes()))
+				t.Logf("P05_HEADLESS_VERSION exit=%s stdout_empty=%t stdout_exact=%t stderr_empty=%t initializer_marked=%t terminal_absent=%t bootstrap_requested=%t manifest_requested=%t signature_requested=%t asset_requested=%t bounded_cancel=%t stderr_shape=%s", exit, out.Len() == 0, out.String() == "share-your-terminal dev\n", errout.Len() == 0, e == nil && string(marked) == "1", absent, f.bootstrapRequests.Load() > beforeB, f.manifestRequests.Load() > beforeM, f.signatureRequests.Load() > beforeS, f.downloads.Load() > beforeA, ctx.Err() != nil, checkresult.ClassifyP05NoTTYStderr(errout.Bytes()))
 				t.Fatal("signed headless version exact result failed")
 			}
 			p05NoRuns(t, cache)
@@ -209,14 +209,14 @@ func TestP05NativeOneLine(t *testing.T) {
 				if errout.Len() != 0 {
 					shape = checkresult.ClassifyP05NoTTYStderr(errout.Bytes())
 				}
-				t.Logf("P05_CACHED_VERSION stage=%s exit=%s stdout_empty=%t stdout_exact=%t stderr_empty=%t stderr_shape=%s asset_fetch=%s", stage, exit, out.Len() == 0, out.String() == "syt dev\n", errout.Len() == 0, shape, fetch)
+				t.Logf("P05_CACHED_VERSION stage=%s exit=%s stdout_empty=%t stdout_exact=%t stderr_empty=%t stderr_shape=%s asset_fetch=%s", stage, exit, out.Len() == 0, out.String() == "share-your-terminal dev\n", errout.Len() == 0, shape, fetch)
 				assertion := "exact-result"
 				defer func() {
-					if fact := p05WriteCachedFact(t, f, shell, stage, exit, out.Len() == 0, out.String() == "syt dev\n", errout.Len() == 0, shape, fetch, assertion); fact != nil && assertion == "passed" {
+					if fact := p05WriteCachedFact(t, f, shell, stage, exit, out.Len() == 0, out.String() == "share-your-terminal dev\n", errout.Len() == 0, shape, fetch, assertion); fact != nil && assertion == "passed" {
 						cached = append(cached, *fact)
 					}
 				}()
-				if e != nil || out.String() != "syt dev\n" || errout.Len() != 0 {
+				if e != nil || out.String() != "share-your-terminal dev\n" || errout.Len() != 0 {
 					t.Fatal("actual compiled version exact result failed")
 				}
 				assertion = "owned-residue"
@@ -448,7 +448,7 @@ func p05TerminalEndpoint(t *testing.T, out interface{ String() string }) helperc
 }
 
 // p05CommandPattern is the documented helper line `ssh -J HOST[:PORT] SESSION-ID`.
-var p05CommandPattern = regexp.MustCompile(`ssh -J [^ \t\r\n]+ syt-[0-9a-hjkmnp-tv-z]{10}`)
+var p05CommandPattern = regexp.MustCompile(`ssh -J [^ \t\r\n]+ share-your-terminal-[0-9a-hjkmnp-tv-z]{10}`)
 var p05Controls = regexp.MustCompile(`\x1b\[[0-?]*[ -/]*[@-~]|\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)|\x1b[P_^X][^\x1b]*\x1b\\|\x1b[ -/]*[0-~]`)
 
 // p05Plain removes terminal control sequences so rendered text can be read.
@@ -775,8 +775,8 @@ func p05ActiveClean(t *testing.T, f *p05Fixture) {
 	cmd.Stdout = &out
 	cmd.Stderr = &errout
 	code := p05Exit(cmd.Run())
-	if code != 1 || out.Len() != 0 || errout.String() != "syt: INTERNAL: operation failed\n" {
-		t.Fatalf("exact cleanup rejection status_exact=%t stdout_empty=%t stderr_exact=%t", code == 1, out.Len() == 0, errout.String() == "syt: INTERNAL: operation failed\n")
+	if code != 1 || out.Len() != 0 || errout.String() != "share-your-terminal: INTERNAL: operation failed\n" {
+		t.Fatalf("exact cleanup rejection status_exact=%t stdout_empty=%t stderr_exact=%t", code == 1, out.Len() == 0, errout.String() == "share-your-terminal: INTERNAL: operation failed\n")
 	}
 	if _, e = os.Stat(asset); e != nil {
 		t.Fatal("leased final asset removed")
@@ -856,7 +856,7 @@ func TestP05NativeTerminalDiagnostic(t *testing.T) {
 					raw, overflow := out.snapshot()
 					filtered, vtOK := p05DiagnosticRemoveVT(raw)
 					vtOK = vtOK && !overflow
-					const fixed = "syt: CONSENT_REQUIRED: local authorization was not granted"
+					const fixed = "share-your-terminal: CONSENT_REQUIRED: local authorization was not granted"
 					joined := strings.ReplaceAll(strings.ReplaceAll(filtered, "\r", ""), "\n", "")
 					status := "unavailable"
 					if available && result.HasExit {
@@ -1025,7 +1025,7 @@ func p05DiagnosticRemoveVT(raw []byte) (string, bool) {
 // Only Windows terminal observations remove complete bounded controls and line
 // wrapping. Non-TTY and separated raw stdout/stderr contracts never call this.
 func p05TerminalRefusalObservation(raw []byte, windowsTerminal bool) bool {
-	const fixed = "syt: CONSENT_REQUIRED: local authorization was not granted"
+	const fixed = "share-your-terminal: CONSENT_REQUIRED: local authorization was not granted"
 	if len(raw) > 65536 {
 		return false
 	}
@@ -1041,7 +1041,7 @@ func p05TerminalRefusalObservation(raw []byte, windowsTerminal bool) bool {
 	return strings.HasSuffix(strings.TrimSpace(observed), fixed)
 }
 func TestP05TerminalRefusalObservation(t *testing.T) {
-	const fixed = "syt: CONSENT_REQUIRED: local authorization was not granted"
+	const fixed = "share-your-terminal: CONSENT_REQUIRED: local authorization was not granted"
 	split := strings.Replace(fixed, "CONSENT_REQUIRED", "CONSENT_\r\nREQUIRED", 1)
 	csi := strings.Replace(split, "REQUIRED", "\x1b[2;1HREQUIRED", 1)
 	for _, tc := range []struct {

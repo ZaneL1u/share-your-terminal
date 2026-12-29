@@ -39,8 +39,8 @@ func TestP08ExecuteVersion(t *testing.T) {
 		linked string
 		want   map[Program]string
 	}{
-		{"", map[Program]string{Client: "syt dev\n", Server: "syt-server dev\n"}},
-		{"0.1.0-private.6", map[Program]string{Client: "syt 0.1.0-private.6\n", Server: "syt-server 0.1.0-private.6\n"}},
+		{"", map[Program]string{Client: "share-your-terminal dev\n", Server: "share-your-terminal-server dev\n"}},
+		{"0.1.0-private.6", map[Program]string{Client: "share-your-terminal 0.1.0-private.6\n", Server: "share-your-terminal-server 0.1.0-private.6\n"}},
 	} {
 		buildVersion = tc.linked
 		for program, want := range tc.want {

@@ -171,7 +171,7 @@ func TestP09TargetShareFromRegistration(t *testing.T) {
 	_, server, _, _ := sharePlatform(t, false, "gateway.example", 2222)
 	target := startShareTarget(t, server)
 	share := waitShare(t, target, func(s Share) bool { return s.Command() != "" })
-	if !protocol.ValidSessionID(share.SessionID) || share.Gateway != (Gateway{"gateway.example", 2222}) {
+	if !strings.HasPrefix(share.SessionID, protocol.HelperNamePrefix) || len(share.SessionID) != len(protocol.HelperNamePrefix)+protocol.SessionIDSymbols || share.Gateway != (Gateway{"gateway.example", 2222}) {
 		t.Fatalf("share %+v", share)
 	}
 	if share.Command() != "ssh -J gateway.example:2222 "+share.SessionID {
@@ -216,5 +216,17 @@ func TestP09TargetShareWithoutKnownHosts(t *testing.T) {
 	share := waitShare(t, target, func(s Share) bool { return s.GatewayFailed })
 	if share.SessionID == "" || share.Gateway != (Gateway{}) || share.Command() != "" {
 		t.Fatalf("gateway invented: %+v", share)
+	}
+}
+
+func TestHostCertificateNamesStayBoundToOneSession(t *testing.T) {
+	const full = "share-your-terminal-k7m2p9x4qa"
+	if !validPrincipals([]string{shareTestID}, shareTestID) || !validPrincipals([]string{shareTestID, full}, shareTestID) {
+		t.Fatal("valid names refused")
+	}
+	for _, names := range [][]string{{}, {full}, {shareTestID, full + "1"}, {shareTestID, "share-your-terminal-k7m2p9x4qb"}, {shareTestID, full, "extra"}, {shareTestID, shareTestID}} {
+		if validPrincipals(names, shareTestID) {
+			t.Fatalf("unexpected certificate accepted: %q", names)
+		}
 	}
 }

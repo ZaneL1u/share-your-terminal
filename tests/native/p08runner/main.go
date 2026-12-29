@@ -168,7 +168,7 @@ func run() error {
 		}
 		r.SecurityEnvironments[machine] = p08proof.SecurityEnvelope(p)
 		platform := p.Observation.OS + "-" + p.Observation.Arch
-		binary := "syt-" + platform
+		binary := "share-your-terminal-" + platform
 		ext := ".sh"
 		if p.Observation.OS == "windows" {
 			binary += ".exe"

@@ -899,7 +899,7 @@ func (m *Model) sessionPanel(t uiText, r rect, domo bool) []line {
 	if n := m.notices(t); len(n) > 0 {
 		foot = n
 	}
-	return panel(r, bdSession, line{{"syt", stTitle}, {" · Share Your Terminal", stDim}}, line{{t.stop, stStop}}, foot, nil, body)
+	return panel(r, bdSession, line{{"Share Your Terminal", stTitle}}, line{{t.stop, stStop}}, foot, nil, body)
 }
 
 func (m *Model) netPanel(t uiText, r rect) []line {
@@ -1368,7 +1368,7 @@ func cutLine(l line, from, n int) line {
 func (m *Model) renderWaiting(t uiText, g geom) []line {
 	c := newCanvas(m.Width, m.Height)
 	s, st := m.stateText(t)
-	header := line{{" ", stBase}, {" syt ", stBrand}, {"  Share Your Terminal   ", stTitle}, {" " + s + " ", st}}
+	header := line{{" ", stBase}, {" Share Your Terminal ", stBrand}, {"  ", stBase}, {" " + s + " ", st}}
 	c.put(0, 0, []line{spread(m.Width, header, line{{t.stop, stStop}, {" ", stBase}})})
 	bw := g.conn.frame.w
 	x := g.conn.frame.x

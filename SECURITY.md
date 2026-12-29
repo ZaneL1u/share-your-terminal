@@ -22,7 +22,7 @@ There is no separate security e-mail address, and we cannot promise a response t
 
 Please include:
 
-- the affected component (`syt`, `syt-server`, a launcher script, the admin UI, the release tooling) and the version or commit;
+- the affected component (`share-your-terminal`, `share-your-terminal-server`, a launcher script, the admin UI, the release tooling) and the version or commit;
 - the operating system, architecture and account type;
 - the impact you expect, and the steps to reproduce it;
 - a minimal proof of concept using **synthetic** keys, sessions and files.
@@ -73,7 +73,7 @@ We will not pursue action against good-faith research that respects this policy:
 
 没有单独的安全邮箱，也不承诺响应时限。我们会在 advisory 里确认收到、在调查期间同步进展，并在 advisory 和更新日志里致谢（如你不希望署名请告知）。
 
-报告请包含：受影响的组件（`syt`、`syt-server`、启动脚本、管理后台、发行工具）及版本或提交；系统、架构和账户类型；预期影响与复现步骤；使用**合成**密钥、会话和文件的最小复现。
+报告请包含：受影响的组件（`share-your-terminal`、`share-your-terminal-server`、启动脚本、管理后台、发行工具）及版本或提交；系统、架构和账户类型；预期影响与复现步骤；使用**合成**密钥、会话和文件的最小复现。
 
 不要上传真实连接命令、SSH 私钥、密码、管理员凭据、用户命令输出或文件内容，包括附件和截图。平台只保存允许的基础设施配置和管理员密码摘要，不保存用户会话秘密、内容、历史或访问日志。
 

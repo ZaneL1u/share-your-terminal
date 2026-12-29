@@ -15,9 +15,9 @@ type Program string
 
 const (
 	// Client is the target executable.
-	Client Program = "syt"
+	Client Program = "share-your-terminal"
 	// Server is the platform executable.
-	Server Program = "syt-server"
+	Server Program = "share-your-terminal-server"
 )
 
 // Command identifies a parsed action, independently of untrusted input strings.
@@ -278,7 +278,7 @@ func Report(program Program, err error, stderr io.Writer) int {
 	}
 	name := string(program)
 	if program != Client && program != Server {
-		name = "syt"
+		name = "share-your-terminal"
 	}
 	diagnostic := name + ": " + message + "\n"
 	if n, writeErr := io.WriteString(stderr, diagnostic); writeErr != nil || n != len(diagnostic) {

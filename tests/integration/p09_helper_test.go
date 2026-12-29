@@ -25,7 +25,7 @@ import (
 
 // p09SharingDiagnostic is the exact headless stderr before any helper
 // connects; stdout carries only the helper command line.
-const p09SharingDiagnostic = "syt: SHARING: this terminal accepts remote control until stopped; press Ctrl-C or end this process to stop\n"
+const p09SharingDiagnostic = "share-your-terminal: SHARING: this terminal accepts remote control until stopped; press Ctrl-C or end this process to stop\n"
 
 // p09Revocation bounds how quickly a disabled or deleted key loses both its
 // gateway and inner connections on loopback.
@@ -40,7 +40,7 @@ func p09ExactCommand(exit int) string {
 	return "printf '\\000\\377o'; printf '\\000\\376e' >&2; exit " + strconv.Itoa(exit)
 }
 
-// p09Session is one platform, one compiled `syt host --yes --show-tui=false`
+// p09Session is one platform, one compiled `share-your-terminal host --yes --show-tui=false`
 // target and the helper keys a test registered.
 type p09Session struct {
 	platform *helperfixture.Platform
@@ -130,7 +130,7 @@ func TestP09SessionIDFromStdout(t *testing.T) {
 	s := p09Start(t, helperfixture.Options{})
 	p, tg := s.platform, s.target
 	host, port, _ := net.SplitHostPort(p.SSHAddress)
-	line := regexp.MustCompile(`^ssh -J ` + regexp.QuoteMeta(host) + `:` + port + ` (syt-[0-9a-hjkmnp-tv-z]{10})\n$`)
+	line := regexp.MustCompile(`^ssh -J ` + regexp.QuoteMeta(host) + `:` + port + ` (share-your-terminal-[0-9a-hjkmnp-tv-z]{10})\n$`)
 	time.Sleep(300 * time.Millisecond) // a duplicate print would show here
 	if !line.MatchString(tg.Stdout()) {
 		t.Fatalf("stdout %q", tg.Stdout())
@@ -403,10 +403,10 @@ func TestP09SystemOpenSSH(t *testing.T) {
 	gatewayLine := strings.SplitAfter(string(p.KnownHostsText), "\n")[1]
 	caLine := strings.SplitAfter(string(p.KnownHostsText), "\n")[0]
 	t.Run("wrong-host-ca-refused", func(t *testing.T) {
-		refused(t, o.WithKnownHosts(t, []byte("@cert-authority syt-* "+other(t)+"\n"+gatewayLine)), "wrong-ca-marker", "host key is known for "+tg.Endpoint.SessionID, "Host key verification failed")
+		refused(t, o.WithKnownHosts(t, []byte("@cert-authority share-your-terminal-*,syt-* "+other(t)+"\n"+gatewayLine)), "wrong-ca-marker", "host key is known for "+tg.Endpoint.SessionID, "Host key verification failed")
 	})
 	t.Run("ca-for-other-hosts-refused", func(t *testing.T) {
-		refused(t, o.WithKnownHosts(t, []byte(strings.Replace(caLine, "syt-*", "other-*", 1)+gatewayLine)), "wrong-pattern-marker", "host key is known for "+tg.Endpoint.SessionID, "Host key verification failed")
+		refused(t, o.WithKnownHosts(t, []byte(strings.Replace(caLine, "share-your-terminal-*,syt-*", "other-*", 1)+gatewayLine)), "wrong-pattern-marker", "host key is known for "+tg.Endpoint.SessionID, "Host key verification failed")
 	})
 	t.Run("wrong-gateway-key-refused", func(t *testing.T) {
 		host := strings.Fields(gatewayLine)[0]

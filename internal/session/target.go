@@ -334,7 +334,7 @@ func (t *Target) run() {
 			if t.ctx.Err() == nil {
 				t.diagnosticRegistration = r
 				// Always the latest ACCEPT's session ID, even across recovery.
-				t.share.SessionID = r.SessionID()
+				t.share.SessionID = t.identity.helperName(r.SessionID())
 				t.share.Helpers = r.Helpers()
 				t.fetchGatewayLocked()
 				t.status.State = Waiting

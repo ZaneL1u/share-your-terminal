@@ -270,7 +270,7 @@ export function TotpPage({ onCodeRequired }: { onCodeRequired: (value: boolean) 
               <div>
                 <CardTitle>关闭两步验证</CardTitle>
                 <CardDescription>
-                  关闭后，所有设备都需要重新登录后台。若无法使用验证器，请在服务器上运行 <code className="rounded-[4px] bg-muted px-1 py-px font-mono text-[12px] text-foreground">syt-server admin reset</code>。这会重置密码并关闭两步验证。
+                  关闭后，所有设备都需要重新登录后台。若无法使用验证器，请在服务器上运行 <code className="rounded-[4px] bg-muted px-1 py-px font-mono text-[12px] text-foreground">share-your-terminal-server admin reset</code>。这会重置密码并关闭两步验证。
                 </CardDescription>
               </div>
             </CardHeader>

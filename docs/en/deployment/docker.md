@@ -1,14 +1,14 @@
 # Local Docker deployment
 
-Container distribution is still pure Go. The image builds a static `syt-server` with a pinned Go 1.26.12 builder, and the final scratch filesystem copies only the server, the CAs and passwd/group. The CAs come from a pinned distroless image. The multi-architecture digests checked by registry manifest inspection on 2026-10-15 (the Go builder was rechecked on 2026-12-13 together with Go 1.26.12) are in the Dockerfile at the repository root, and the proxy image digest is in `deploy/compose.proxy.yaml`. The digests pin this particular choice; upgrades must be re-verified and must not automatically follow a mutable tag.
+Container distribution is still pure Go. The image builds a static `share-your-terminal-server` with a pinned Go 1.26.12 builder, and the final scratch filesystem copies only the server, the CAs and passwd/group. The CAs come from a pinned distroless image. The multi-architecture digests checked by registry manifest inspection on 2026-10-15 (the Go builder was rechecked on 2026-12-13 together with Go 1.26.12) are in the Dockerfile at the repository root, and the proxy image digest is in `deploy/compose.proxy.yaml`. The digests pin this particular choice; upgrades must be re-verified and must not automatically follow a mutable tag.
 
 OrbStack automatically injects its own CA when a container starts. This image disables that implicit trust-store modification with a local `dev.orbstack.add-ca-certificates=false` label, without changing the host or global daemon settings. See the [OrbStack documentation](https://docs.orbstack.dev/features/https). The test compares the writable-layer differences at creation and at the end, and cannot let extra files through wholesale.
 
 These steps only set up a local container; they do not publish an image or deploy to production. You need a Linux Docker daemon, BuildKit, and a Compose that supports `!override`. Run all commands from the repository root.
 
 ```sh
-docker build --build-arg VERSION=private-candidate --build-arg REVISION="$(git rev-parse HEAD)" -t syt-server:private-candidate .
-export SYT_IMAGE=syt-server:private-candidate
+docker build --build-arg VERSION=private-candidate --build-arg REVISION="$(git rev-parse HEAD)" -t share-your-terminal-server:private-candidate .
+export SHARE_YOUR_TERMINAL_IMAGE=share-your-terminal-server:private-candidate
 docker compose -f deploy/compose.yaml create
 ```
 
@@ -27,7 +27,7 @@ To copy files into a container that has been created but is not running, use a t
 ```sh
 docker compose -f deploy/compose.yaml start
 # 密码只交给当前明确打开的本地终端，不进入主进程 stdout/Docker logs。
-docker compose -f deploy/compose.yaml exec server /usr/local/bin/syt-server admin claim --bootstrap /tmp/syt/admin.sock --tty
+docker compose -f deploy/compose.yaml exec server /usr/local/bin/share-your-terminal-server admin claim --bootstrap /tmp/syt/admin.sock --tty
 ```
 
 (The comment in the block above says: the password is handed only to the local terminal explicitly opened now, and never enters the main process stdout or Docker logs.)
@@ -49,13 +49,13 @@ Put the certificate and private key under `deploy/secrets/` (not committed to Gi
 `/live` only means the process is alive and `/health` means it is ready; normally both return exactly `ok` plus a newline. Degraded readiness returns 503 with an empty body. Neither endpoint discloses session counts, identity or configuration. The Go `health` command prints nothing to stdout on success, and a non-zero exit means failure. Direct TLS uses the mounted CA; proxy mode probes the backend from the container loopback and cannot carry forwarded headers.
 
 ```sh
-docker compose -f deploy/compose.yaml exec -T server /usr/local/bin/syt-server health --config /var/lib/syt/config.toml --tls-ca-file /var/lib/syt/ca.pem
+docker compose -f deploy/compose.yaml exec -T server /usr/local/bin/share-your-terminal-server health --config /var/lib/syt/config.toml --tls-ca-file /var/lib/syt/ca.pem
 docker compose -f deploy/compose.yaml stop
-# 显式选择新的不可变 SYT_IMAGE，保留同一个 state volume。
+# 显式选择新的不可变 SHARE_YOUR_TERMINAL_IMAGE，保留同一个 state volume。
 docker compose -f deploy/compose.yaml up -d --no-deps server
 ```
 
-(The comment in the block above says: explicitly select a new immutable `SYT_IMAGE` and keep the same state volume.)
+(The comment in the block above says: explicitly select a new immutable `SHARE_YOUR_TERMINAL_IMAGE` and keep the same state volume.)
 
 In proxy mode omit `--tls-ca-file` and add the proxy override file. Upgrades/restarts keep the account digest and configuration; the online session list lives only in memory and history is not restored. A transport disconnect does not mean an unknown command may be replayed. The stop grace period is for closing listeners and joining streams and process resources; it is not a business session expiry. Do not use `down -v` to upgrade unless you really intend to delete the account/configuration.
 

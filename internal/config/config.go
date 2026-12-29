@@ -542,6 +542,12 @@ func Load(data []byte, o Overrides) (Snapshot, error) {
 			name := k
 			if layer.env {
 				var known bool
+				if suffix, legacy := strings.CutPrefix(k, "SYT_"); legacy {
+					if _, present := layer.values[environmentPrefix+suffix]; present {
+						continue
+					}
+					k = environmentPrefix + suffix
+				}
 				name, known = environmentFlag(k)
 				if !known {
 					continue
@@ -583,23 +589,23 @@ func markFields(dst map[string]string, prefix string, m map[string]any) {
 }
 func environmentFlag(k string) (string, bool) {
 	switch k {
-	case "SYT_PUBLIC_URL":
+	case "SHARE_YOUR_TERMINAL_PUBLIC_URL":
 		return "public-url", true
-	case "SYT_HTTP_LISTEN":
+	case "SHARE_YOUR_TERMINAL_HTTP_LISTEN":
 		return "http-listen", true
-	case "SYT_SSH_LISTEN":
+	case "SHARE_YOUR_TERMINAL_SSH_LISTEN":
 		return "ssh-listen", true
-	case "SYT_SSH_ADVERTISE_HOST":
+	case "SHARE_YOUR_TERMINAL_SSH_ADVERTISE_HOST":
 		return "ssh-advertise-host", true
-	case "SYT_SSH_ADVERTISE_PORT":
+	case "SHARE_YOUR_TERMINAL_SSH_ADVERTISE_PORT":
 		return "ssh-advertise-port", true
-	case "SYT_TLS_MODE":
+	case "SHARE_YOUR_TERMINAL_TLS_MODE":
 		return "tls-mode", true
-	case "SYT_LANG":
+	case "SHARE_YOUR_TERMINAL_LANG":
 		return "lang", true
-	case "SYT_DOWNLOAD_MODE":
+	case "SHARE_YOUR_TERMINAL_DOWNLOAD_MODE":
 		return "download-mode", true
-	case "SYT_CACHE_DIR":
+	case "SHARE_YOUR_TERMINAL_CACHE_DIR":
 		return "cache-dir", true
 	}
 	return "", false

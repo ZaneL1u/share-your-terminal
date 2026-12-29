@@ -82,7 +82,7 @@ func TestP08ReleaseGuards(t *testing.T) {
 		}
 	})
 	t.Run("defender-off-not-default-pass", func(t *testing.T) {
-		hash := r.Files["syt-windows-amd64.exe"].SHA256
+		hash := r.Files["share-your-terminal-windows-amd64.exe"].SHA256
 		good := model.P08SecurityEnvironment{Machine: "synthetic-guard-only", OSBuild: "Windows synthetic fixture", Arch: "amd64", Privilege: "ordinary", DefenderEngine: "fixture", DefenderDefinitions: "fixture", RealtimeBefore: "on", RealtimeAfter: "on", SmartScreen: "on", SmartAppControl: "on", ArtifactSHA256: hash, Result: "pass", Limitations: []string{}}
 		if !model.P08DefaultProtectionPassed(good, hash) {
 			t.Fatal("positive protection contract")

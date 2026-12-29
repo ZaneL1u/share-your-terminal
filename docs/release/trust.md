@@ -4,7 +4,7 @@ P05-T001 提供独立发布者策略、严格清单签名/验证、原生脚本�
 
 ## P09 平台一行脚本
 
-P09 起平台另提供 `GET /win`（`irm https://<域名>/win | iex`）与 `GET /mac`（`curl -fsSL https://<域名>/mac | sh`）。脚本由平台按 `launch.release_directory`（`publisher.pem`、`<os>-<arch>.manifest`、`<os>-<arch>.manifest.sig` 与资产）生成，固定平台地址、publisher 公钥与确切版本，复用本页的 manifest 签名与资产摘要校验链，资产在 `/releases/*` 下提供；发行目录无效时返回 503。脚本本身没有独立校验，完整性依赖平台 TLS，这一点在“平台是信任根”的用户决定下接受。下文独立于 relay、固定 bootstrap 摘要的启动方式保留为更严格的可选方式（`syt-server launch`）。
+P09 起平台另提供 `GET /win`（`irm https://<域名>/win | iex`）与 `GET /mac`（`curl -fsSL https://<域名>/mac | sh`）。脚本由平台按 `launch.release_directory`（`publisher.pem`、`<os>-<arch>.manifest`、`<os>-<arch>.manifest.sig` 与资产）生成，固定平台地址、publisher 公钥与确切版本，复用本页的 manifest 签名与资产摘要校验链，资产在 `/releases/*` 下提供；发行目录无效时返回 503。脚本本身没有独立校验，完整性依赖平台 TLS，这一点在“平台是信任根”的用户决定下接受。下文独立于 relay、固定 bootstrap 摘要的启动方式保留为更严格的可选方式（`share-your-terminal-server launch`）。
 
 ## 两级信任
 

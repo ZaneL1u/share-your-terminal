@@ -23,7 +23,7 @@ import (
 	bootstrapscripts "github.com/ZaneL1u/share-your-terminal/scripts/bootstrap"
 )
 
-// One-line launch (FR-060): syt-server serves GET /mac (POSIX sh for macOS and
+// One-line launch (FR-060): share-your-terminal-server serves GET /mac (POSIX sh for macOS and
 // Linux, for `curl -fsSL https://<origin>/mac | sh`) and GET /win (PowerShell,
 // for `irm https://<origin>/win | iex`) rendered from embedded templates, plus
 // the verified release files the embedded bootstrap downloads.
@@ -35,11 +35,11 @@ import (
 // origin, the publisher identity and public key and the exact version, and the
 // embedded bootstrap verifies the signed manifest and the asset size and
 // SHA-256 with system cryptography before it executes the binary. The stricter
-// launcher made by `syt-server launch` additionally pins the reviewed script
+// launcher made by `share-your-terminal-server launch` additionally pins the reviewed script
 // digest from an independent channel and remains available.
 //
 // The scripts carry no session data, invitation or secret. Consent stays with
-// syt host on the real terminal or console (default No); the pipe is never
+// share-your-terminal host on the real terminal or console (YES highlighted); the pipe is never
 // consent. --yes appears only when the platform's existing skip-consent launch
 // setting (launch.consent = "skip") is on, and the script then says so.
 
@@ -51,7 +51,7 @@ var ErrLaunchUnavailable = errors.New("one-line launch unavailable")
 //	publisher.pem             RSA-3072 PUBLIC KEY of the release publisher
 //	<os>-<arch>.manifest      signed eleven-line manifest
 //	<os>-<arch>.manifest.sig  384-byte RSA-SHA256 manifest signature
-//	<asset>                   the asset the manifest names, e.g. syt-<os>-<arch>.zip
+//	<asset>                   the asset the manifest names, e.g. share-your-terminal-<os>-<arch>.zip
 //
 // Targets without a manifest are not offered. The files are served under
 // /releases/<os>-<arch>/{manifest,signature,<asset>}.
@@ -376,7 +376,7 @@ func (o *OneLine) WindowsScript() ([]byte, error) {
 		// bootstrap's own exit ends only that child process; should it instead
 		// return like a script, its exit code is forwarded, and a missing code
 		// is a failure.
-		inner := "$ErrorActionPreference='Stop';$f='@@SYT_BOOTSTRAP_PATH@@';if((Get-FileHash -LiteralPath $f -Algorithm SHA256).Hash.ToLowerInvariant() -cne '" + digest + "'){exit 1};$s=[scriptblock]::Create([IO.File]::ReadAllText($f));$global:LASTEXITCODE=$null;& $s -BaseURL " + base + " -Mode " + modeQ + " -Cache 'auto' -Arguments @(" + strings.Join(quoted, ",") + ");$r=$global:LASTEXITCODE;if($r -isnot [int]){exit 1};exit $r"
+		inner := "$ErrorActionPreference='Stop';$f='@@SYT_BOOTSTRAP_PATH@@';if((Get-FileHash -LiteralPath $f -Algorithm SHA256).Hash.ToLowerInvariant() -cne '" + digest + "'){exit 1};$s=[scriptblock]::Create([IO.File]::ReadAllText($f));$global:LASTEXITCODE=$null;& $s -ShowProgress -BaseURL " + base + " -Mode " + modeQ + " -Cache 'auto' -Arguments @(" + strings.Join(quoted, ",") + ");$r=$global:LASTEXITCODE;if($r -isnot [int]){exit 1};exit $r"
 		command, e := powerShellQuote(inner)
 		if e != nil {
 			return nil, e

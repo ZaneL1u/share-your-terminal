@@ -1,14 +1,14 @@
 # Docker 本地部署
 
-容器分发仍是纯 Go。镜像由固定 Go 1.26.12 builder 构建静态 `syt-server`，最终 scratch 文件系统只复制服务器、CA 和 passwd/group。CA 来源是固定 distroless 镜像。2026-10-15 通过 registry manifest inspection 核对的多架构摘要（Go builder 于 2026-12-13 随 Go 1.26.12 重新核对）见仓库根 Dockerfile，代理镜像摘要见 `deploy/compose.proxy.yaml`。摘要锁定的是本次选择；升级必须重新验证，不能自动追随 mutable tag。
+容器分发仍是纯 Go。镜像由固定 Go 1.26.12 builder 构建静态 `share-your-terminal-server`，最终 scratch 文件系统只复制服务器、CA 和 passwd/group。CA 来源是固定 distroless 镜像。2026-10-15 通过 registry manifest inspection 核对的多架构摘要（Go builder 于 2026-12-13 随 Go 1.26.12 重新核对）见仓库根 Dockerfile，代理镜像摘要见 `deploy/compose.proxy.yaml`。摘要锁定的是本次选择；升级必须重新验证，不能自动追随 mutable tag。
 
 OrbStack 会在容器启动时自动注入自己的 CA，本镜像以局部 `dev.orbstack.add-ca-certificates=false` label 禁止这一隐式 trust-store 修改，不改宿主或全局 daemon 设置。依据 [OrbStack 官方文档](https://docs.orbstack.dev/features/https)。测试比较创建时和结束时的 writable-layer 差异，不能笼统放行额外文件。
 
 本步骤只建立本地容器，不发布镜像或部署生产环境。需要 Linux Docker daemon、BuildKit 和支持 `!override` 的 Compose。所有命令在仓库根运行。
 
 ```sh
-docker build --build-arg VERSION=private-candidate --build-arg REVISION="$(git rev-parse HEAD)" -t syt-server:private-candidate .
-export SYT_IMAGE=syt-server:private-candidate
+docker build --build-arg VERSION=private-candidate --build-arg REVISION="$(git rev-parse HEAD)" -t share-your-terminal-server:private-candidate .
+export SHARE_YOUR_TERMINAL_IMAGE=share-your-terminal-server:private-candidate
 docker compose -f deploy/compose.yaml create
 ```
 
@@ -27,7 +27,7 @@ docker compose -f deploy/compose.yaml create
 ```sh
 docker compose -f deploy/compose.yaml start
 # 密码只交给当前明确打开的本地终端，不进入主进程 stdout/Docker logs。
-docker compose -f deploy/compose.yaml exec server /usr/local/bin/syt-server admin claim --bootstrap /tmp/syt/admin.sock --tty
+docker compose -f deploy/compose.yaml exec server /usr/local/bin/share-your-terminal-server admin claim --bootstrap /tmp/syt/admin.sock --tty
 ```
 
 领取只能成功一次。尚未领取就重启会生成新密码并替换摘要，已领取账号重启保持摘要和配置。关闭终端丢失领取结果时应停止服务后使用文档化 `admin reset --password-file FILE` 或 `--stdin` 本地恢复；重复 claim 不会再次交付。受保护输入文件和 TTY 的清理由部署者负责，密码明文不能保留在 shell history 或截图。
@@ -47,9 +47,9 @@ docker compose -f deploy/compose.yaml -f deploy/compose.proxy.yaml up -d
 `/live` 仅表示进程存活，`/health` 表示可用，正常都是精确 `ok` 加换行；degraded readiness 返回空体 503。两个端点都不披露会话量、身份或配置。Go `health` 命令成功 stdout 为空，非零退出表示失败。直接 TLS 使用挂载 CA；proxy 模式从容器 loopback 探测 backend，不能携带 forwarded headers。
 
 ```sh
-docker compose -f deploy/compose.yaml exec -T server /usr/local/bin/syt-server health --config /var/lib/syt/config.toml --tls-ca-file /var/lib/syt/ca.pem
+docker compose -f deploy/compose.yaml exec -T server /usr/local/bin/share-your-terminal-server health --config /var/lib/syt/config.toml --tls-ca-file /var/lib/syt/ca.pem
 docker compose -f deploy/compose.yaml stop
-# 显式选择新的不可变 SYT_IMAGE，保留同一个 state volume。
+# 显式选择新的不可变 SHARE_YOUR_TERMINAL_IMAGE，保留同一个 state volume。
 docker compose -f deploy/compose.yaml up -d --no-deps server
 ```
 

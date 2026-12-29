@@ -57,7 +57,7 @@ func TestP08CompiledVersion(t *testing.T) {
 		}
 		return path
 	}
-	for _, p := range []struct{ program, pkg string }{{"syt", "./cmd/syt"}, {"syt-server", "./cmd/syt-server"}} {
+	for _, p := range []struct{ program, pkg string }{{"share-your-terminal", "./cmd/syt"}, {"share-your-terminal-server", "./cmd/syt-server"}} {
 		versioned := build(p.program+"-versioned", p.pkg, versionLDFlags("0.1.0-private.6"))
 		if e := verifyVersionOutput(ctx, versioned, p.program, "0.1.0-private.6"); e != nil {
 			t.Fatalf("%s version: %v", p.program, e)
